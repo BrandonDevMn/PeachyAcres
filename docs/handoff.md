@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-28 (after change 207). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-28 (after change 211). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -291,8 +291,18 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   horizontal is nice to have, and **neither should take our effort again**: design pages in the vertical one only. Upright iPhones look as before (compared pixel by
   pixel on 34 pages). The rotate prompt is gone. The user chose a scene on the left over two others, growing over more room, and the season farms around it. Claude's picks: the two sizes, `BANNER_FOCUS`, the
   setting's words, and full-screen games staying vertical. No API change or migration.
+- Changes 208 to 211 shipped together, from the user's list of 16 (2026-12-28). 208: everything starts at 40%, not 55% (SKILL-4), a hit in the mine or the woods brings one thing from a pool whose older ores fade
+  (GATHER-5), buttons say a chance in words with a circle (ACT-17), and a list of every stage reached (ACT-18). The user chose slower loot, knowing a level 10 miner at stage 81 gets about a quarter of what they did. The pool's
+  shares are Claude's picks, approved. "Neutral" may get another word. 209: Trusty tools never wear out (SKILL-20), Wooden Armor is gone, Iron Armor at Marnie's. Migration 0050 changes data only. 210: nearly everything
+  sells for half of its materials (TOWN-10, TOWN-11), to Taylor and Brewce too, who **have no words for buying yet**; Peachies in the Bag; rarity dots on fish; Medals can't be given away (GUILD-11).
+  That a tool's sale asks first (BAG-12) is Claude's pick, as are Sand 2, Honey 10 and runes 50, 100 and 200. 211: bigger fish that can be tapped (AQUAUI-10), the Bag's view for Add fish, and a guildmate's page
+  in two tabs with their aquarium (GUILDUI-6, GUILDUI-10).
 
 ## Waiting on the user
+
+- **From changes 208 to 211**, on the phone: Mining's button and its list of stages at the furthest one; Attack in a fight; Rocky's Buy tab with and without the Trusty Pickaxe; the Bag with fish and Peachies, and a worn
+  tool's card with Sell; a full tank (AQUAUI-7: do ten 96-point fish swim smoothly, is a moving one easy to tap?); a guildmate's Farmer and Farm tabs. Ask how the climb feels at 40%, and how fast Coal comes. Taylor's and
+  Brewce's words for buying something.
 
 - **From change 207**, on the phone: turn the iPhone sideways in the installed app (LAYOUT-9): does the game turn too, with nothing under the island? With a screenshot. If it
   doesn't turn, ask whether Horizontal in Settings works, and try removing the app and adding it again (the manifest asked for portrait only). On an iPad, if there is one: is the text sharp?

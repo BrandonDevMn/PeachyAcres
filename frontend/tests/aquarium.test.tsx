@@ -1,7 +1,7 @@
 import { balance } from "@shared/balance";
 import { FISH } from "@shared/fish";
 import type { AquariumFish } from "@shared/types";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +13,7 @@ import { FARM_BANNERS, AQUARIUM_PICTURES, PRELOAD_IMAGES } from "../src/icons";
 import { HeroBanner } from "../src/components/Hero";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
-import { MARGIN, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../src/swim";
+import { FISH_SIZE, MARGIN, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../src/swim";
 import { setOn } from "../src/switches";
 
 // Covers docs/ux/aquarium.md, and docs/design/aquarium.md as the page shows it.
@@ -35,12 +35,13 @@ function setup({ built = true, fish = [] as AquariumFish[], bag = {} as Record<s
       const path = url.replace("/api/v1/me", "");
       if (path === "/inventory") return Response.json({ items: items() });
       if (path === "/aquarium") return Response.json(view());
-      const { itemId } = JSON.parse(String(init!.body)) as { itemId: AquariumFish["itemId"] };
-      posts.push([path, { itemId }]);
+      const body = JSON.parse(String(init!.body)) as { itemId: AquariumFish["itemId"]; quantity?: number };
+      const { itemId, quantity: n = 1 } = body;
+      posts.push([path, body]);
       if (answer) return answer();
       if (path === "/aquarium/fish") {
-        tank = [...tank, { id: `new${tank.length}`, itemId }];
-        have[itemId]!--;
+        tank = [...tank, ...Array.from({ length: n }, (_, i) => ({ id: `new${tank.length + i}`, itemId }))];
+        have[itemId]! -= n;
       } else {
         const gone = tank.find((f) => f.itemId === itemId)!;
         tank = tank.filter((f) => f !== gone);
@@ -84,7 +85,6 @@ describe("AQUAUI-2: the count, two buttons, and the tank", () => {
     expect(await screen.findByText("3 of 10 fish")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Your aquarium, with 2 Trout, 1 Bloom Bass" })).toBeInTheDocument();
     expect(pictures().map((p) => p.getAttribute("src"))).toEqual(["trout", "bloom-bass", "trout"].map((id) => `/icons/item-${id}.png`));
-    expect(within(screen.getByTestId("tank")).queryByRole("button")).toBeNull();
   });
 
   it("a progress bar, and the user's painting behind the fish", async () => {
@@ -109,18 +109,33 @@ describe("AQUAUI-2: the count, two buttons, and the tank", () => {
 });
 
 describe("AQUAUI-4: Add fish", () => {
-  it("lists the Bag's fish and nothing else; a tap puts one in", async () => {
+  it("the Bag's fish and nothing else, as the Bag shows them; a tap opens the card, with how many to add", async () => {
     const { posts, onToast } = setup({ bag: { trout: 3, stone: 5, "cooked-fish": 2, "bloom-bass": 1 } });
     await waitFor(() => expect(add()).toBeEnabled());
     await userEvent.click(add());
     const sheet = screen.getByRole("dialog", { name: "Which fish do you want to add?" });
-    expect(within(sheet).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Trout3 in your Bag", "Bloom Bass1 in your Bag"]);
-    await userEvent.click(within(sheet).getByRole("button", { name: /Bloom Bass/ }));
-    expect(await screen.findByText("1 of 10 fish")).toBeInTheDocument();
-    expect(posts).toEqual([["/aquarium/fish", { itemId: "bloom-bass" }]]);
-    expect(pictures()).toHaveLength(1);
-    expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-bloom-bass.png", text: "Bloom Bass is in the tank" });
+    expect(within(sheet).getAllByRole("button").map((l) => l.getAttribute("aria-label")).filter(Boolean)).toEqual(["Trout, 3, Common", "Bloom Bass, 1, Rare"]);
+    expect(within(sheet).getAllByTestId("rarity-dot")).toHaveLength(2); // INV-16
+    await userEvent.click(within(sheet).getByRole("button", { name: /Trout/ }));
+    const card = within(screen.getByTestId("item-card"));
+    expect(card.getByTestId("item-price")).toHaveTextContent("Gill pays 10 Peachies each");
+    expect(posts).toEqual([]);
+    await userEvent.click(card.getByRole("button", { name: "All" }));
+    await userEvent.click(card.getByRole("button", { name: "Add 3" }));
+    expect(await screen.findByText("3 of 10 fish")).toBeInTheDocument();
+    expect(posts).toEqual([["/aquarium/fish", { itemId: "trout", quantity: 3 }]]);
+    expect(pictures()).toHaveLength(3);
+    expect(onToast).toHaveBeenCalledWith({ icon: "/icons/item-trout.png", text: "3 Trout are in the tank" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("never offers more than there's room for", async () => {
+    setup({ fish: fishOf(...Array.from({ length: 8 }, () => "bloom-bass")), bag: { trout: 5 } });
+    await waitFor(() => expect(add()).toBeEnabled());
+    await userEvent.click(add());
+    await userEvent.click(screen.getByRole("button", { name: "Trout, 5, Common" }));
+    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.getByRole("button", { name: "Add 2" })).toBeEnabled();
   });
 
   it("is off when the tank is full, or the Bag has no fish", async () => {
@@ -140,6 +155,7 @@ describe("AQUAUI-4: Add fish", () => {
     await waitFor(() => expect(add()).toBeEnabled());
     await userEvent.click(add());
     await userEvent.click(screen.getByRole("button", { name: /Trout/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Add 1" }));
     await waitFor(() => expect(first.onToast).toHaveBeenCalledWith({ icon: "/icons/item-trout.png", text: "The tank is full." }));
     await waitFor(() => expect(add()).toBeEnabled());
     first.page.unmount();
@@ -147,7 +163,48 @@ describe("AQUAUI-4: Add fish", () => {
     await waitFor(() => expect(add()).toBeEnabled());
     await userEvent.click(add());
     await userEvent.click(screen.getByRole("button", { name: /Trout/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Add 1" }));
     await waitFor(() => expect(second.onOffline).toHaveBeenCalled());
+  });
+});
+
+describe("AQUAUI-10: tapping a fish in the tank", () => {
+  /** Where the first fish's middle is, from its CSS. */
+  const spotOf = (picture: HTMLImageElement) => /translate3d\(([-\d.]+)px, ([-\d.]+)px/.exec(picture.style.transform)!.slice(1, 3).map((n) => Number(n) + FISH_SIZE / 2) as [number, number];
+
+  it("near it is enough; its pop-up says what it is, and Take out puts it back in the Bag", async () => {
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    const { posts } = setup({ fish: fishOf("aurora-ray") });
+    await waitFor(() => expect(remove()).toBeEnabled());
+    const [x, y] = spotOf(pictures()[0]!);
+    fireEvent.click(screen.getByTestId("tank"), { clientX: x + FISH_SIZE * 0.6, clientY: y });
+    const about = screen.getByRole("dialog", { name: "Aurora Ray" });
+    for (const text of ["No. 105", "Mythic", "Winter", "5,000 Peachies"]) expect(about).toHaveTextContent(text);
+    await userEvent.click(within(about).getByRole("button", { name: "Take out" }));
+    expect(await screen.findByText("No fish yet.")).toBeInTheDocument();
+    expect(posts).toEqual([["/aquarium/removals", { itemId: "aurora-ray" }]]);
+  });
+
+  it("AQUAUI-2: the water does nothing", async () => {
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    setup({ fish: fishOf("trout") });
+    await screen.findByText(/1 of 10 fish/);
+    const [x, y] = spotOf(pictures()[0]!);
+    fireEvent.click(screen.getByTestId("tank"), { clientX: x + FISH_SIZE, clientY: y });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("each kind has a button for VoiceOver; full screen too, where Escape closes only the pop-up", async () => {
+    setup({ fish: fishOf("trout", "trout", "bloom-bass") });
+    await screen.findByText(/3 of 10 fish/);
+    expect(screen.getAllByRole("button", { name: /^About/ }).map((b) => b.textContent)).toEqual(["About Trout", "About Bloom Bass"]);
+    await userEvent.click(screen.getByRole("button", { name: "Full screen" }));
+    const full = screen.getByRole("dialog", { name: "Your aquarium, full screen" });
+    await userEvent.click(within(full).getByRole("button", { name: "About Trout" }));
+    expect(screen.getByRole("dialog", { name: "Trout" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Trout" })).toBeNull());
+    expect(full).toBeInTheDocument();
   });
 });
 
@@ -181,6 +238,12 @@ describe("AQUAUI-5: Remove fish", () => {
 });
 
 describe("AQUAUI-3: swimming", () => {
+  it("fish are 96 points wide", async () => {
+    setup({ fish: fishOf("trout") });
+    await screen.findByText(/1 of 10 fish/);
+    expect([FISH_SIZE, pictures()[0]!.style.width]).toEqual([96, "96px"]);
+  });
+
   const TANK = { width: 360, height: 432 };
   /** The same dice every run. */
   const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -211,7 +274,7 @@ describe("AQUAUI-3: swimming", () => {
   it("stays above the sand", async () => {
     setup({ fish: fishOf("trout", "trout", "trout", "trout", "trout") });
     await screen.findByText(/5 of 10 fish/);
-    for (const p of pictures()) expect(parseFloat(/, ([\d.]+)px/.exec(p.style.transform)![1]!) + 64).toBeLessThan(waterIn({ width: 360, height: 430 }, 0.872).height);
+    for (const p of pictures()) expect(parseFloat(/, ([\d.]+)px/.exec(p.style.transform)![1]!) + FISH_SIZE).toBeLessThan(waterIn({ width: 360, height: 430 }, 0.872).height);
     // A picture as tall as the box, and one that is taller because the box is wide.
     expect(waterIn({ width: 100, height: 400 }, 0.5).height).toBe(368);
     expect(waterIn({ width: 400, height: 200 }, 0.5).height).toBe(136);

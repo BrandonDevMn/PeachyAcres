@@ -33,19 +33,19 @@ your first tools. Prices live only on the server.
 
   | Person | What they do | Buys (`balance.shops.buys.<id>`) | Gives or sells |
   | ------ | ------------ | -------------------------------- | -------------- |
-  | Gill Netter | Buys anything with fins | `gill`: fish | Wooden Fishing pole (starter); an Iron one |
-  | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, ores, uncut jewels and Diamonds | Wooden Pickaxe (starter); an Iron one |
-  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops | Wooden Watering can (starter); an Iron one; the seeds that can be planted this season at `seedPrice` (none in Winter) |
-  | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries | Wooden Axe (starter); an Iron one; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL), kennels (DOG), the aquarium (AQUA) and the bonfire (FIRE) |
-  | Marnie Trinkett | Buys battle keepsakes | `marnie`: monsters' and bosses' drops | Wooden Sword (starter); an Iron one |
-  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese | Wooden Milk pail (starter); an Iron one; feed at `feedPrice`; cows and chickens (ANIMAL) |
+  | Gill Netter | Buys anything with fins | `gill`: fish; Fishing poles, Cooked Fish | Trusty Fishing pole (free); an Iron one |
+  | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, Sand, ores, jewels cut and uncut, Diamonds; Pickaxes, ingots, Glass | Trusty Pickaxe (free); an Iron one |
+  | Petunia Potts | Sells seeds, buys crops | `petunia`: crops, seeds; Watering cans, Coffee | Trusty Watering can (free); an Iron one; the seeds that can be planted this season at `seedPrice` (none in Winter) |
+  | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries, Honey; Axes | Trusty Axe (free); an Iron one; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL), kennels (DOG), the aquarium (AQUA) and the bonfire (FIRE) |
+  | Marnie Trinkett | Buys battle keepsakes | `marnie`: monsters' and bosses' drops; Swords, armor | Trusty Sword (free); an Iron one; Iron Armor |
+  | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese, Yogurt, Scrambled Eggs; Milk pails | Trusty Milk pail (free); an Iron one; feed at `feedPrice`; cows and chickens (ANIMAL) |
+  | Brewce Charmwell | Sells alchemy stands and magic tables | `brewce`: Health Potions, spell scrolls, runes, Glass Bottles, Paper | alchemy stands (ALCH) and the magic table (MAGIC) |
+  | Taylor Hemmings | Sells clothes and cheerful accessories | `taylor`: any clothes | clothes (TOWN-8) |
 
-  Brewce Charmwell isn't a shop like these: he sells alchemy stands (ALCH) and the magic table (MAGIC), and buys nothing. So he posts no
-  jobs and has no hearts (NEWS), and isn't in Relationships.
+  Brewce and Taylor have no Trusty tool, post no jobs and have no hearts (NEWS), and aren't in Relationships. They have no words for buying yet: a sale to them
+  says only the Peachies.
 
-  Nor is Taylor Hemmings: Taylor sells clothes (TOWN-8), buys nothing, posts no jobs and has no hearts.
-
-  Nobody buys clothes, tools, seeds, feed, Sand, Glass, ingots, food, anything for alchemy and magic, or cut jewels, Diamonds included (GATHER-11).
+  Nobody buys Trusty tools, Peachies, Medals or Feed. Everything else has exactly one buyer.
 
 ## Selling
 
@@ -54,17 +54,24 @@ your first tools. Prices live only on the server.
   never sell more than the player has (all its statements share the "has at least N" check). Refusals: an item they don't buy, 400 `not_for_sale`; too
   few, 409 `not_enough`. Selling costs no energy and doesn't move time.
 
+- **TOWN-10** What's made sells for half of what its materials sell for, right down to what's found, grown or caught; what can't be made, for half its shop price
+  (clothes, seeds; a cut jewel for half an uncut one). Rounded down, at least 1. Mayonnaise and Cheese pay more, and Coal and what's found have prices of their own. A test works
+  each one out.
+  *Why the materials and not the shop's price:* an Iron Pickaxe is 1,000 in the shop but about 49 in materials, so half of 1,000 would be endless Peachies
+  (the user's choice, 2026-12-28: a way to clear out the Bag, not to earn).
+- **TOWN-11** A tool or armor is sold one at a time, by its own id (`toolId`, null for a new one). A worn one pays its price × uses left ÷ a new one's, rounded down and at
+  least 1. Its enchantment adds nothing. If it was in use, nothing is. Not in a battle (409 `in_battle`). The last one of clothes being worn can't be sold either (409 `being_worn`, AVATAR-28).
+
 ## Buying
 
-- **TOWN-4** A starter tool is free and only for a player who has no tool of its kind, in any tier:
-  another is 409
-  `already_have` ("You already have one."); something this person doesn't sell is 400
+- **TOWN-4** Each shop's Trusty tool (SKILL-20) is free, for a player who hasn't got it, whatever else they have; once they do, it's gone from the shop.
+  Another is 409 `already_have` ("You already have one."); something this person doesn't sell is 400
   `not_for_sale`. Two requests at once never give two (one statement).
 - **TOWN-5** Priced things (seeds, feed) are bought 1 to `balance.shops.maxPurchase` at a time; the
   Peachies are taken in the same write (409 `not_enough_gold` if short). Only what they stock this
   month can be bought (Petunia's seeds follow the season).
-- **TOWN-7** Besides the free Wooden one, a shop sells its tool in Iron only, for `balance.shops.toolPrices`, and Swords and
-  Milk pails for `balance.shops.smallToolPrices`. Every other tier is only made (CRAFT-3). It's on
+- **TOWN-7** Besides the free Trusty one, a shop sells its tool in Iron only, for `balance.shops.toolPrices`, and Swords and
+  Milk pails for `balance.shops.smallToolPrices`. Marnie has Iron Armor too, for `balance.shops.armorPrice`. Every other tier is only made (CRAFT-3). It's on
   sale from the start, to anyone with the Peachies. A player can buy any
   number of them, one at a time, each at full durability (SKILL-11). The Peachies and the tool move in one write, so two requests at once
   never charge twice. Older tools stay in the Bag.

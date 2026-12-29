@@ -1,12 +1,15 @@
 import type { InventoryItem } from "@shared/items";
-import type { OwnedTool } from "@shared/tools";
+import { type OwnedTool, toolInfo } from "@shared/tools";
+import { rarityOf } from "@shared/fish";
 import { peachies } from "@shared/money";
+import { type BuyerId, buyerOf, priceOf } from "@shared/selling";
 import { type ReactNode, useState } from "react";
 import { itemIcon, personIcon } from "../icons";
-import { type Category, CATEGORY_NAME, buyerOf, categoryOf } from "../itemInfo";
-import { type Look, SORTS, SORT_NAME, type Sort, TOOLS_FROM, type View, categoriesIn, lineOf, matches, priceOf, saveLook, savedLook, sorted } from "../inventory";
+import { type Category, CATEGORY_NAME, categoryOf } from "../itemInfo";
+import { type Look, SORTS, SORT_NAME, type Sort, TOOLS_FROM, type View, categoriesIn, lineOf, matches, saveLook, savedLook, sorted } from "../inventory";
 import { type Thing, glowOf, nameOf, takenApart, thingKey } from "../enchanted";
-import { SHOPKEEPERS, SHOP_IDS, type ShopId, firstName } from "../shopkeepers";
+import { BUYERS, BUYER_IDS, firstName } from "../shopkeepers";
+import { RARITY_COLOR, RARITY_NAME } from "../rarity";
 import ItemPicture from "./ItemPicture";
 
 // The one inventory, docs/ux/inventory.md (INV): every place that shows or picks items uses this. A place says which
@@ -35,6 +38,12 @@ const chip = "flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.
 const chipOn = "bg-peach-600 text-white ring-peach-600";
 const chipOff = "bg-card text-bark ring-peach-600/25";
 
+/** INV-16: a fish's rarity, at the bottom left of its picture. Nothing else has one. */
+function RarityDot({ id }: { id: string }) {
+  const rarity = rarityOf(id);
+  return rarity && <span aria-hidden="true" data-testid="rarity-dot" className="absolute bottom-1 left-1 h-3 w-3 rounded-full ring-2 ring-white" style={{ backgroundColor: RARITY_COLOR[rarity] }} />;
+}
+
 export default function Inventory({ label, items: stacks, counts = true, view: only, onPick, words, busy = false, selling = false, buyer, tools, card }: {
   label: string;
   items: readonly InventoryItem[];
@@ -49,7 +58,7 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
   /** INV-15: a "Sell" chip, for the player's own things. */
   selling?: boolean;
   /** BAG-11: only what this shop buys, with its chip locked on. The items given are already only those. */
-  buyer?: ShopId;
+  buyer?: BuyerId;
   /** MAGICUI-5: the tools among these, one by one, so enchanted ones stand on their own. */
   tools?: readonly OwnedTool[] | null;
   /** The open item's card (INV-6). */
@@ -60,7 +69,7 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
   const [typed, setTyped] = useState("");
   const [filter, setFilter] = useState<Category | "all">("all");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [sellTo, setSellTo] = useState<ShopId | "anyone" | null>(null);
+  const [sellTo, setSellTo] = useState<BuyerId | "anyone" | null>(null);
   const change = (next: Partial<Look>) => {
     const now = { ...look, ...next };
     setLook(now);
@@ -70,7 +79,7 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
   const many = items.length > TOOLS_FROM;
   const view = only ?? look.view;
   // INV-15: who buys something here, and who's chosen; what's chosen can go while it is.
-  const buyers = selling ? SHOP_IDS.filter((id) => items.some((i) => buyerOf(i.itemId) === id)) : [];
+  const buyers = selling ? BUYER_IDS.filter((id) => items.some((i) => buyerOf(i.itemId) === id)) : [];
   const to = buyers.length === 0 || sellTo === null ? null : sellTo !== "anyone" && !buyers.includes(sellTo) ? "anyone" : sellTo;
   const pricing = to !== null || buyer !== undefined;
   const offered = to === null ? items : items.filter((i) => (to === "anyone" ? buyerOf(i.itemId) !== null : buyerOf(i.itemId) === to));
@@ -89,9 +98,14 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
     else setOpenId(thingKey(item));
   };
 
+  /** INV-16: read aloud, since the dot is only a color. */
+  const rare = (item: Thing) => {
+    const rarity = rarityOf(item.itemId);
+    return rarity ? `, ${RARITY_NAME[rarity]}` : "";
+  };
   const attrs = (item: Thing, w: RowWords) => ({
     type: "button" as const,
-    "aria-label": w.label ?? (counts ? `${nameOf(item)}, ${item.quantity}` : nameOf(item)),
+    "aria-label": (w.label ?? (counts ? `${nameOf(item)}, ${item.quantity}` : nameOf(item))) + rare(item),
     disabled: busy || !!w.why,
     onClick: () => tap(item),
   });
@@ -103,7 +117,7 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
         <div role="group" aria-label="Categories" className={`flex shrink-0 gap-2 overflow-x-auto py-1 ${onPick ? "" : "-mx-3 px-3"}`}>
           {buyer ? (
             <span className={`${chip} ${chipOn}`}>
-              <img src={personIcon(SHOPKEEPERS[buyer].portrait)} alt="" width={28} height={28} className="h-7 w-7 rounded-lg bg-peach-100" />
+              <img src={personIcon(BUYERS[buyer].portrait)} alt="" width={28} height={28} className="h-7 w-7 rounded-lg bg-peach-100" />
               {firstName(buyer)} buys
               <Glyph d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" size={16} />
             </span>
@@ -141,7 +155,7 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
         <div role="group" aria-label="Who buys it" className="-mx-3 flex shrink-0 gap-2 overflow-x-auto px-3 py-1">
           {(["anyone", ...buyers] as const).map((id) => (
             <button key={id} type="button" aria-pressed={id === to} onClick={() => setSellTo(id)} className={`${chip} ${id === to ? chipOn : chipOff}`}>
-              {id !== "anyone" && <img src={personIcon(SHOPKEEPERS[id].portrait)} alt="" width={28} height={28} className="h-7 w-7 rounded-lg bg-peach-100" />}
+              {id !== "anyone" && <img src={personIcon(BUYERS[id].portrait)} alt="" width={28} height={28} className="h-7 w-7 rounded-lg bg-peach-100" />}
               {id === "anyone" ? "Anyone" : `${firstName(id)} buys`}
             </button>
           ))}
@@ -192,6 +206,7 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
             <li key={thingKey(item)}>
               <button {...attrs(item, words?.(item) ?? {})} className={`relative block min-h-11 min-w-11 w-full rounded-xl bg-peach-100 disabled:opacity-50 ${ring(item)}`}>
                 <img src={itemIcon(item.itemId)} alt="" width={64} height={64} className={`block aspect-square w-full p-0.5 ${glowOf(item.rune)}`} />
+                <RarityDot id={item.itemId} />
                 {counts && (
                   <span className="absolute bottom-0.5 right-0.5 min-w-5 rounded-md bg-peach-600 px-1 text-center text-xs font-bold leading-5 tabular-nums text-white">{item.quantity.toLocaleString("en-US")}</span>
                 )}
@@ -206,13 +221,16 @@ export default function Inventory({ label, items: stacks, counts = true, view: o
             return (
               <li key={thingKey(item)} className="shrink-0">
                 <button {...attrs(item, w)} className={`flex min-h-14 min-w-11 w-full items-center gap-3 rounded-2xl bg-card p-2 text-left shadow-sm active:bg-peach-100 ${ring(item) || "ring-1 ring-bark/10"}`}>
-                  <ItemPicture id={item.itemId} size={48} glows={item.rune} className={`h-12 w-12 shrink-0 rounded-xl bg-peach-100 ${w.why ? "opacity-50" : ""}`} />
+                  <span className={`relative shrink-0 ${w.why ? "opacity-50" : ""}`}>
+                    <ItemPicture id={item.itemId} size={48} glows={item.rune} className="h-12 w-12 rounded-xl bg-peach-100" />
+                    <RarityDot id={item.itemId} />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold leading-tight">
                       {w.name ?? nameOf(item)}
                       {counts && w.name === undefined && ` ×${item.quantity.toLocaleString("en-US")}`}
                     </span>
-                    <span className="block text-sm text-bark/80">{w.why ?? w.line ?? (pricing ? `${peachies(priceOf(item.itemId)!)} each` : lineOf(item.itemId, item.rune))}</span>
+                    <span className="block text-sm text-bark/80">{w.why ?? w.line ?? (pricing ? `${peachies(priceOf(item.itemId)!)} ${toolInfo(item.itemId) ? "for a new one" : "each"}` : lineOf(item.itemId, item.rune))}</span>
                   </span>
                   {w.verb && <span className={`flex min-h-11 shrink-0 items-center rounded-xl px-4 font-semibold ${busy || w.why ? "bg-stone-300 text-stone-600" : "bg-peach-600 text-white"}`}>{w.verb}</span>}
                 </button>

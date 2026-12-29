@@ -5,6 +5,8 @@ import { pickOne, toolInfo, toolsOf } from "@shared/tools";
 import { calm } from "../motion";
 import { inUse, ownsAny, useMyTools, ownInfo } from "../myTools";
 import AutoArrows from "./AutoArrows";
+import Odds from "./Odds";
+import StageList from "./StageList";
 import CatchCard, { type Catch } from "./CatchCard";
 import ToolCard from "./ToolCard";
 import type { Battle, BattleEvent, PlayerStats, RealMonth, SkillView, StageView } from "@shared/types";
@@ -115,6 +117,8 @@ export default function ActivityScreen({
   };
   const [refused, setRefused] = useState<string | null>(null);
   const [toolPickerOpen, setToolPickerOpen] = useState(false);
+  /** ACT-18. */
+  const [listing, setListing] = useState(false);
   const alive = useRef(true);
 
   const readBag = () =>
@@ -144,7 +148,7 @@ export default function ActivityScreen({
     return () => window.clearInterval(timer);
   }, [moving]);
 
-  // GATHER-8, SKILL-13: the one the player picked. The Wooden one stands in for none.
+  // GATHER-8, SKILL-13: the one the player picked. The Trusty one stands in for none.
   const tools = useMyTools(items);
   const used = inUse(activity.tool, tools);
   const hasTool = ownsAny(activity.tool, tools);
@@ -154,16 +158,17 @@ export default function ActivityScreen({
   const cleared = !!stage && stage !== furthest;
   // BOSS-2, ACT-16: a boss's stage of the mine is only the fight. The swing that leads there finishes first.
   const boss = stage && !moving && activity.skill === "mining" ? bossAt(stageNumber(stage)) : null;
+  // Back at the furthest there's no pick, so clearing it moves on (ACT-12).
+  const goTo = (n: number) => onPick?.(furthest && n < stageNumber(furthest) ? n : undefined);
   const turn = (by: 1 | -1) => {
     if (!furthest || !stage) return;
-    const next = stageNumber(stage) + by;
-    // Back at the furthest there's no pick, so clearing it moves on (ACT-12).
-    onPick?.(next < stageNumber(furthest) ? next : undefined);
+    goTo(stageNumber(stage) + by);
   };
   // SKILL-10, TIME-8: the skill's chance with the tool in use and the month's blessing, less what the stage takes off.
   const blessing = month ? findBonus(activity.skill, month) : 0;
   const harder = stage ? harderBy(stage) : 0; // STAGE-6
-  const chance = skill ? chanceOf(skill.level, (used ? tool.bonus : 0) + blessing - harder) : null;
+  const points = (used ? tool.bonus : 0) + blessing;
+  const chance = skill ? chanceOf(skill.level, points - harder) : null;
   const inBag = (items ?? [])
     .filter((i) => (activity.bag as readonly string[]).includes(i.itemId))
     .reduce((n, i) => n + i.quantity, 0);
@@ -289,37 +294,52 @@ export default function ActivityScreen({
     <div className="flex flex-col gap-3">
       {stage && (
         // STAGE-5, ACT-11: the stage and the way to the next one, between back and forward.
-        <section data-testid="stage-line" aria-label="Stage" className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
+        <section data-testid="stage-line" aria-label="Stage" className="flex items-center gap-1.5 rounded-xl bg-card p-2 shadow-sm ring-1 ring-bark/10">
           <button type="button" aria-label="Back a stage" disabled={working || stageNumber(stage) === 1} onClick={() => turn(-1)} className={arrow}>
             <span aria-hidden="true">‹</span>
           </button>
           <div className="min-w-0 flex-1">
-            <div className="mb-1 flex items-center justify-between gap-2 text-sm font-semibold">
-              <span>
-                Stage {stageName(stageNumber(stage))}
-                {harder > 0 && !boss && <span className="font-normal text-bark/70"> · {harder}% harder</span>}
-              </span>
-              <span className="tabular-nums text-bark/70">
+            <p className="mb-0.5 truncate text-sm font-semibold">
+              Stage {stageName(stageNumber(stage))}
+              {harder > 0 && !boss && <span className="font-normal text-bark/70"> · {harder}% harder</span>}
+            </p>
+            <div className="flex items-center gap-2">
+              {!boss && (
+                <div
+                  role="progressbar"
+                  aria-label="Way to the next stage"
+                  aria-valuemin={0}
+                  aria-valuemax={stage.needed}
+                  aria-valuenow={stage.catches}
+                  className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-peach-100"
+                >
+                  <div className="h-full rounded-full bg-peach-600 transition-[width]" style={{ width: `${(stage.catches / stage.needed) * 100}%` }} />
+                </div>
+              )}
+              <span className="shrink-0 text-xs font-semibold tabular-nums text-bark/70">
                 {cleared ? "Cleared" : boss ? "Boss" : `${stage.catches}/${stage.needed} ${activity.skill === "fishing" ? "catches" : "finds"}`}
               </span>
             </div>
-            {!boss && (
-              <div
-                role="progressbar"
-                aria-label="Way to the next stage"
-                aria-valuemin={0}
-                aria-valuemax={stage.needed}
-                aria-valuenow={stage.catches}
-                className="h-2 overflow-hidden rounded-full bg-peach-100"
-              >
-                <div className="h-full rounded-full bg-peach-600 transition-[width]" style={{ width: `${(stage.catches / stage.needed) * 100}%` }} />
-              </div>
-            )}
           </div>
+          <button type="button" aria-label="All stages" disabled={working} onClick={() => setListing(true)} className={arrow}>
+            <span aria-hidden="true" className="text-xl">☰</span>
+          </button>
           <button type="button" aria-label="Forward a stage" disabled={working || !cleared} onClick={() => turn(1)} className={arrow}>
             <span aria-hidden="true">›</span>
           </button>
         </section>
+      )}
+
+      {listing && stage && furthest && activity.skill !== "fishing" && (
+        <StageList
+          skill={activity.skill}
+          furthest={stageNumber(furthest)}
+          playing={stageNumber(stage)}
+          chance={skill ? { level: skill.level, points } : null}
+          fortune={used ? tool.fortune : 0}
+          onPick={goTo}
+          onClosed={() => setListing(false)}
+        />
       )}
 
       {boss && (
@@ -372,13 +392,14 @@ export default function ActivityScreen({
           onClick={() => void go()}
           disabled={disabled || auto}
           aria-describedby={blocked && !moving ? "act-blocked" : undefined}
-          className={`flex min-h-16 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-peach-600 px-2 font-semibold text-white shadow-sm active:bg-peach-500 ${working ? "" : "disabled:bg-stone-300 disabled:text-stone-600"}`}
+          className={`flex min-h-18 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-peach-600 px-2 font-semibold text-white shadow-sm active:bg-peach-500 ${working ? "" : "disabled:bg-stone-300 disabled:text-stone-600"}`}
         >
           {/* ACT-1: the tool alone, at rest, and swinging while a go is under way. */}
           <img data-testid="swing" data-frame={frame + 1} src={animIcon(activity.frames[frame]!)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 [image-rendering:pixelated]" />
-          <span className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 flex-col items-start">
             <span className="text-lg leading-tight">{working ? activity.busy : activity.button}</span>
-            <span className="text-sm font-normal opacity-90">{`${tool.energyPerGo} energy${chance !== null ? ` · ${chance}% chance` : ""}`}</span>
+            <span className="text-sm leading-tight font-normal">{tool.energyPerGo} energy</span>
+            {chance !== null && <Odds chance={chance} className="text-sm leading-tight font-normal" />}
           </span>
         </button>
         {/* ACT-15: a go after another until it's tapped again or can't. */}
@@ -390,7 +411,7 @@ export default function ActivityScreen({
             setAuto((on) => !on);
           }}
           disabled={!auto && (hasTool === null || !stats || blocked !== null)}
-          className={`flex min-h-16 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-semibold shadow-sm disabled:border-stone-300 disabled:bg-stone-300 disabled:text-stone-600 ${auto ? "border-orchard bg-orchard text-white" : "border-peach-600 bg-card text-peach-600"}`}
+          className={`flex min-h-18 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-semibold shadow-sm disabled:border-stone-300 disabled:bg-stone-300 disabled:text-stone-600 ${auto ? "border-orchard bg-orchard text-white" : "border-peach-600 bg-card text-peach-600"}`}
         >
           <AutoArrows turning={auto} />
           <span>Auto</span>

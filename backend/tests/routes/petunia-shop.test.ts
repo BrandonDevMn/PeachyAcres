@@ -41,13 +41,14 @@ describe("TOWN-2, TOWN-5: what Petunia sells", () => {
   ])("on day %s; she buys crops for 15", async (day, stock) => {
     const { cookie } = await buyer({}, day);
     expect(await (await call(app, "GET", "/api/v1/me/petunia", cookie)).json()).toEqual({
-      prices: [
+      // TOWN-10\'s are in game/selling.test.ts.
+      prices: expect.arrayContaining([
         { itemId: "strawberry", price: 15 },
         { itemId: "peach", price: 15 },
         { itemId: "pumpkin", price: 15 },
         { itemId: "coffee-beans", price: 15 },
         { itemId: "thistle", price: 15 },
-      ],
+      ]),
       stock,
     });
   });
@@ -108,7 +109,7 @@ describe("TOWN-3: selling crops", () => {
     const res = await call(app, "POST", "/api/v1/me/petunia/sales", cookie, { itemId: "strawberry", quantity: 3 });
     expect(((await res.json()) as { goldEarned: number }).goldEarned).toBe(45);
     expect(await backpack(farmId)).toEqual({ gold: 45 });
-    const seeds = await call(app, "POST", "/api/v1/me/petunia/sales", cookie, { itemId: "strawberry-seeds", quantity: 1 });
-    expect(await seeds.json()).toEqual({ error: { code: "not_for_sale", message: "Petunia doesn't buy that." } });
+    const other = await call(app, "POST", "/api/v1/me/petunia/sales", cookie, { itemId: "trout", quantity: 1 });
+    expect(await other.json()).toEqual({ error: { code: "not_for_sale", message: "Petunia doesn't buy that." } });
   });
 });

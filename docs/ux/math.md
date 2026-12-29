@@ -11,7 +11,7 @@ Rule prefix: `MATH` · Code: `frontend/src/math.ts` (the sums), `MathButton.tsx`
 - **MATH-3** A chance starts with what everyone has, then the level, the tool, its rune, the month's blessing and the stage (SKILL-4), each only when it
   changes something. It says so when the most or the least cuts it off, and when no tool is in use.
   *Why:* every total comes from the function the server rolls with (`backend/src/shared/`), never from adding up the lines, so the two can't differ.
-- **MATH-4** Mining and Foraging add each open find's own odds (GATHER-5) and Fishing the rarities' (FISH-3), before and after Fortune. Every page ends with what
+- **MATH-4** Mining and Foraging add the stage's pool (GATHER-5) and Fishing the rarities' (FISH-3), before and after Fortune. Every page ends with what
   one use costs in energy, wears and earns in XP, and what a rune does to each.
 - **MATH-5** Delving shows a fight at the chosen level, a boss's stage of the mine that boss's fight, and a fight its own. It has both sides
   (the user's choice): the chance to hit, the damage, each move after armor, and who goes first. Before a delve the three monsters are one, "the monster", since they're

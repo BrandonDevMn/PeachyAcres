@@ -1,6 +1,4 @@
 import { eq } from "drizzle-orm";
-import { Hono } from "hono";
-import type { AuthEnv } from "../auth/session";
 import { getDb } from "../db/client";
 import { inventory } from "../db/schema";
 import { inventoryView } from "../game/inventory";
@@ -8,16 +6,16 @@ import { apiError } from "../http/errors";
 import { clothesFor } from "../shared/avatar";
 import { balance } from "../shared/balance";
 import type { MerchantResponse, PurchaseResponse } from "../shared/types";
-import { monthOf, payGold } from "./merchant";
+import { monthOf, payGold, pricesOf, saleRoutes } from "./merchant";
 
-// Seams Right, Taylor Hemmings' shop, at /api/v1/me/taylor (docs/design/town.md TOWN-8, TOWN-9). Clothes only, one at a time.
+// Seams Right, Taylor Hemmings' shop, at /api/v1/me/taylor (docs/design/town.md TOWN-8, TOWN-9). Clothes only: sold one at a time, and bought back (TOWN-10).
 
 export function clothierRoutes() {
-  const routes = new Hono<AuthEnv>();
+  const routes = saleRoutes("taylor");
   const price = balance.shops.clothesPrice;
 
   routes.get("/", async (c) => {
-    const body: MerchantResponse = { prices: [], stock: clothesFor(await monthOf(c)).map(({ id }) => ({ itemId: id, price })) };
+    const body: MerchantResponse = { prices: pricesOf("taylor"), stock: clothesFor(await monthOf(c)).map(({ id }) => ({ itemId: id, price })) };
     return c.json(body);
   });
 

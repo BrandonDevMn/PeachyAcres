@@ -19,8 +19,8 @@ Oak Wood, Stone or ingots, and energy become tools. The kitchen ([kitchen.md](ki
 
 - **CRAFT-3** A recipe is a list of materials, an energy cost and the one item it makes
   (`balance.crafting.recipes`, `energy`). The recipes are six tools (Fishing pole, Pickaxe,
-  Axe, Watering can, Sword and Milk pail) in every tier but Wooden. Above Stone they take ingots (SMELT), or
-  Diamonds, where the Stone one takes Stone. Armor has a recipe in every tier, Wooden too, and takes only its material (the user, 2026-12-23). Everyone with a workbench knows them all.
+  Axe, Watering can, Sword and Milk pail) in every tier but Trusty. Above Stone they take ingots (SMELT), or
+  Diamonds, where the Stone one takes Stone. Armor has a recipe in each of its nine tiers, and takes only its material (the user, 2026-12-23). Everyone with a workbench knows them all.
 - **CRAFT-7** Diamonds are cut here too, from 1 Uncut Diamond each. It's a craft like any other (CRAFT-4): the same energy, and it
   always works.
   *Why no risk of breaking one:* they're rare, and a tool takes several (2026-12-23).
@@ -29,7 +29,7 @@ Oak Wood, Stone or ingots, and energy become tools. The kitchen ([kitchen.md](ki
   never spend what isn't there. It always works: no roll. It doesn't move time and earns no XP.
 - **CRAFT-5** A crafted tool is the same as a bought one: full durability (SKILL-11), any number owned, and
   put in use only if the player has none of its kind (SKILL-13).
-  Apart from Iron tools (TOWN-7), making them is the only way to get them.
+  Apart from Iron ones (TOWN-7), making them is the only way to get them.
 - **CRAFT-6** Refusals: no workbench, 409 `no_workbench`; too few materials, 409 `not_enough`, saying what's
   missing; too little energy, 409 `too_tired`; an unknown recipe, 400.
 

@@ -1,16 +1,17 @@
 import { balance } from "../shared/balance";
 import { cropsFor } from "../shared/crops";
 import type { ItemId } from "../shared/items";
+import type { BuyerId } from "../shared/selling";
 import { toolsOf } from "../shared/tools";
 import type { Month } from "../shared/types";
 
 // The town's shops, docs/design/town.md. Pure: no I/O. The numbers are balance.shops.
 
-/** What each pays per item, in Peachies. The server's prices are the only ones. */
-export const MERCHANTS = balance.shops.buys satisfies Record<string, Partial<Record<ItemId, number>>>;
-export type MerchantId = keyof typeof MERCHANTS;
+/** What each pays per item, in Peachies. The server's prices are the only ones. Taylor and Brewce only buy here: what they sell is their own. */
+export const MERCHANTS = balance.shops.buys satisfies Record<BuyerId, Partial<Record<ItemId, number>>>;
+export type MerchantId = Exclude<BuyerId, "taylor" | "brewce">;
 
-/** Starter tools: free, and only to a player who has none (docs/design/town.md). */
+/** The Trusty tools: free, and only to a player who hasn't got theirs (TOWN-4). */
 export const STARTERS = { gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", walter: "axe", marnie: "sword", daisy: "milk-pail" } as const satisfies Record<MerchantId, ItemId>;
 
 /** What a seed costs at Petunia's (docs/design/town.md). */
@@ -27,6 +28,8 @@ export function stockFor(merchant: MerchantId, month: Month): { itemId: ItemId; 
   const stock: { itemId: ItemId; price: number }[] = [{ itemId: STARTERS[merchant], price: 0 }];
   // TOWN-7: the better tier with a price, whatever the player has.
   for (const tool of toolsOf(STARTERS[merchant]).slice(1)) if (tool.price !== null) stock.push({ itemId: tool.itemId, price: tool.price });
+  // TOWN-7: Marnie has Iron Armor too.
+  if (merchant === "marnie") for (const armor of toolsOf("armor")) if (armor.price !== null) stock.push({ itemId: armor.itemId, price: armor.price });
   if (merchant === "petunia") for (const crop of cropsFor(month)) stock.push({ itemId: crop.seed, price: SEED_PRICE });
   if (merchant === "daisy") stock.push({ itemId: "feed", price: FEED_PRICE });
   return stock;
@@ -43,7 +46,7 @@ export function isPurchaseQuantity(quantity: unknown): quantity is number {
 }
 
 /** A merchant's price for an item, or null if they don't buy it. */
-export function priceAt(merchant: MerchantId, itemId: unknown): number | null {
+export function priceAt(merchant: BuyerId, itemId: unknown): number | null {
   const prices: Partial<Record<string, number>> = MERCHANTS[merchant];
   return typeof itemId === "string" && Object.hasOwn(prices, itemId) ? prices[itemId]! : null;
 }

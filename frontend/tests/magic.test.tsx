@@ -70,21 +70,22 @@ describe("TOWN-1, TOWN-6: Brewitched", () => {
       "GET /magic-table": { built, cost: M.cost, recipes: SCROLLS },
       ...more,
     });
-    const spies = { onOffline: vi.fn(), onToast: vi.fn(), onItems: vi.fn() };
+    const spies = { onOffline: vi.fn(), onToast: vi.fn(), onItems: vi.fn(), onSell: vi.fn() };
     render(<BrewceScreen {...spies} random={() => 0} />);
     return { posts, ...spies };
   };
   const RICH = { glass: 5, stone: 25, "oak-wood": 25, paper: 5, gold: 750 };
 
-  it("his page: a greeting, what he sells with its cost, Talk, and no Sell button", async () => {
+  it("his page: a greeting, what he sells with its cost, Talk, and a Sell button (TOWNUI-3)", async () => {
     expect(PAGES.brewce).toMatchObject({ name: "Brewitched", tagline: "Wizard's Workshop" });
     expect(TOWN_BANNERS.brewce).toBe("/town/town-brewce.webp");
-    shop({ ...RICH, glass: 2 });
+    const { onSell } = shop({ ...RICH, glass: 2 });
     expect(await screen.findByTestId("brewce-says")).toHaveTextContent("Well, hex-cuse me! Lovely to see you, sprout!");
     expect(within(screen.getByRole("list", { name: "Alchemy Stand cost" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["25 StoneYou have 25", "5 GlassYou need 3 more", "250 PeachiesYou have 750"]);
     expect(within(screen.getByRole("list", { name: "Magic Table cost" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["25 Oak WoodYou have 25", "5 PaperYou have 5", "500 PeachiesYou have 750"]);
     expect(screen.getByRole("button", { name: "Buy Alchemy Stand 1" })).toBeDisabled();
-    expect(screen.queryByRole("button", { name: /^Sell/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Sell to Brewce" }));
+    expect(onSell).toHaveBeenCalled();
     await userEvent.click(screen.getByRole("tab", { name: "Talk" }));
     expect(screen.getByText(/no-frog-in-the-teacup policy/)).toBeInTheDocument();
   });
@@ -389,10 +390,10 @@ describe("MAGICUI-5: an enchanted tool glows, and has its own name and numbers",
   it("says what each new kind does on that very tool, with a glow of its own", () => {
     expect([
       runeOn("wisdom-2", "iron-axe"), runeOn("wisdom-3", "iron-watering-can"), runeOn("wisdom-1", "iron-armor"),
-      runeOn("fortune-2", "iron-pickaxe"), runeOn("fortune-2", "fishing-pole"), runeOn("fire-1", "iron-sword"), runeOn("water-3", "iron-armor"),
+      runeOn("fortune-2", "iron-pickaxe"), runeOn("fortune-2", "iron-fishing-pole"), runeOn("fire-1", "iron-sword"), runeOn("water-3", "iron-armor"),
     ]).toEqual([
       "30 XP a use instead of 10", "4 XP a crop watered instead of 1", "20 XP a hit taken instead of 10",
-      "+10% on each find's own chance", "Rare fish and better 1.5 times as likely", "Hits for 5 to 10 fire damage instead of 4 to 9", "Blocks 10 water damage a hit instead of 4",
+      "Up to 10% fewer finds are Stone, and more are the rest", "Rare fish and better 1.5 times as likely", "Hits for 5 to 10 fire damage instead of 4 to 9", "Blocks 10 water damage a hit instead of 4",
     ]);
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
     const kinds = [...new Set(RUNES.map((r) => glowOf(r)))];

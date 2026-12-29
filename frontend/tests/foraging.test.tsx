@@ -85,7 +85,7 @@ describe("ACT-1, ACT-4, ACT-5, ACT-6: the woodland screen", () => {
     expect(screen.getByRole("progressbar", { name: "Foraging skill progress" })).toBeInTheDocument();
     await userEvent.click(button);
     await waitFor(() => expect(screen.getByTestId("latest-find")).toHaveTextContent(/^(Lucky you!|The woods are kind!|Look at that!) You found a Fairy Truffle!$/));
-    expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Wooden Axe");
+    expect(screen.getByTestId("carry")).toHaveTextContent("Tool: Trusty Axe");
     expect(screen.getByTestId("carry")).toHaveTextContent("In your bag: 1 wood and finds");
     expect(forages).toEqual([{ woodlandId: "acornwhistle-woods" }]);
   });
@@ -172,7 +172,7 @@ describe("TOWN-2: Walter sells the Axe and buys wood", () => {
       }),
     );
     render(<MerchantScreen merchant={WALTER_WALL} onOffline={() => {}} />);
-    const take = within(await screen.findByRole("list", { name: "For sale" })).getByRole("button", { name: "Take one (free)" });
+    const take = within(await screen.findByRole("list", { name: "For sale" })).getByRole("button", { name: "Take it (free)" });
     await waitFor(() => expect(take).toBeEnabled());
     await userEvent.click(take);
     await waitFor(() => expect(screen.getByTestId("merchant-says")).toHaveTextContent(WALTER_WALL.thanks));

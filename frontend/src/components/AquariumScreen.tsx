@@ -1,16 +1,17 @@
 import type { FishId } from "@shared/fish";
 import { isFish } from "@shared/fish";
 import { type InventoryItem, itemName } from "@shared/items";
-import type { AquariumFish, AquariumResponse } from "@shared/types";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { AquariumResponse } from "@shared/types";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { addFish, getAquarium, getInventory, removeFish } from "../api";
-import { AQUARIUM_PICTURES, itemIcon } from "../icons";
+import { itemIcon } from "../icons";
 import { known, remember } from "../known";
-import { calm } from "../motion";
-import { FISH_SIZE, type Swimmer, drawn, resting, startSwimming, swim, waterIn } from "../swim";
 import FullScreen, { FullScreenButton } from "./FullScreen";
+import HowMany from "./HowMany";
 import Inventory from "./Inventory";
+import ItemCard from "./ItemCard";
 import Sheet, { sheetBody } from "./Sheet";
+import Tank, { type Kinds, kindsIn } from "./Tank";
 import type { Toast } from "./Toasts";
 
 // The aquarium, docs/ux/aquarium.md (AQUAUI): two buttons, and the tank with the player's fish swimming in it.
@@ -21,21 +22,6 @@ const secondary = "min-h-11 min-w-11 w-full rounded-xl px-3 font-semibold text-p
 /** AQUAUI-2: the two buttons over the tank. */
 const pill = "flex min-h-12 items-center justify-center gap-2 !rounded-full shadow-sm";
 
-/** AQUAUI-8: where each bubble starts across the tank, how big it is, how far it sways, how long it takes and when it first goes. */
-const BUBBLES = [
-  { left: 9, size: 20, sway: 10, seconds: 13, wait: 0 },
-  { left: 13, size: 12, sway: -7, seconds: 13, wait: 0.9 },
-  { left: 11, size: 9, sway: 8, seconds: 13, wait: 1.7 },
-  { left: 17, size: 15, sway: -9, seconds: 19, wait: 7 },
-  { left: 86, size: 18, sway: -10, seconds: 16, wait: 3.5 },
-  { left: 89, size: 11, sway: 7, seconds: 16, wait: 4.3 },
-  { left: 84, size: 9, sway: -6, seconds: 16, wait: 5.2 },
-  { left: 80, size: 13, sway: 9, seconds: 21, wait: 11 },
-] as const;
-
-type Kinds = { itemId: FishId; quantity: number }[];
-/** The tank's fish by kind, in the order they came. */
-const kindsIn = (fish: readonly AquariumFish[]): Kinds => [...new Set(fish.map((f) => f.itemId))].map((itemId) => ({ itemId, quantity: fish.filter((f) => f.itemId === itemId).length }));
 const kindsInBag = (items: readonly InventoryItem[]) => items.filter((i) => isFish(i.itemId)) as Kinds;
 
 export default function AquariumScreen({
@@ -58,6 +44,8 @@ export default function AquariumScreen({
   /** DS-15: the buttons wait for the fresh answer. */
   const [ready, setReady] = useState(false);
   const [asking, setAsking] = useState<"add" | "remove" | null>(null);
+  /** AQUAUI-4: the fish whose card is open, to add some. */
+  const [adding, setAdding] = useState<Kinds[number] | null>(null);
   /** AQUAUI-9. */
   const [full, setFull] = useState(false);
 
@@ -96,15 +84,15 @@ export default function AquariumScreen({
   const inBag = kindsInBag(items);
   const cantAdd = fish.length >= capacity ? "The tank is full" : inBag.length === 0 ? "No fish in your Bag" : null;
 
-  const move = async (what: "add" | "remove", itemId: FishId) => {
+  const move = async (what: "add" | "remove", itemId: FishId, n = 1) => {
     setReady(false);
     try {
-      const result = await (what === "add" ? addFish : removeFish)(itemId);
+      const result = await (what === "add" ? addFish(itemId, n) : removeFish(itemId));
       if (result.kind === "done") {
         const { items: bag, ...tank } = result.answer;
         setAquarium(remember("aquarium", tank));
         onItems(bag);
-        onToast?.({ icon: itemIcon(itemId), text: what === "add" ? `${itemName(itemId)} is in the tank` : `+1 ${itemName(itemId)}` });
+        onToast?.({ icon: itemIcon(itemId), text: what === "add" ? (n === 1 ? `${itemName(itemId)} is in the tank` : `${n} ${itemName(itemId)} are in the tank`) : `+1 ${itemName(itemId)}` });
       } else {
         onToast?.({ icon: itemIcon(itemId), text: result.message });
         await refresh(); // something changed elsewhere: show what's really there
@@ -114,6 +102,11 @@ export default function AquariumScreen({
       onOffline();
     }
   };
+
+  const takeOut = (itemId: FishId) => {
+    if (ready) void move("remove", itemId);
+  };
+  const room = capacity - fish.length;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -134,31 +127,80 @@ export default function AquariumScreen({
         </button>
       </div>
       <div className="relative min-h-40 flex-1">
-        <Tank fish={fish} random={random} paused={full} />
+        <Tank fish={fish} random={random} paused={full} onTakeOut={takeOut} />
         <FullScreenButton onClick={() => setFull(true)} />
       </div>
       {full && (
         <FullScreen label="Your aquarium, full screen" onClose={() => setFull(false)}>
-          <Tank fish={fish} random={random} full />
+          <Tank fish={fish} random={random} full onTakeOut={takeOut} />
         </FullScreen>
       )}
-      {asking && (
-        <FishSheet
-          title={asking === "add" ? "Which fish do you want to add?" : "Which fish do you want to remove?"}
-          kinds={asking === "add" ? inBag : kindsIn(fish)}
-          where={asking === "add" ? "in your Bag" : "in the tank"}
-          onPick={(itemId) => void move(asking, itemId)}
-          onClosed={() => setAsking(null)}
-        />
+      {asking === "add" && (
+        <FishSheet title="Which fish do you want to add?" onClosed={() => setAsking(null)}>
+          {(close) => (
+            <Inventory
+              label="Fish"
+              items={inBag}
+              onPick={(item) => {
+                close();
+                setAdding(item as Kinds[number]);
+              }}
+            />
+          )}
+        </FishSheet>
+      )}
+      {adding && (
+        // AQUAUI-4: the same card as in the Bag, with how many to put in.
+        <ItemCard item={adding} bag={items} onClosed={() => setAdding(null)}>
+          {(close) => (
+            <HowMany max={Math.min(adding.quantity, room)} name={itemName(adding.itemId)}>
+              {(n) => (
+                <button
+                  type="button"
+                  disabled={!ready || n === null}
+                  onClick={() => {
+                    close();
+                    void move("add", adding.itemId, n!);
+                  }}
+                  className={primary}
+                >
+                  Add{n === null ? "" : ` ${n}`}
+                </button>
+              )}
+            </HowMany>
+          )}
+        </ItemCard>
+      )}
+      {asking === "remove" && (
+        <FishSheet title="Which fish do you want to remove?" onClosed={() => setAsking(null)}>
+          {(close, once) => (
+            <Inventory
+              label="Fish"
+              view="list"
+              items={kindsIn(fish)}
+              onPick={(item) =>
+                once(() => {
+                  close();
+                  void move("remove", item.itemId as FishId);
+                })
+              }
+              words={(item) => ({ name: itemName(item.itemId), line: `${item.quantity} in the tank`, label: `${itemName(item.itemId)}, ${item.quantity} in the tank` })}
+            />
+          )}
+        </FishSheet>
       )}
     </div>
   );
 }
 
-function FishSheet({ title, kinds, where, onPick, onClosed }: { title: string; kinds: Kinds; where: string; onPick: (itemId: FishId) => void; onClosed: () => void }) {
-  // What it opened with: the lists change while it slides away.
-  const [shown] = useState(kinds);
+function FishSheet({ title, onClosed, children }: { title: string; onClosed: () => void; children: (close: () => void, once: (go: () => void) => void) => ReactNode }) {
   const picked = useRef(false);
+  /** One tap, one fish. */
+  const once = (go: () => void) => {
+    if (picked.current) return;
+    picked.current = true;
+    go();
+  };
   return (
     <Sheet labelledBy="fish-title" onClosed={onClosed}>
       {(close) => (
@@ -166,99 +208,12 @@ function FishSheet({ title, kinds, where, onPick, onClosed }: { title: string; k
           <h2 id="fish-title" className="font-rounded text-xl font-bold">
             {title}
           </h2>
-          <Inventory
-            label="Fish"
-            view="list"
-            items={shown}
-            onPick={(item) => {
-              if (picked.current) return; // one tap, one fish
-              picked.current = true;
-              close();
-              onPick(item.itemId as FishId);
-            }}
-            words={(item) => ({ name: itemName(item.itemId), line: `${item.quantity} ${where}`, label: `${itemName(item.itemId)}, ${item.quantity} ${where}` })}
-          />
+          {children(close, once)}
           <button type="button" onClick={close} className={secondary}>
             Not now
           </button>
         </div>
       )}
     </Sheet>
-  );
-}
-
-/** AQUAUI-3: each fish keeps its own way of swimming for as long as the page is open. */
-function Tank({ fish, random, paused = false, full = false }: { fish: readonly AquariumFish[]; random: () => number; paused?: boolean; full?: boolean }) {
-  const box = useRef<HTMLDivElement>(null);
-  const pictures = useRef(new Map<string, HTMLImageElement>());
-  const swimmers = useRef<Map<string, Swimmer> | null>(null);
-  const still = calm();
-
-  /** The water in the box as it is now; a browser that hasn't laid it out yet gets a phone's. */
-  const size = () => waterIn({ width: box.current?.clientWidth || 360, height: box.current?.clientHeight || 430 }, full ? 832 / 1827 : 1145 / 1313);
-  const draw = () => {
-    for (const [id, swimmer] of swimmers.current ?? []) {
-      const picture = pictures.current.get(id);
-      if (picture) picture.style.transform = drawn(swimmer);
-    }
-  };
-
-  // Before the first paint, so no fish ever shows in the corner. One added later swims in from a side.
-  useLayoutEffect(() => {
-    const before = swimmers.current;
-    swimmers.current = new Map(fish.map(({ id }, n) => [id, still ? resting(n, fish.length, size()) : (before?.get(id) ?? startSwimming(n, size(), random, before !== null))]));
-    draw();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the fish change
-  }, [fish, still]);
-
-  useEffect(() => {
-    if (still || paused) return;
-    let last: number | null = null;
-    let frame = requestAnimationFrame(function step(now) {
-      // Coming back to the game after a while isn't one giant stroke.
-      const seconds = Math.min((now - (last ?? now)) / 1000, 0.05);
-      last = now;
-      const tank = size();
-      for (const [id, swimmer] of swimmers.current!) swimmers.current!.set(id, swim(swimmer, tank, seconds, random));
-      draw();
-      frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one loop for as long as the page is open
-  }, [still, paused]);
-
-  const inIt = kindsIn(fish).map((k) => `${k.quantity} ${itemName(k.itemId)}`);
-  return (
-    <div
-      ref={box}
-      role="img"
-      aria-label={inIt.length ? `Your aquarium, with ${inIt.join(", ")}` : "Your aquarium, empty"}
-      data-testid="tank"
-      className={`tank relative w-full overflow-hidden bg-sky-500 h-full ${full ? "" : "rounded-3xl shadow-md ring-2 ring-white/80"}`}
-    >
-      <img src={full ? AQUARIUM_PICTURES.tall : AQUARIUM_PICTURES.tank} alt="" decoding="sync" className="absolute inset-0 h-full w-full object-cover object-bottom" />
-      {!still &&
-        !paused &&
-        BUBBLES.map(({ left, size: across, sway, seconds, wait }) => (
-          <img key={left} src={AQUARIUM_PICTURES.bubble} alt="" width={across} height={across} className="bubble absolute bottom-[14%]" style={{ left: `${left}%`, animationDuration: `${seconds}s`, animationDelay: `${wait}s`, "--sway": `${sway}px` } as React.CSSProperties} />
-        ))}
-      {fish.length === 0 && <p className="absolute inset-0 flex items-center justify-center font-rounded text-lg font-bold text-white drop-shadow">No fish yet.</p>}
-      {fish.map(({ id, itemId }) => (
-        <img
-          key={id}
-          ref={(el) => {
-            if (el) pictures.current.set(id, el);
-            else pictures.current.delete(id);
-          }}
-          data-testid="fish"
-          src={itemIcon(itemId)}
-          alt=""
-          width={FISH_SIZE}
-          height={FISH_SIZE}
-          style={{ width: FISH_SIZE, height: FISH_SIZE }}
-          className="absolute left-0 top-0 max-w-none will-change-transform"
-        />
-      ))}
-    </div>
   );
 }

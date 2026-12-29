@@ -56,9 +56,9 @@ describe("FARM-7, FARM-8: sprouting and bearing", () => {
     expect(mayBear(row({ wateredDays: 9, lastWateredDay: 11 }), 13)).toBe(false); // a day was missed
     expect(mayBear(row({ wateredDays: 9 }), 13)).toBe(false);
   });
-  it("SKILL-4, SKILL-10: a d100 at the Farming chance, plus the can's bonus: 46 or more at level 1", () => {
+  it("SKILL-4, SKILL-10: a d100 at the Farming chance, plus the can's bonus: 61 or more at level 1", () => {
     const roll = (d100: number, level = 1, bonus = 0) => bearsFruit(() => d100 - 1, level, bonus);
-    expect([roll(45), roll(46), roll(45, 2), roll(31, 1, 15), roll(30, 1, 15), roll(1, 46)]).toEqual([false, true, true, true, false, true]);
+    expect([roll(60), roll(61), roll(60, 2), roll(46, 1, 15), roll(45, 1, 15), roll(1, 61)]).toEqual([false, true, true, true, false, true]);
   });
   it("FARM-13: what was planted before plants bore: 3 or more waterings have sprouted, and it carries on", () => {
     const view = fieldView([row({ slot: 1, wateredDays: 2, lastWateredDay: 4 }), row({ slot: 2, wateredDays: 10, lastWateredDay: 4 })], 5);

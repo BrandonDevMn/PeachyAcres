@@ -57,30 +57,30 @@ describe("GATHER-6: a swing takes its energy and adds the find", () => {
       find: { itemId: "stone", quantity: 1 },
       finds: [{ itemId: "stone", quantity: 1 }],
       stats: { energy: { current: 940, max: 1000 }, health: { current: 10, max: 10 } },
-      skill: { skill: "mining", level: 1, xp: 10, xpToNext: 100, chance: 55, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "mining", level: 1, xp: 10, xpToNext: 100, chance: 40, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       stage: { skill: "mining", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
-      tools: [{ itemId: "pickaxe", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
+      tools: [{ itemId: "pickaxe", id: expect.any(String), usesLeft: 100, count: 1, inUse: true }], // docs/design/skills.md
     });
     expect(await state(farmId)).toEqual({ energy: 940, stone: 1 });
   });
 
-  it("GATHER-10: at 81 one hit can find everything, saved together as one catch; back at 01 only Stone", async () => {
-    const app = rolling(100, 61, 76, 81, 79, 81, 83, 85, 87, 89, 91, 100, 20);
+  it("GATHER-5, GATHER-10: at 81 a second d100 picks one thing from its pool; back at 01 only Stone, with no second roll", async () => {
+    const app = rolling(100, 100, 100, 8, 100, 20);
     const { cookie, farmId } = await miner(app);
-    const every = ["stone", "coal", "copper-ore", "sand", "iron-ore", "gold-ore", "uncut-diamond", "darksteel-ore", "mythreal-ore", "adamantine-ore", "necronium-ore"];
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'mining', 0, 800)").bind(farmId).run();
     await env.DB.prepare("insert into mine_bosses (farm_id, cleared) values (?, 80)").bind(farmId).run(); // docs/design/mine-bosses.md
-    const all = (await (await call(app, "POST", SWINGS, cookie, SWING)).json()) as { find: unknown; finds: { itemId: string }[]; stage: unknown };
-    expect(all.finds.map((f) => f.itemId)).toEqual(every);
-    expect(all.find).toEqual({ itemId: "stone", quantity: 1 });
-    expect(all.stage).toMatchObject({ world: 9, stage: 1, catches: 1 }); // STAGE-2
-    const back = (await (await call(app, "POST", SWINGS, cookie, { ...SWING, stage: { world: 1, stage: 1 } })).json()) as { finds: unknown };
-    expect(back.finds).toEqual([{ itemId: "stone", quantity: 1 }]);
-    expect(await (await call(app, "POST", SWINGS, cookie, { ...SWING, stage: { world: 1, stage: 1 } })).json()).toMatchObject({ roll: 20, d10: null, d6: null, find: null, finds: [] });
-    const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? order by item_id").bind(farmId).all<{ item_id: string; quantity: number }>();
-    expect(Object.fromEntries(rows.results.filter((r) => r.item_id !== "pickaxe").map((r) => [r.item_id, r.quantity]))).toEqual({ ...Object.fromEntries(every.map((id) => [id, 1])), stone: 2 });
-    expect((await state(farmId)).energy).toBe(820);
+    const swing = async (body: object = SWING) => (await (await call(app, "POST", SWINGS, cookie, body)).json()) as { find: unknown; finds: unknown; stage: unknown };
+    const best = await swing();
+    expect([best.finds, best.find]).toEqual([[{ itemId: "necronium-ore", quantity: 1 }], { itemId: "necronium-ore", quantity: 1 }]);
+    expect(best.stage).toMatchObject({ world: 9, stage: 1, catches: 1 }); // STAGE-2
+    expect((await swing()).finds).toEqual([{ itemId: "stone", quantity: 1 }]);
+    const low = { ...SWING, stage: { world: 1, stage: 1 } };
+    expect((await swing(low)).finds).toEqual([{ itemId: "stone", quantity: 1 }]);
+    expect(await swing(low)).toMatchObject({ roll: 20, d10: null, d6: null, find: null, finds: [] });
+    const rows = await env.DB.prepare("select item_id, quantity from inventory where farm_id = ? and item_id <> 'pickaxe' order by item_id").bind(farmId).all<{ item_id: string; quantity: number }>();
+    expect(Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity]))).toEqual({ "necronium-ore": 1, stone: 2 });
+    expect((await state(farmId)).energy).toBe(760);
   });
 });
 

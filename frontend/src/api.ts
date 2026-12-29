@@ -377,11 +377,11 @@ export async function getMerchant(merchant: Merchant["id"]): Promise<MerchantRes
 
 /** Sell to a town buyer: the sale, or "not enough" if the backpack changed meanwhile. */
 export async function sellTo(
-  merchant: Merchant["id"],
+  merchant: import("@shared/selling").BuyerId,
   sale: SaleRequest,
-): Promise<{ kind: "sold"; sale: SaleResponse } | { kind: "not_enough" }> {
+): Promise<{ kind: "sold"; sale: SaleResponse } | { kind: "not_enough"; message: string }> {
   const res = await post(`/me/${merchant}/sales`, sale);
-  if (res.status === 409) return { kind: "not_enough" };
+  if (res.status === 409) return { kind: "not_enough", message: ((await res.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message ?? "You don't have that many." };
   if (!res.ok) throw new Error(`Sale failed: ${res.status}`);
   return { kind: "sold", sale: (await res.json()) as SaleResponse };
 }
@@ -527,7 +527,7 @@ export async function getAquarium(): Promise<AquariumResponse> {
   return (await res.json()) as AquariumResponse;
 }
 export const buildAquarium = () => livestock<AquariumChangeResponse>("/me/aquarium", {}, "Building an aquarium");
-export const addFish = (itemId: AquariumFishRequest["itemId"]) => livestock<AquariumChangeResponse>("/me/aquarium/fish", { itemId } satisfies AquariumFishRequest, "Adding a fish");
+export const addFish = (itemId: AquariumFishRequest["itemId"], quantity = 1) => livestock<AquariumChangeResponse>("/me/aquarium/fish", { itemId, quantity } satisfies AquariumFishRequest, "Adding a fish");
 export const removeFish = (itemId: AquariumFishRequest["itemId"]) => livestock<AquariumChangeResponse>("/me/aquarium/removals", { itemId } satisfies AquariumFishRequest, "Removing a fish");
 
 /** docs/design/bonfire.md. */

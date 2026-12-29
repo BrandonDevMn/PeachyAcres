@@ -1,22 +1,23 @@
 import { balance } from "@shared/balance";
 import { DAIRY, dairyNeeds } from "@shared/creameries";
-import { FISH_BY_RARITY, type Rarity, rarityOf } from "@shared/fish";
+import { FISH_BY_RARITY, RARITIES, type Rarity, rarityOf } from "@shared/fish";
 import { foodInfo } from "@shared/food";
 import { type BagItemId, type InventoryItem, type ItemId, itemName } from "@shared/items";
 import { BREW_SWAP, POTIONS, potionNeeds } from "@shared/alchemy";
 import { type RuneId, enchanted, runeOf, spellInfo } from "@shared/magic";
+import { priceOf, toolPrice } from "@shared/selling";
 import { SMELTS, smeltNeeds } from "@shared/smelting";
-import { type Tool, tierWord, toolInfo } from "@shared/tools";
-import { CATEGORIES, CATEGORY_NAME, type Category, buyerOf, categoryOf, gainText, originOf, runeLine, spellLine, toolLine } from "./itemInfo";
+import { type OwnedTool, type Tool, tierWord, toolInfo } from "@shared/tools";
+import { CATEGORIES, CATEGORY_NAME, type Category, categoryOf, gainText, originOf, runeLine, spellLine, toolLine } from "./itemInfo";
 import { type Thing, nameOf } from "./enchanted";
 import { readPhone, writePhone } from "./phoneStore";
 import { RARITY_NAME } from "./rarity";
 
 // What the inventory does with a list of items, docs/ux/inventory.md: finding, sorting and facts. No screen here.
 
-export const SORTS = ["kind", "name", "most", "price"] as const;
+export const SORTS = ["kind", "name", "most", "price", "rarity"] as const;
 export type Sort = (typeof SORTS)[number];
-export const SORT_NAME: Record<Sort, string> = { kind: "By kind", name: "By name", most: "By count", price: "By price" };
+export const SORT_NAME: Record<Sort, string> = { kind: "By kind", name: "By name", most: "By count", price: "By price", rarity: "By rarity" };
 export type View = "grid" | "list";
 
 /** INV-3: with more items than this, there's a search box, the sort and the view. Claude's pick. */
@@ -34,10 +35,10 @@ export function savedLook(): Look {
 }
 export const saveLook = (look: Look) => writePhone(LOOK, look);
 
-/** What the shop that buys it pays for one, or null when nobody does. */
-export function priceOf(id: BagItemId): number | null {
-  const buyer = buyerOf(id);
-  return buyer ? ((balance.shops.buys[buyer] as Partial<Record<string, number>>)[id] ?? null) : null;
+/** TOWN-11: what this very tool sells for now, or null when nobody buys it. */
+export function worthOf(tool: OwnedTool): number | null {
+  const price = priceOf(tool.itemId);
+  return price === null ? null : toolPrice(price, tool, enchanted(tool.itemId, tool.rune)!);
 }
 
 /** "Fish", "Tools"; Peachies are "Money". */
@@ -91,11 +92,14 @@ export function sorted<T extends Thing>(items: readonly T[], sort: Sort): T[] {
     const category = categoryOf(i.itemId);
     return category ? CATEGORIES.indexOf(category) : -1;
   };
+  const rank = (i: InventoryItem) => RARITIES.indexOf(rarityOf(i.itemId)!);
   const by: Record<Sort, (a: InventoryItem, b: InventoryItem) => number> = {
     kind: (a, b) => kind(a) - kind(b),
     name: (a, b) => nameOf(a).localeCompare(nameOf(b), "en"),
     most: (a, b) => b.quantity - a.quantity,
     price: (a, b) => (priceOf(b.itemId) ?? -1) - (priceOf(a.itemId) ?? -1),
+    // The rarest first; what has no rarity goes last.
+    rarity: (a, b) => rank(b) - rank(a),
   };
   return [...items].sort(by[sort]);
 }
@@ -126,7 +130,8 @@ export const usedIn = (id: BagItemId) => RECIPES.filter((r) => r.needs.some((nee
 
 /** INV-7: each number that differs between the tool in use and another of its kind. */
 export function compare(now: Tool, other: Tool): { what: string; from: string; to: string; better: boolean }[] {
-  const plain = (n: number) => n.toLocaleString("en-US");
+  const plain = (n: number) => (n === Infinity ? "no end" : n.toLocaleString("en-US"));
+  const lasts = (t: Tool) => (t.lasting ? Infinity : t.durability); // SKILL-20
   const percent = (n: number) => `+${n}%`;
   const rows: [string, number, number, (n: number) => string, boolean?][] = [
     ["Energy", now.energyPerGo, other.energyPerGo, plain, true],
@@ -134,7 +139,7 @@ export function compare(now: Tool, other: Tool): { what: string; from: string; t
     ["To hit", now.attackBonus, other.attackBonus, percent],
     ["Damage", now.damageBonus, other.damageBonus, (n) => `+${n}`],
     ["Blocks", now.armor, other.armor, plain],
-    ["Uses when new", now.durability, other.durability, plain],
+    ["Uses when new", lasts(now), lasts(other), plain],
   ];
   return rows.filter(([, a, b]) => a !== b).map(([what, a, b, say, lower]) => ({ what, from: say(a), to: say(b), better: lower ? b < a : b > a }));
 }

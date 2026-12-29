@@ -1,9 +1,11 @@
 import { balance } from "@shared/balance";
+import { findsOf } from "@shared/chance";
+import { priceOf } from "@shared/selling";
 import { BOSSES } from "@shared/bosses";
 import { MOVE_NAMES, MONSTER_MOVES, type MoveId, hitChance, monsterStats } from "@shared/combat";
 import { DUNGEON, monsterHealth } from "@shared/delving";
 import { CROPS } from "@shared/crops";
-import { FISH_BY_RARITY, RARITIES } from "@shared/fish";
+import { FISH_BY_RARITY, RARITIES, isFish } from "@shared/fish";
 import { type ItemId, itemName } from "@shared/items";
 import { peachies } from "@shared/money";
 import { POND } from "@shared/ponds";
@@ -55,8 +57,8 @@ const isShop = (id: Resident): id is ShopId => id in SHOPKEEPERS;
 
 /** What someone who isn't a shop does, in full. */
 const JOB: Partial<Record<Resident, Line[]>> = {
-  brewce: ["Sells alchemy stands, for [[how:alchemy|brewing potions]], and the magic table, for [[how:magic|scrolls and enchanting]]. He buys nothing and posts no jobs."],
-  taylor: [`Sells [[how:clothes|clothes]], every piece for ${peachies(B.shops.clothesPrice)}. Taylor buys nothing and posts no jobs.`],
+  brewce: ["Sells alchemy stands, for [[how:alchemy|brewing potions]], and the magic table, for [[how:magic|scrolls and enchanting]]. He buys potions, scrolls and runes, and posts no jobs."],
+  taylor: [`Sells [[how:clothes|clothes]], every piece for ${peachies(B.shops.clothesPrice)}. Taylor buys them too, for ${peachies(priceOf("overalls")!)} a piece, and posts no jobs.`],
   bonnie: ["Runs [[how:town-goal|the weekly town goal]] and mails the medals."],
   lola: ["Runs the casino, with [[how:slots]], [[how:blackjack]], [[how:hay-there]], and three free games for one: [[how:tug-of-war]], [[how:dig-site]] and [[how:chop-chop]].", "Her Rooms tab is for playing [[how:golf]], [[how:chess]], [[how:carrom]], [[how:poker]], [[how:mexican-train]], [[how:peachy-cart]] and [[how:peachy-dash]] with friends and people from town: see [[how:rooms]]."],
   buddy: ["Looks after the [[how:guilds|guilds]]."],
@@ -67,18 +69,20 @@ const sells = (id: ShopId): Row[] => {
   const kind = (Object.keys(TOOL_SHOP) as (keyof typeof TOOL_SHOP)[]).find((k) => TOOL_SHOP[k] === id)!;
   const tools = toolsOf(kind)
     .filter((t) => t.price !== null)
-    .map((t) => ({ id: `item:${t.itemId}`, note: t.price === 0 ? "free when you have none" : peachies(t.price!) }));
+    .map((t) => ({ id: `item:${t.itemId}`, note: t.price === 0 ? "free, until you have it" : peachies(t.price!) }));
+  if (id === "marnie") return [...tools, ...toolsOf("armor").filter((t) => t.price !== null).map((t) => ({ id: `item:${t.itemId}`, note: peachies(t.price!) }))]; // TOWN-7
   if (id === "petunia") return [...tools, ...CROPS.map((c) => ({ id: `item:${c.seed}`, note: `${peachies(B.shops.seedPrice)}, in ${months(c)}` }))];
   if (id === "daisy") return [...tools, { id: "item:feed", note: peachies(B.shops.feedPrice) }];
   return tools;
 };
 
 /** Gill's prices go by rarity, so a table says it better than every fish. */
-const buys = (id: ShopId): Part =>
+const buys = (id: ShopId | "brewce"): Part =>
   id === "gill"
     ? {
         title: "Buys",
         table: { head: ["Any fish that's", "Pays"], rows: RARITIES.map((r) => [`[[how:fish-rarity|${RARITY_NAME[r]}]]`, peachies(B.shops.buys.gill[FISH_BY_RARITY[r][0]!])]) },
+        rows: Object.entries(B.shops.buys.gill).filter(([item]) => !isFish(item)).map(([item, price]) => ({ id: `item:${item}`, note: peachies(price) })),
       }
     : { title: "Buys", rows: Object.entries(B.shops.buys[id]).map(([item, price]) => ({ id: `item:${item}`, note: peachies(price) })) };
 
@@ -107,6 +111,7 @@ export const PEOPLE_PAGES: readonly WikiPage[] = RESIDENTS.map((id) => ({
           },
         ]
       : []),
+    ...(id === "brewce" ? [buys(id), { lines: ["Prices never change. [[how:selling]] says how a sale works."] }] : []),
     ...(isShop(id) ? [{ title: "Sells", rows: sells(id) }, buys(id), { lines: ["Prices never change. [[how:selling]] says how a sale works."] }] : []),
   ],
 }));
@@ -157,7 +162,7 @@ const OUTSIDE: readonly WikiPage[] = [
     facts: [{ label: "Bring", value: "[[item:pickaxe|A Pickaxe]]" }, { label: "Trains", value: "[[how:skills|Mining]]" }],
     parts: [
       { lines: ["[[how:mining]] explains a swing, and [[how:stages]] the way down."] },
-      { title: "What's in it", rows: B.gathering.finds.mining.map((d) => ({ id: `item:${d.find}`, note: `from stage ${stageName(d.from)}` })) },
+      { title: "What's in it", rows: findsOf("mining").map((d) => ({ id: `item:${d.itemId}`, note: `from stage ${stageName(d.from)}` })) },
       { title: "Who's in it", rows: BOSSES.map((b) => ({ id: `monster:${b.id}`, note: `stage ${B.bosses[b.id].stage}` })) },
     ],
   },
@@ -171,7 +176,7 @@ const OUTSIDE: readonly WikiPage[] = [
     facts: [{ label: "Bring", value: "[[item:axe|An Axe]]" }, { label: "Trains", value: "[[how:skills|Foraging]]" }],
     parts: [
       { lines: ["[[how:foraging]] explains a go, and [[how:stages]] the way in."] },
-      { title: "What's in it", rows: B.gathering.finds.foraging.map((d) => ({ id: `item:${d.find}`, note: `from stage ${stageName(d.from)}` })) },
+      { title: "What's in it", rows: findsOf("foraging").map((d) => ({ id: `item:${d.itemId}`, note: `from stage ${stageName(d.from)}` })) },
     ],
   },
   {
@@ -182,7 +187,7 @@ const OUTSIDE: readonly WikiPage[] = [
     title: DUNGEON.name,
     about: "The dungeon, open all year",
     icon: menuIcon("delving"),
-    facts: [{ label: "Bring", value: "[[item:sword|A Sword]] and [[item:armor|Armor]]" }, { label: "Trains", value: "[[how:skills|Combat]]" }],
+    facts: [{ label: "Bring", value: "[[item:sword|A Sword]] and [[item:stone-armor|Armor]]" }, { label: "Trains", value: "[[how:skills|Combat]]" }],
     parts: [{ lines: ["[[how:delving]] explains how it goes down, and [[how:fighting]] every roll of a fight."] }, { title: "Who's in it", rows: ENEMIES.map((e) => ({ id: `monster:${e}` })) }],
   },
 ];
@@ -201,7 +206,8 @@ const BUILDING: Record<Building["id"], { about: string; icon: string; lines: str
   aquarium: {
     about: "A tank for your favorite fish",
     icon: menuIcon("aquarium"),
-    lines: [`It holds ${B.aquarium.capacity} fish of any kind, several of the same if you like. Adding one or taking it out is free.`, "Fish in it never need feeding and never die. They aren't in your Bag, so they can't be sold or cooked until you take them out."],
+    lines: [`It holds ${B.aquarium.capacity} fish of any kind, several of the same if you like. Adding one or taking it out is free.`,
+      "Tap a fish as it swims by to see what it is, or to take it out. Guildmates can visit your tank from your page in the [[how:guilds|guild]], but only to look.", "Fish in it never need feeding and never die. They aren't in your Bag, so they can't be sold or cooked until you take them out."],
   },
   bonfire: { about: "A fire to watch at night", icon: menuIcon("bonfire"), lines: ["It's only to look at. It never goes out and needs no more wood."] },
 };
@@ -284,7 +290,7 @@ const DEPTHS = [1, 5, 10, 20, 30, 50, 75, 100];
 
 const bossPage = (b: (typeof BOSSES)[number]): WikiPage => {
   const s = B.bosses[b.id];
-  const guards = B.gathering.finds.mining.find((d) => d.from === s.stage + 1)!;
+  const guards = findsOf("mining").find((d) => d.from === s.stage + 1)!;
   const { level: yours, combat: level, tier } = B.workedOut.bossReady[b.id];
   const sword = toolsOf("sword").find((t) => t.tier === tier)!;
   const armor = toolsOf("armor").find((t) => t.tier === tier)!;
@@ -305,7 +311,7 @@ const bossPage = (b: (typeof BOSSES)[number]): WikiPage => {
       { label: "Initiative", value: num(s.initiative) },
       { label: "Armor", value: num(s.armor) },
       { label: "Drops", value: `[[item:${b.drop}]], every time` },
-      { label: "Guards", value: `[[item:${guards.find}]], from stage ${guards.from}` },
+      { label: "Guards", value: `[[item:${guards.itemId}]], from stage ${guards.from}` },
     ],
     parts: [
       {

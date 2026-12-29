@@ -28,9 +28,9 @@ const worn = (farmId: string, id: string, itemId: string, uses: number) => env.D
 const pick = (farmId: string, itemId: string, toolId: string | null) => env.DB.prepare("insert into tool_picks (farm_id, kind, item_id, tool_id) values (?, 'axe', ?, ?)").bind(farmId, itemId, toolId).run();
 
 describe("ITEM-7: what can be thrown away", () => {
-  it("what no shop buys, except Peachies and medals", () => {
-    expect(["sand", "iron-ingot", "strawberry-seeds", "feed", "coffee", "necronium-sword", "bloomstone"].filter((id) => !canThrowAway(id as never))).toEqual([]);
-    expect(["gold", "gold-medal-3", "trout", "oak-wood", "bone", "milk", "stone"].filter((id) => canThrowAway(id as never))).toEqual([]);
+  it("anything except Peachies, Medals and Trusty tools", () => {
+    expect(["sand", "iron-ingot", "strawberry-seeds", "feed", "coffee", "necronium-sword", "bloomstone", "trout", "oak-wood", "bone", "milk"].filter((id) => !canThrowAway(id as never))).toEqual([]);
+    expect(["gold", "gold-medal-3", "axe", "sword"].filter((id) => canThrowAway(id as never))).toEqual([]);
     expect(ITEMS.some((i) => canThrowAway(i.id))).toBe(true);
   });
 
@@ -53,20 +53,20 @@ describe("ITEM-7: what can be thrown away", () => {
   });
 
   it.each([
-    [{ itemId: "trout", quantity: 1 }],
+    [{ itemId: "axe", quantity: 1 }],
     [{ itemId: "gold", quantity: 1 }],
     [{ itemId: "gold-medal-1", quantity: 1 }],
     [{ itemId: "nonsense", quantity: 1 }],
     [{ itemId: "sand", quantity: 0 }],
     [{ itemId: "sand", quantity: 1.5 }],
     [{ itemId: "sand" }],
-    [{ itemId: "axe", quantity: 2 }],
-    [{ itemId: "axe", quantity: 1, toolId: 7 }],
+    [{ itemId: "stone-axe", quantity: 2 }],
+    [{ itemId: "stone-axe", quantity: 1, toolId: 7 }],
     [undefined],
   ])("400 for %o, and nothing goes", async (body) => {
-    const { farmId, toss } = await farmer({ trout: 1, gold: 1, "gold-medal-1": 1, sand: 2, axe: 2 });
+    const { farmId, toss } = await farmer({ trout: 1, gold: 1, "gold-medal-1": 1, sand: 2, axe: 1, "stone-axe": 2 });
     expect((await toss(body)).status).toBe(400);
-    expect(await bag(farmId)).toEqual({ trout: 1, gold: 1, "gold-medal-1": 1, sand: 2, axe: 2 });
+    expect(await bag(farmId)).toEqual({ trout: 1, gold: 1, "gold-medal-1": 1, sand: 2, axe: 1, "stone-axe": 2 });
   });
 
   it("not in a battle", async () => {
@@ -93,23 +93,23 @@ describe("ITEM-7: a tool", () => {
   });
 
   it("throwing away the one in use leaves nothing in use, picked or not", async () => {
-    const { farmId, toss } = await farmer({ axe: 1, "iron-axe": 1 }); // no pick yet: the Iron one is in use (SKILL-13)
+    const { farmId, toss } = await farmer({ "stone-axe": 1, "iron-axe": 1 }); // no pick yet: the Iron one is in use (SKILL-13)
     const { tools } = await json(await toss({ itemId: "iron-axe", quantity: 1 }));
-    expect(tools).toEqual([expect.objectContaining({ itemId: "axe", inUse: false })]);
-    await worn(farmId, `w-${farmId}`, "axe", 5);
-    await env.DB.prepare("update tool_picks set item_id = 'axe', tool_id = ? where farm_id = ?").bind(`w-${farmId}`, farmId).run();
-    expect((await json(await toss({ itemId: "axe", quantity: 1, toolId: `w-${farmId}` }))).tools).toEqual([]);
+    expect(tools).toEqual([expect.objectContaining({ itemId: "stone-axe", inUse: false })]);
+    await worn(farmId, `w-${farmId}`, "stone-axe", 5);
+    await env.DB.prepare("update tool_picks set item_id = 'stone-axe', tool_id = ? where farm_id = ?").bind(`w-${farmId}`, farmId).run();
+    expect((await json(await toss({ itemId: "stone-axe", quantity: 1, toolId: `w-${farmId}` }))).tools).toEqual([]);
     expect(await bag(farmId)).toEqual({});
     expect((await env.DB.prepare("select count(*) as n from tools where farm_id = ?").bind(farmId).first<{ n: number }>())!.n).toBe(0);
   });
 
   it("a new one of several leaves another like it in use; a worn one never goes in its place", async () => {
-    const { farmId, toss } = await farmer({ axe: 3 });
-    await worn(farmId, `w-${farmId}`, "axe", 5);
-    await pick(farmId, "axe", null);
-    expect((await json(await toss({ itemId: "axe", quantity: 1 }))).tools).toContainEqual(expect.objectContaining({ id: null, inUse: true }));
-    expect((await toss({ itemId: "axe", quantity: 1, toolId: null })).status).toBe(200);
-    expect((await toss({ itemId: "axe", quantity: 1, toolId: null })).status).toBe(409);
-    expect(await bag(farmId)).toEqual({ axe: 1 });
+    const { farmId, toss } = await farmer({ "stone-axe": 3 });
+    await worn(farmId, `w-${farmId}`, "stone-axe", 5);
+    await pick(farmId, "stone-axe", null);
+    expect((await json(await toss({ itemId: "stone-axe", quantity: 1 }))).tools).toContainEqual(expect.objectContaining({ id: null, inUse: true }));
+    expect((await toss({ itemId: "stone-axe", quantity: 1, toolId: null })).status).toBe(200);
+    expect((await toss({ itemId: "stone-axe", quantity: 1, toolId: null })).status).toBe(409);
+    expect(await bag(farmId)).toEqual({ "stone-axe": 1 });
   });
 });

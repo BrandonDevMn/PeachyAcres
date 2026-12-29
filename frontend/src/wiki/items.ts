@@ -2,8 +2,9 @@ import { STARTER_CLOTHES, clothesIn, clothesOf } from "@shared/avatar";
 import { RESIDENTS } from "@shared/townspeople";
 import { TOWN_LOOKS } from "../townLooks";
 import { balance } from "@shared/balance";
-import { BOSSES } from "@shared/bosses";
-import { stageName } from "@shared/stages";
+import { BOSSES, bossAt } from "@shared/bosses";
+import { findsAt, findsOf } from "@shared/chance";
+import { stageAt, stageName } from "@shared/stages";
 import { CROPS } from "@shared/crops";
 import { FISH_SETS, type FishId, type Rarity, fishBiting, isFish, rarityOf, setOf } from "@shared/fish";
 import { foodInfo, isDrink } from "@shared/food";
@@ -18,7 +19,8 @@ import { WOODLANDS } from "@shared/woodlands";
 import { itemIcon } from "../icons";
 import { CATEGORY_NAME, categoryOf, gainText, months, runeLine } from "../itemInfo";
 import { RARITY_NAME, oddsText } from "../rarity";
-import { SHOP_IDS, type ShopId } from "../shopkeepers";
+import { type BuyerId, buyerOf, priceOf } from "@shared/selling";
+import type { ShopId } from "../shopkeepers";
 import { BUILDINGS, recipeFor, takesAnyFish, usedIn } from "./recipes";
 import { type Fact, type Line, type Part, type WikiPage, num, upTo } from "./text";
 
@@ -27,15 +29,12 @@ import { type Fact, type Line, type Part, type WikiPage, num, upTo } from "./tex
 const B = balance;
 
 /** Who buys it and for how much, or null. */
-export function buyer(id: ItemId): { who: ShopId; price: number } | null {
-  for (const who of SHOP_IDS) {
-    const price = (B.shops.buys[who] as Partial<Record<string, number>>)[id];
-    if (price !== undefined) return { who, price };
-  }
-  return null;
+export function buyer(id: ItemId): { who: BuyerId; price: number } | null {
+  const who = buyerOf(id);
+  return who && { who, price: priceOf(id)! };
 }
 
-/** Who gives or sells each tool. Armor is only made. */
+/** Who gives or sells each tool; Marnie has Armor too. */
 export const TOOL_SHOP: Partial<Record<ToolKind, ShopId>> = { "fishing-pole": "gill", pickaxe: "rocky", "watering-can": "petunia", axe: "walter", sword: "marnie", "milk-pail": "daisy" };
 /** What each tool is for, and the page that explains it. */
 const TOOL_FOR: Record<ToolKind, string> = {
@@ -54,14 +53,23 @@ export const oneFish = (rarity: Rarity): number => B.fishing.rarityOdds[rarity] 
 /** "1 in 5,000 catches". */
 export const oneIn = (percent: number): string => `1 in ${num(Math.round(100 / percent))}`;
 
+/** GATHER-5: a find's share when it opens, and where it's biggest. */
+export const shareOf = (skill: DiceSkill, id: ItemId): { least: number; most: number; at: number } => {
+  const share = (n: number) => findsAt(skill, stageAt(n)).find((f) => f.itemId === id)!.percent;
+  const { from } = findsOf(skill).find((f) => f.itemId === id)!;
+  const last = B.gathering.pools[skill].at(-1)!.stage;
+  let at = from;
+  for (let n = from; n <= last; n++) if (share(n) > share(at) && !(skill === "mining" && bossAt(n))) at = n;
+  return { least: share(from), most: share(at), at };
+};
+
 const mined = (skill: DiceSkill, id: ItemId): Line[] =>
-  B.gathering.finds[skill]
-    .filter((d) => d.find === id)
-    .map((d) => {
+  findsOf(skill)
+    .filter((d) => d.itemId === id)
+    .map(({ from }) => {
       const where = skill === "mining" ? "[[how:mining|Mining]] in [[place:tunnel]]" : "[[how:foraging|Foraging]] in [[place:woodland]]";
-      return d.percent === 100
-        ? `${where}: every find brings 1.`
-        : `${where}, from stage ${stageName(d.from)}: ${d.percent}% of finds bring 1, on a roll of its own.`;
+      const { least, most, at } = shareOf(skill, id);
+      return least === most ? `${where}: every find at first, and fewer the further you go.` : `${where}, from stage ${stageName(from)}: ${least}% of finds there, and at most ${most}%, at stage ${stageName(at)}.`;
     });
 
 /** Can't be found for now (GATHER-11, GATHER-12). */
@@ -83,8 +91,8 @@ function sources(id: ItemId): Line[] {
   }
   if (id === "trout" || id === "stone" || id === "oak-wood") lines.push("A fed dog can bring one back: 1 in 3 of what dogs find. See [[how:dogs]].");
   if (tool) {
-    const shop = TOOL_SHOP[tool.kind];
-    if (tool.price === 0) lines.push(`[[person:${shop}]] gives you one free whenever you have none of any kind.`);
+    const shop = TOOL_SHOP[tool.kind] ?? "marnie";
+    if (tool.price === 0) lines.push(`[[person:${shop}]] gives you one free, if you haven't got it.`);
     else if (tool.price) lines.push(`[[person:${shop}]] sells it for ${peachies(tool.price)}.`);
   }
   const boss = BOSSES.find((b) => b.drop === id);
@@ -119,10 +127,10 @@ function facts(id: ItemId): Fact[] {
     ...(tool && plus ? [{ label: "Adds", value: `+${plus}% ${bonusFor(tool)}` }] : []),
     ...(tool?.kind === "sword" ? [{ label: "Damage", value: `${1 + tool.damageBonus} to ${B.combat.swordDie + tool.damageBonus}` }] : []),
     ...(tool?.kind === "armor" ? [{ label: "Blocks", value: `${tool.armor} damage a hit` }] : []),
-    ...(tool ? [{ label: "Lasts", value: `${num(tool.durability)} uses` }] : []),
+    ...(tool ? [{ label: "Lasts", value: tool.lasting ? "Forever" : `${num(tool.durability)} uses` }] : []),
     ...(spell ? [{ label: "Damage", value: `${1 + spell.damageBonus} to ${spell.damageDie + spell.damageBonus}, ${spell.type}` }, { label: "Casting it", value: `${num(spell.energy)} energy` }] : []),
     ...(food ? [{ label: isDrink(id) ? "Drinking one" : "Eating one", value: gainText(food) }] : []),
-    ...(id === "gold" ? [] : [{ label: "Sells for", value: sold ? `${peachies(sold.price)}, to [[person:${sold.who}]]` : "Nobody buys it" }]),
+    ...(id === "gold" ? [] : [{ label: "Sells for", value: sold ? `${peachies(sold.price)}${tool ? " new" : ""}, to [[person:${sold.who}]]` : "Nobody buys it" }]),
   ];
 }
 
@@ -179,7 +187,7 @@ const about = (id: ItemId): string => {
   const rarity = rarityOf(id);
   const sold = buyer(id);
   if (id === "gold") return "Money";
-  if (tool) return `${CATEGORY_NAME.tools}, lasts ${num(tool.durability)} uses`;
+  if (tool) return `${CATEGORY_NAME.tools}, ${tool.lasting ? "never wears out" : `lasts ${num(tool.durability)} uses`}`;
   return `${rarity ? RARITY_NAME[rarity] : CATEGORY_NAME[categoryOf(id)!]}${sold ? `, sells for ${peachies(sold.price)}` : ""}`;
 };
 

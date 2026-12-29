@@ -52,21 +52,21 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
       find: { itemId: "oak-wood", quantity: 1 },
       finds: [{ itemId: "oak-wood", quantity: 1 }],
       stats: { energy: { current: 940, max: 1000 }, health: { current: 10, max: 10 } },
-      skill: { skill: "foraging", level: 1, xp: 10, xpToNext: 100, chance: 55, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "foraging", level: 1, xp: 10, xpToNext: 100, chance: 40, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
       stage: { skill: "foraging", world: 1, stage: 1, catches: 1, needed: 10, movedUp: false }, // docs/design/stages.md
-      tools: [{ itemId: "axe", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
+      tools: [{ itemId: "axe", id: expect.any(String), usesLeft: 100, count: 1, inUse: true }], // docs/design/skills.md
     });
     expect(await state(farmId)).toEqual({ energy: 940, "oak-wood": 1 });
   });
 
-  it("at 21 a second d100 of 66 adds Honey; a miss finds nothing but costs energy", async () => {
+  it("at 21 a second d100 of 66 finds Honey; a miss finds nothing but costs energy", async () => {
     const app = rolling(91, 66, 40);
     const { cookie, farmId } = await forager(app);
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'foraging', 0, 200)").bind(farmId).run();
-    expect(((await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()) as { finds: unknown }).finds).toEqual([{ itemId: "oak-wood", quantity: 1 }, { itemId: "honey", quantity: 1 }]);
+    expect(((await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()) as { finds: unknown }).finds).toEqual([{ itemId: "honey", quantity: 1 }]);
     expect(await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()).toMatchObject({ roll: 40, d10: null, find: null });
-    expect(await state(farmId)).toEqual({ energy: 880, "oak-wood": 1, honey: 1 });
+    expect(await state(farmId)).toEqual({ energy: 880, honey: 1 });
   });
 
   it("GATHER-1, GATHER-7: works in Winter, and any woodland an old page asks for is the open one", async () => {

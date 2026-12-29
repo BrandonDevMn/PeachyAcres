@@ -19,7 +19,7 @@ the buttons, playable one-handed.
   first ("You rolled 14, Rattlebones rolled 9. You go first!") and the monster's attack if it did (COMBAT-15). The lines: "You swung your Iron
   Sword at Sasquatch! It hit, dealing 4 damage." or "It missed.", "Rattlebones used Bone Bonk! It hit, dealing 2 damage.", "You got away!",
   "You won! You found a Bone.", "You're worn out... You head home to rest." VoiceOver hears each turn once, in the order it happened.
-  Then Attack, with its energy and its chance to hit (COMBAT-13) under the word, Auto, Item and Run, each at least 44 points.
+  Then Attack, with its energy and the word for its chance to hit (COMBAT-13, ACT-17) under it, Auto, Item and Run, each at least 44 points.
 - **BATTLEUI-7** Auto looks like an action screen's (ACT-15). Tapped, it turns green and attacks with the Sword in use again and
   again, the first time at once, then every `BATTLE_AUTO_GAP_MS`; the other three buttons wait. It stops when it's tapped again (the
   attack under way finishes), when the fight ends, when there's too little energy, when the Sword breaks, on any refusal and when

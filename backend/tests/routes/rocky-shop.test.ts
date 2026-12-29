@@ -36,7 +36,8 @@ describe("TOWN-2: Rocky's prices", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
-      prices: [
+      // TOWN-10\'s are in game/selling.test.ts.
+      prices: expect.arrayContaining([
         { itemId: "stone", price: 2 },
         { itemId: "coal", price: 5 },
         { itemId: "copper-ore", price: 8 },
@@ -51,7 +52,7 @@ describe("TOWN-2: Rocky's prices", () => {
         { itemId: "uncut-sunburst-ruby", price: 50 },
         { itemId: "uncut-amberleaf", price: 50 },
         { itemId: "uncut-frost-sapphire", price: 50 },
-      ],
+      ]),
       stock: [
       { itemId: "pickaxe", price: 0 },
       { itemId: "iron-pickaxe", price: 1000 },
@@ -93,7 +94,7 @@ describe("TOWN-3: what can't be sold", () => {
     [{ itemId: "stone", quantity: 0 }, 400, "bad_request"],
     [{ itemId: "stone", quantity: 4 }, 409, "not_enough"],
     [{ itemId: "uncut-amberleaf", quantity: 1 }, 409, "not_enough"],
-    [{ itemId: "amberleaf", quantity: 1 }, 400, "not_for_sale"], // a cut jewel
+    [{ itemId: "feed", quantity: 1 }, 400, "not_for_sale"],
   ])("%o → %s %s, nothing changes", async (sale, status, code) => {
     const { cookie, farmId } = await seller({ gold: 10, stone: 3, trout: 3 });
     const res = await call(app, "POST", SALES, cookie, sale);

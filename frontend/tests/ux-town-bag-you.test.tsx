@@ -7,9 +7,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import BagScreen from "../src/components/BagScreen";
 import MerchantScreen from "../src/components/MerchantScreen";
+import { buyerOf } from "@shared/selling";
 import QuantityPicker from "../src/components/QuantityPicker";
 import SettingsScreen from "../src/components/SettingsScreen";
-import { CATEGORY_NAME, buyerOf, categoryOf, originOf } from "../src/itemInfo";
+import { CATEGORY_NAME, categoryOf, originOf } from "../src/itemInfo";
 import { GILL_NETTER, PETUNIA_POTTS, ROCKY_RHODES } from "../src/merchants";
 import { CLOTHES } from "@shared/avatar";
 import { ITEMS } from "@shared/items";
@@ -107,7 +108,7 @@ describe("TOWNUI-5: after a trade", () => {
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace(/Off the Hook/);
     await userEvent.click(await screen.findByRole("button", { name: "Sell to Gill" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Trout, 1" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 1, Common" }));
     await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 10 Peachies" }));
     expect(await screen.findByTestId("toast")).toHaveTextContent("+10 Peachies");
     expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("20 gold");
@@ -125,21 +126,21 @@ const BAG: Item[] = [
 ];
 
 describe("INV-11, INV-15: categories", () => {
-  it("only the ones with something show; they filter; Peachies is not a tile", async () => {
+  it("only the ones with something show; they filter; Peachies come first, under All only", async () => {
     shopServer(BAG);
     render(<BagScreen onOffline={() => {}} />);
     const chips = within(await screen.findByRole("group", { name: "Categories" })).getAllByRole("button");
     expect(chips.map((c) => c.textContent)).toEqual(["All", "Sell", "Tools", "Fish", "Crops"]);
     expect(chips[0]).toHaveAttribute("aria-pressed", "true");
     const names = () => within(screen.getByRole("list", { name: "Your items" })).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
-    expect(names()).toEqual(["Wooden Fishing pole, 1", "Trout, 2", "Bloom Bass, 1", "Strawberry, 4"]);
+    expect(names()).toEqual(["Peachies, 40", "Trusty Fishing pole, 1", "Trout, 2, Common", "Bloom Bass, 1, Rare", "Strawberry, 4"]);
     await userEvent.click(chips[3]!);
-    expect(names()).toEqual(["Trout, 2", "Bloom Bass, 1"]);
+    expect(names()).toEqual(["Trout, 2, Common", "Bloom Bass, 1, Rare"]);
     expect(chips[3]).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("a backpack of only Peachies is empty", async () => {
-    shopServer([{ itemId: "gold", quantity: 40 }]);
+  it("a backpack with nothing in it says so", async () => {
+    shopServer([]);
     render(<BagScreen onOffline={() => {}} />);
     expect(await screen.findByText("Your backpack is empty.")).toBeInTheDocument();
   });
@@ -150,13 +151,14 @@ describe("INV-11, INV-15: categories", () => {
     const made = (kind: string) => Object.fromEntries([...["stone", "copper", "gold", "diamond", "darksteel", "mythreal", "adamantine", "necronium"].map((t) => [`${t}-${kind}`, ["Tools", "Made at your workbench"]])]);
     expect(lines).toEqual({
       ...Object.fromEntries(CLOTHES.map(({ id }) => [id, ["Clothes", `${["plaid-shirt", "overalls", "boots"].includes(id) ? "Every farmer starts with one, and Taylor Hemmings sells more" : id === "jack-o-lantern" ? "Can't be found for now" : "Taylor Hemmings sells it"}. Put it on in Profile, under Wardrobe`]])), // AVATAR-27
-      "fishing-pole": ["Tools", "From Gill Netter"],
+      "fishing-pole": ["Tools", "From Gill Netter, free"],
       "iron-fishing-pole": ["Tools", "From Gill Netter, or made at your workbench"],
       ...made("fishing-pole"),
-      ...Object.fromEntries(["armor", "stone-armor", "copper-armor", "iron-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor"].map((id) => [id, ["Tools", "Made at your workbench"]])),
+      ...Object.fromEntries(["stone-armor", "copper-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor"].map((id) => [id, ["Tools", "Made at your workbench"]])),
       ...Object.fromEntries(["Copper", "Iron", "Gold", "Darksteel", "Mythreal", "Adamantine", "Necronium"].map((m) => [`${m.toLowerCase()}-ingot`, ["Stone and jewels", `Smelted from ${m} Ore. Makes tools at your workbench`]])), // docs/design/smelters.md
       ...Object.fromEntries(FISH_SET_IDS.flatMap((set) => RARITIES.flatMap((r) => FISH_SETS[set][r].map((id) => [id, ["Fish", `${RARITY_NAME[r]}. Caught at Lazy Lure Pond${{ core: "", sprong: " in Spring", soomer: " in Summer", fumble: " in Fall", winturr: " in Winter" }[set]}`]])))), // FISH-9
-      pickaxe: ["Tools", "From Rocky Rhodes"],
+      "iron-armor": ["Tools", "From Marnie Trinkett, or made at your workbench"], // TOWN-7
+      pickaxe: ["Tools", "From Rocky Rhodes, free"],
       "iron-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
       ...made("pickaxe"),
       stone: ["Stone and jewels", "Found in Pebblepick Tunnel"],
@@ -175,15 +177,15 @@ describe("INV-11, INV-15: categories", () => {
       "uncut-sunburst-ruby": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
       "uncut-amberleaf": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
       "uncut-frost-sapphire": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
-      ...Object.fromEntries(["bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire"].map((id) => [id, ["Stone and jewels", expect.stringMatching(/^A cut jewel\..*nobody buys these for now$/)]])),
-      "watering-can": ["Tools", "From Petunia Potts"],
+      ...Object.fromEntries(["bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire"].map((id) => [id, ["Stone and jewels", "A cut jewel. The mine gives only uncut ones"]])),
+      "watering-can": ["Tools", "From Petunia Potts, free"],
       "iron-watering-can": ["Tools", "From Petunia Potts, or made at your workbench"],
       ...made("watering-can"),
       "strawberry-seeds": ["Seeds", "Petunia sells these in Spring"],
-      axe: ["Tools", "From Walter Wall"],
+      axe: ["Tools", "From Walter Wall, free"],
       "iron-axe": ["Tools", "From Walter Wall, or made at your workbench"],
       ...made("axe"),
-      sword: ["Tools", "From Marnie Trinkett"], // docs/design/town.md
+      sword: ["Tools", "From Marnie Trinkett, free"], // docs/design/town.md
       "iron-sword": ["Tools", "From Marnie Trinkett, or made at your workbench"],
       ...made("sword"),
       "oak-wood": ["Wood and finds", "Found in Acornwhistle Woods"],
@@ -203,7 +205,7 @@ describe("INV-11, INV-15: categories", () => {
       "spiked-shell": ["Keepsakes", "From Tara Rasque, on stage 70 of Pebblepick Tunnel"],
       "cursed-crown": ["Keepsakes", "From Lichard, on stage 80 of Pebblepick Tunnel"],
       // docs/design/animals.md.
-      "milk-pail": ["Tools", "From Daisy Grazer"],
+      "milk-pail": ["Tools", "From Daisy Grazer, free"],
       "iron-milk-pail": ["Tools", "From Daisy Grazer, or made at your workbench"],
       ...made("milk-pail"),
       feed: ["Animals", "Daisy Grazer sells it. 1 fills a trough"],
@@ -226,9 +228,9 @@ describe("INV-11, INV-15: categories", () => {
       pumpkin: ["Crops", "Plant in Fall"],
       "coffee-beans": ["Crops", "Plant in Fall"],
     });
-    expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, null]);
+    expect([buyerOf("trout"), buyerOf("stone"), buyerOf("peach"), buyerOf("pickaxe"), buyerOf("peach-seeds")]).toEqual(["gill", "rocky", "petunia", null, "petunia"]);
     expect([buyerOf("oak-wood"), buyerOf("royal-acorn"), buyerOf("axe")]).toEqual(["walter", "walter", null]);
-    expect(["milk", "mayonnaise", "cheese", "yogurt", "honey", "thistle"].map((id) => buyerOf(id as never))).toEqual(["daisy", "daisy", "daisy", null, null, "petunia"]);
+    expect(["milk", "mayonnaise", "cheese", "yogurt", "honey", "thistle"].map((id) => buyerOf(id as never))).toEqual(["daisy", "daisy", "daisy", "daisy", "walter", "petunia"]);
     expect(buyerOf("bone")).toBe("marnie"); // docs/design/town.md
   });
 });
@@ -238,13 +240,13 @@ describe("BAG-4, BAG-10: an item's card", () => {
     const sales = shopServer(BAG);
     const onToast = vi.fn();
     render(<BagScreen onOffline={() => {}} onToast={onToast} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Bloom Bass, 1" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Bloom Bass, 1, Rare" }));
     const card = within(screen.getByRole("dialog", { name: "Bloom Bass ×1" }));
     expect(card.getByTestId("item-kind")).toHaveTextContent("Rare");
     expect(card.getByTestId("item-origin")).toHaveTextContent("Caught at Lazy Lure Pond in Spring");
     expect(card.getByTestId("item-price")).toHaveTextContent("Gill pays 80 Peachies each");
     expect(vi.mocked(fetch).mock.calls.map(([u]) => u)).toEqual(["/api/v1/me/inventory"]);
-    expect(card.queryByRole("button", { name: "Throw away" })).not.toBeInTheDocument(); // Gill buys it (ITEM-7)
+    expect(card.getByRole("button", { name: "Throw away" })).toBeEnabled(); // ITEM-7
     await userEvent.click(card.getByRole("button", { name: "Sell 1 for 80 Peachies" }));
     await waitFor(() => expect(sales).toEqual([{ itemId: "bloom-bass", quantity: 1 }]));
     expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ icon: "/icons/person-gill.png", says: GILL_NETTER.catchphrase }));
@@ -253,9 +255,9 @@ describe("BAG-4, BAG-10: an item's card", () => {
   it("a tool has no price; one in use says so", async () => {
     shopServer(BAG);
     render(<BagScreen onOffline={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Wooden Fishing pole, 1" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Trusty Fishing pole, 1" }));
     const card = within(screen.getByTestId("item-card"));
-    expect(card.getByTestId("item-kind")).toHaveTextContent("Tools · Wooden");
+    expect(card.getByTestId("item-kind")).toHaveTextContent("Tools · Trusty");
     expect(card.queryByTestId("item-price")).not.toBeInTheDocument();
     expect(card.queryByRole("button", { name: /^Sell/ })).not.toBeInTheDocument();
     expect(card.getAllByText("In use").length).toBeGreaterThan(0);

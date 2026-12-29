@@ -23,8 +23,8 @@ Yogurt comes out. They work just as [smelters](smelters.md) do.
 
 (CREAM-7 is retired: Honey had no source. Foraging finds it, GATHER-5.)
 
-Cheese and Yogurt are food (COOK-4). Mayonnaise and Honey can't be eaten. Daisy buys Mayonnaise and Cheese; nobody
-buys Yogurt or Honey for now (TOWN-2).
+Cheese and Yogurt are food (COOK-4). Mayonnaise and Honey can't be eaten. Daisy buys Mayonnaise, Cheese and Yogurt, and
+Walter buys Honey (TOWN-2).
 
 ## Ideas / not now
 

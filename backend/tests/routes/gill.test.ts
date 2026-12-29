@@ -37,9 +37,10 @@ describe("TOWN-2: Gill's prices", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
-      prices: [
+      // TOWN-10\'s are in game/selling.test.ts.
+      prices: expect.arrayContaining([
         ...RARITIES.flatMap((r) => FISH_BY_RARITY[r].map((itemId) => ({ itemId, price: { common: 10, uncommon: 30, rare: 80, epic: 200, legendary: 1000, mythic: 5000 }[r] }))),
-      ],
+      ]),
       stock: [
       { itemId: "fishing-pole", price: 0 },
       { itemId: "iron-fishing-pole", price: 1000 },

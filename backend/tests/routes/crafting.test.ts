@@ -80,13 +80,13 @@ describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
     expect(body.tools).toEqual(!toolInfo(itemId) ? [] : [{ itemId, id: null, usesLeft: toolInfo(itemId)!.durability, count: 1, inUse: true }]);
   });
 
-  it("are the six tools in every tier but Wooden, and a tool already in use stays in use", async () => {
+  it("are the six tools in every tier but Trusty, and a tool already in use stays in use", async () => {
     const { cookie, farmId } = await crafter({ "oak-wood": 4, stone: 6, pickaxe: 1 });
     const all = (await json(await call(app, "GET", BENCH, cookie))).recipes as { itemId: string; needs: Record<string, number> }[];
     const every = all.filter((r) => !["diamond", "glass-bottle", "paper"].includes(r.itemId)); // CRAFT-7, CRAFT-8
     const recipes = every.filter((r) => toolInfo(r.itemId)!.kind !== "armor");
-    // Armor takes 6 of its material and nothing else, a Wooden one too.
-    expect(every.filter((r) => !recipes.includes(r)).map((r) => [toolInfo(r.itemId)!.tier, r.needs])).toEqual(["wooden", ...MADE].map((t) => [t, { [t === "wooden" ? "oak-wood" : t === "stone" ? t : metal(t)]: 6 }]));
+    // Armor takes 6 of its material and nothing else.
+    expect(every.filter((r) => !recipes.includes(r)).map((r) => [toolInfo(r.itemId)!.tier, r.needs])).toEqual(MADE.map((t) => [t, { [t === "stone" ? t : metal(t)]: 6 }]));
     expect(recipes.map((r: { itemId: string }) => toolInfo(r.itemId)!.kind)).toEqual(MADE.flatMap(() => ["fishing-pole", "pickaxe", "axe", "watering-can", "sword", "milk-pail"]));
     expect(recipes.map((r: { itemId: string }) => toolInfo(r.itemId)!.tier)).toEqual(MADE.flatMap((t) => Array(6).fill(t)));
     for (const tier of MADE.slice(1)) for (const r of recipes.filter((x: { itemId: string }) => x.itemId.startsWith(`${tier}-`))) {
@@ -110,14 +110,14 @@ describe("CRAFT-3, CRAFT-4, CRAFT-5: the recipes", () => {
 });
 
 describe("CRAFT-7: cutting a Diamond", () => {
-  it("1 Uncut Diamond and the workbench's energy, every time; not without both, and Rocky doesn't buy it", async () => {
+  it("1 Uncut Diamond and the workbench's energy, every time; not without both; TOWN-10: Rocky buys it for less than an uncut one", async () => {
     const { cookie, farmId } = await crafter({ "uncut-diamond": 1 });
     const body = await json(await call(app, "POST", CRAFTS, cookie, { itemId: "diamond" }));
     expect(body.stats.energy.current).toBe(900);
     expect(await bag(farmId)).toEqual({ diamond: 1 });
     expect((await json(await call(app, "POST", CRAFTS, cookie, { itemId: "diamond" }))).error).toEqual({ code: "not_enough", message: "You need 1 more Uncut Diamond." });
-    expect((await call(app, "POST", "/api/v1/me/rocky/sales", cookie, { itemId: "diamond", quantity: 1 })).status).toBe(400);
-    expect(await bag(farmId)).toEqual({ diamond: 1 });
+    expect((await call(app, "POST", "/api/v1/me/rocky/sales", cookie, { itemId: "diamond", quantity: 1 })).status).toBe(200);
+    expect(await bag(farmId)).toEqual({ gold: 12 });
   });
 });
 

@@ -29,20 +29,22 @@ it says otherwise.
   last member does, the guild closes and what's in its chest is lost. Deleting your account
   (ACCOUNT-13) leaves every guild the same way.
 - **GUILD-8** Members can look at each other's profile: name, portrait (AVATAR-29), level, skills, farm, day,
-  what they own, and their whole Bag with its Peachies. Nothing about signing in, and never a farm id.
+  what they own, their aquarium, and their whole Bag with its Peachies. Nothing about signing in, and never a farm id.
 - **GUILD-9** Every member can put anything from their Bag into the guild chest and take anything
-  out, tools, medals and Peachies included, 1 to `balance.guilds.maxMove` at a time. More than there is,
+  out, tools and Peachies included, 1 to `balance.guilds.maxMove` at a time. More than there is,
   is 409 `not_enough`. Tools and armor of one tier
-  with the same uses left and the same enchantment (MAGIC-7) move together, that many at a time, and each keeps its durability (SKILL-11). Going in, the one in use goes last. Clothes being worn stay (AVATAR-28). Wooden tools can't be put in (409
-  `no_wooden_tools`, "Wooden tools can't go in the chest."); any already there can be taken out. A fish taken out goes in the Fishe-dex (FISH-10). Each move is one write: two at once never make or lose items.
-  *Why no Wooden tools:* a free starter could be stored and claimed again without end (TOWN-4). Wooden Armor isn't free but follows the same rule.
+  with the same uses left and the same enchantment (MAGIC-7) move together, that many at a time, and each keeps its durability (SKILL-11). Going in, the one in use goes last. Clothes being worn stay (AVATAR-28). Trusty tools can't be put in (409
+  `no_wooden_tools`, "Trusty tools can't go in the chest."). A fish taken out goes in the Fishe-dex (FISH-10). Each move is one write: two at once never make or lose items.
+  *Why no Trusty tools:* a free one could be stored and claimed again without end (TOWN-4).
   *Why no log and no limits:* the user's choice; the guild master can remove a thief.
 - **GUILD-10** A member can send another member of a guild they share one kind of thing from their Bag, 1 to `balance.guilds.maxMove` at a time, as a letter in
   their Mailbox (COMM-8). It's free, with no limit, and waits until it's taken, however long that is. It says who it's from and "A gift for you!", the same
-  every time. What can go is as for the chest (GUILD-9): no Wooden tools (409 `no_wooden_tools`), a tool keeps its uses and rune, a fish goes in the
+  every time. What can go is as for the chest (GUILD-9): no Trusty tools (409 `no_wooden_tools`), a tool keeps its uses and rune, a fish goes in the
   Fishe-dex when it's taken. It leaves the Bag in the same write that makes the letter, and Take is one write too. A gift already sent still arrives if either
   one leaves the guild; deleting an account deletes the gifts waiting for it.
   *Why one fixed text:* no typed messages means nothing to moderate (the user's choice, 2026-12-25).
+- **GUILD-11** Medals can't be put in the chest or sent as a gift (409 `no_medals`, "Medals can't be given away."). One already in a chest or a Mailbox can still be taken.
+  *Why:* they show what a player gave the town (the user's choice, 2026-12-28).
 
 ## Ideas / not now
 

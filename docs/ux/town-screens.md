@@ -23,7 +23,7 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
   | The Moo-tique | Buy (tools and feed, then cows, chickens and Cavaliers), Talk |
   | All Together Now | Goal (the goal, giving, the leaderboard), Talk |
   | Nailed It | Buy (Axes, then the workbench, barns, coops, kennels), Talk |
-  | Brewitched | Buy (alchemy stands, then the magic table; no Sell button), Talk |
+  | Brewitched | Buy (alchemy stands, then the magic table), Talk |
   | The Lucky Peach | Games, Talk |
   | Join the Club | Guilds (yours, join, start), Talk |
 
@@ -33,13 +33,13 @@ Each place in town is a tile in the launcher's Town section (SHELL-14); each pag
 
 ## A shop
 
-- **TOWNUI-3** Between the card and the tabs, "Sell to Gill" opens the Bag with only what they buy (BAG-11). The first tab is "Buy":
-  starter tools, then priced things, or "Nothing for sale this season."
+- **TOWNUI-3** Between the card and the tabs, "Sell to Gill" (`SellButton.tsx`) opens the Bag with only what they buy (BAG-11), at Brewitched and Seams Right too. The first tab is "Buy":
+  the Trusty tool until you have it (TOWN-4), then priced things, or "Nothing for sale this season."
 - **TOWNUI-4** Choosing how many to buy: each priced row has − / number / + and one button with the total ("Buy 4 for 40 Peachies"). The
-  number starts at 1 and goes up to the server's limit, never past what your Peachies pays for. A starter is one button: "Take one (free)", or "You have one" with no button when they have any tier
-  of that tool.
+  number starts at 1 and goes up to the server's limit, never past what your Peachies pays for. A Trusty tool says "Yours for free" and is one button, "Take it (free)"; taken, its
+  row goes.
   A better tool (TOWN-7) shows what it does ("60 energy a try, +10% chance, lasts 200 uses") and is one button, "Buy for
-  250 Peachies", off when you can't pay, with "You have 2" once owned. The Wooden one is listed first, then the Iron one.
+  250 Peachies", off when you can't pay, with "You have 2" once owned. The Trusty one is listed first, then the Iron one.
 - **TOWNUI-5** After buying: a toast ("−40 Peachies", DS-11), the footer's Peachies changes, the rows update, and the person speaks.
   Buttons are busy until the answer comes. A server refusal refreshes the rows. After a sale: BAG-10.
 

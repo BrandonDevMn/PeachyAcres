@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type Go, rollGo } from "../../src/game/gather";
-import { findsAt } from "../../src/shared/chance";
+import { findsAt, oddsOf } from "../../src/shared/chance";
 import { stageAt } from "../../src/shared/stages";
 import { bestTool } from "../../src/shared/tools";
 import { TUNNELS } from "../../src/shared/tunnels";
 import { WOODLANDS } from "../../src/shared/woodlands";
 
 // Covers docs/design/gathering.md's dice (GATHER-5, GATHER-9 to GATHER-12). Dice are as a player would see
-// them: the d100, then a d100 for each open find in order.
+// them: the d100, then on a hit the d100 that picks the find.
 
 const rolls = (...dice: number[]) => {
   const sides: number[] = [];
@@ -21,61 +21,70 @@ const rolls = (...dice: number[]) => {
 };
 const mine = (stage: number, tool = "pickaxe"): Go => ({ gather: "mining", at: stageAt(stage), harder: 0, month: 12, level: 1, tool: bestTool("pickaxe", [tool])! });
 const ids = (go: Go, ...dice: number[]) => rollGo(rolls(...dice), go).finds.map((f) => f.itemId);
-/** The user's list (2026-12-24): each find, the stage it opens at, and its chance on a hit. */
-const MINE = [
-  ["stone", 1, 100],
-  ["coal", 5, 40],
-  ["copper-ore", 11, 25],
-  ["sand", 15, 20],
-  ["iron-ore", 21, 22],
-  ["gold-ore", 31, 20],
-  ["uncut-diamond", 41, 18],
-  ["darksteel-ore", 51, 16],
-  ["mythreal-ore", 61, 14],
-  ["adamantine-ore", 71, 12],
-  ["necronium-ore", 81, 10],
-] as const;
-/** The lowest d100 that finds each, after Stone. */
-const LOWEST = MINE.slice(1).map(([, , percent]) => 101 - percent);
+const share = (gather: "mining" | "foraging", stage: number, fortune = 0) => Object.fromEntries(findsAt(gather, stageAt(stage), fortune).filter((f) => f.percent).map((f) => [f.itemId, f.percent]));
+const STAGES = Array.from({ length: 130 }, (_, i) => i + 1);
+/** Where each opens. The user's (2026-12-24). */
+const MINE = [["stone", 1], ["coal", 5], ["copper-ore", 11], ["sand", 15], ["iron-ore", 21], ["gold-ore", 31], ["uncut-diamond", 41], ["darksteel-ore", 51], ["mythreal-ore", 61], ["adamantine-ore", 71], ["necronium-ore", 81]] as const;
 
-describe("GATHER-5: a hit rolls for every open find", () => {
+describe("GATHER-5: a hit picks one find from the stage's pool", () => {
   it("a miss finds nothing and rolls only the d100", () => {
     const dice = rolls(35);
     expect(rollGo(dice, mine(81))).toEqual({ d100: 35, finds: [] });
     expect(dice.sides).toEqual([100]);
   });
 
-  it("at 01 every hit finds Stone, and nothing else is rolled", () => {
-    const dice = rolls(46);
-    expect(rollGo(dice, mine(1))).toEqual({ d100: 46, finds: [{ itemId: "stone", quantity: 1 }] });
+  it("at 01 every hit is Stone, with nothing else to roll for", () => {
+    const dice = rolls(61);
+    expect(rollGo(dice, mine(1))).toEqual({ d100: 61, finds: [{ itemId: "stone", quantity: 1 }] });
     expect(dice.sides).toEqual([100]);
   });
 
-  it("each open find has a d100 of its own: high enough finds it, one lower doesn't", () => {
-    expect(LOWEST).toEqual([61, 76, 81, 79, 81, 83, 85, 87, 89, 91]);
-    const dice = rolls(100, ...LOWEST);
-    expect(rollGo(dice, mine(81)).finds.map((f) => f.itemId)).toEqual(MINE.map(([id]) => id));
-    expect(dice.sides).toEqual(Array(11).fill(100));
-    expect(ids(mine(81), 100, ...LOWEST.map((n) => n - 1))).toEqual(["stone"]);
-    expect(ids(mine(21), 100, 1, 76, 1, 79)).toEqual(["stone", "copper-ore", "iron-ore"]);
+  it("one d100 goes through the shares in order", () => {
+    // 68 Stone, 22 Coal, 10 Copper at 11.
+    expect([1, 68, 69, 90, 91, 100].map((n) => ids(mine(11), 100, n))).toEqual([["stone"], ["stone"], ["coal"], ["coal"], ["copper-ore"], ["copper-ore"]]);
   });
 
-  it("the mine's finds, stages and chances", () => {
-    expect(findsAt("mining", stageAt(81)).map((d) => [d.itemId, d.from, d.percent])).toEqual(MINE);
+  it("the shares are whole, never below 0, and always 100 in all, with a rune or not", () => {
+    for (const gather of ["mining", "foraging"] as const)
+      for (const n of STAGES)
+        for (const fortune of [0, 5, 10, 15]) {
+          const shares = findsAt(gather, stageAt(n), fortune).map((f) => f.percent);
+          expect(shares.reduce((a, b) => a + b, 0), `${gather} ${n}`).toBe(100);
+          expect(shares.every((s) => Number.isInteger(s) && s >= 0)).toBe(true);
+        }
   });
 
-  it("foraging has Oak Wood, and Honey 35% from 11", () => {
-    const wood = (stage: number): Go => ({ ...mine(stage), gather: "foraging" });
-    expect(ids(wood(10), 100)).toEqual(["oak-wood"]);
-    expect(ids(wood(11), 100, 66)).toEqual(["oak-wood", "honey"]);
-    expect(ids(wood(11), 100, 65)).toEqual(["oak-wood"]);
+  it("the main find never grows from one stage to the next", () => {
+    for (const [gather, main] of [["mining", "stone"], ["foraging", "oak-wood"]] as const) {
+      const shares = STAGES.map((n) => share(gather, n)[main]!);
+      for (let i = 1; i < shares.length; i++) expect(shares[i]!, `stage ${i + 1}`).toBeLessThanOrEqual(shares[i - 1]!);
+    }
+  });
+
+  it("some stages, and the ones between them", () => {
+    expect(share("mining", 4)).toEqual({ stone: 100 });
+    expect(share("mining", 40)).toEqual({ stone: 20, coal: 22, sand: 6, "copper-ore": 6, "iron-ore": 14, "gold-ore": 32 });
+    expect(share("mining", 81)).toEqual({ stone: 8, coal: 22, sand: 4, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 3, "darksteel-ore": 5, "mythreal-ore": 11, "adamantine-ore": 28, "necronium-ore": 10 });
+    expect(share("mining", 7)).toEqual({ stone: 85, coal: 15 });
+    expect(share("mining", 130)).toEqual(share("mining", 100));
+    expect([10, 11, 16, 21, 90].map((n) => share("foraging", n).honey ?? 0)).toEqual([0, 10, 23, 35, 35]);
+  });
+
+  it("MAGIC-4: Fortune takes from the main find, as much as it has, and nothing with only one to find", () => {
+    expect(share("mining", 1, 15)).toEqual({ stone: 100 });
+    expect(share("mining", 11, 10)).toEqual({ stone: 58, coal: 29, "copper-ore": 13 });
+    expect(share("foraging", 21, 15)).toEqual({ "oak-wood": 50, honey: 50 });
+    expect(share("mining", 81, 15).stone).toBeUndefined();
   });
 });
 
-describe("GATHER-10: each find opens at its own stage", () => {
+describe("GATHER-10: each find opens at its own stage, at 10%", () => {
   it.each(MINE)("%s from %s, not before", (id, from) => {
     const open = (stage: number) => findsAt("mining", stageAt(stage)).filter((d) => d.open).map((d) => d.itemId);
-    if (from > 1) expect(open(from - 1)).not.toContain(id);
+    if (from > 1) {
+      expect(open(from - 1)).not.toContain(id);
+      expect(share("mining", from)[id]).toBe(10);
+    }
     expect(open(from).at(-1)).toBe(id);
     expect(open(200)).toContain(id);
   });
@@ -88,20 +97,22 @@ describe("GATHER-12: the seasonal finds can't be found", () => {
   });
 });
 
-describe("GATHER-9: one of everything, whatever the tool", () => {
-  it("1 Stone with a Necronium Pickaxe, and 1 of everything else", () => {
-    expect(rollGo(rolls(100, 61, 76), mine(11, "necronium-pickaxe")).finds).toEqual([
-      { itemId: "stone", quantity: 1 },
-      { itemId: "coal", quantity: 1 },
-      { itemId: "copper-ore", quantity: 1 },
-    ]);
+describe("GATHER-9: 1 of one thing, whatever the tool", () => {
+  it("1 Coal with a Necronium Pickaxe", () => {
+    expect(rollGo(rolls(100, 80), mine(11, "necronium-pickaxe")).finds).toEqual([{ itemId: "coal", quantity: 1 }]);
   });
 });
 
 describe("GATHER-4, STAGE-6: the d100 has the stage's points taken off", () => {
-  it("40 points off needs an 86 at level 1 with a Wooden tool", () => {
-    const go = { ...mine(1), harder: 40 };
-    expect(ids(go, 85)).toEqual([]);
-    expect(ids(go, 86)).toEqual(["stone"]);
+  it("30 points off needs a 91 at level 1 with a Trusty tool", () => {
+    const go = { ...mine(1), harder: 30 };
+    expect(ids(go, 90)).toEqual([]);
+    expect(ids(go, 91)).toEqual(["stone"]);
+  });
+});
+
+describe("ACT-17: a chance in words", () => {
+  it.each([[100, "Very favorable", "green"], [80, "Very favorable", "green"], [79, "Favorable", "green"], [60, "Favorable", "green"], [59, "Neutral", "yellow"], [40, "Neutral", "yellow"], [39, "Unfavorable", "red"], [20, "Unfavorable", "red"], [19, "Very unfavorable", "red"], [1, "Very unfavorable", "red"]] as const)("%i% is %s", (chance, words, light) => {
+    expect(oddsOf(chance)).toMatchObject({ words, light });
   });
 });

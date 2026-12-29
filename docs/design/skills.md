@@ -29,14 +29,14 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   your roll for who goes first (COMBAT-13, COMBAT-15), and it counts toward the character level.
 - **SKILL-5** A blessed month adds its points on top of the skill's chance (TIME-8): March fishing
   at level 3 is base + 3 + the bonus.
-- **SKILL-10** Every tool comes in ten tiers: Wooden, Stone, Copper, Iron, Gold, Diamond, Darksteel, Mythreal, Adamantine,
-  Necronium (`shared/tools.ts`; the user's order and spelling).
+- **SKILL-10** Every tool comes in ten tiers: Trusty, Stone, Copper, Iron, Gold, Diamond, Darksteel, Mythreal, Adamantine,
+  Necronium (`shared/tools.ts`; the user's order and spelling). Trusty's id is `wooden`, its older name (BE-7).
   Any tool adds `balance.skills.toolBonus` points to its skill's chance (none for now), and each tier above
-  Wooden adds `balance.skills.toolBonusPerTier` more (a Fishing pole, Watering can and Milk pail `balance.skills.gentlerBonusPerTier`), on top
+  Trusty adds `balance.skills.toolBonusPerTier` more (a Fishing pole, Watering can and Milk pail `balance.skills.gentlerBonusPerTier`), on top
   of the level and any blessing, up to the same maximum. The one in use counts (SKILL-13):
   Fishing pole, Pickaxe and Axe for finds; Watering can for a plant's fruit; Milk pail for milk,
-  eggs and dog finds. A Sword has none: it hits more often and harder (COMBAT-11) and takes less energy (COMBAT-12). Armor comes in the same
-  ten tiers and is a tool in every rule here; it has none either, and blocks damage (COMBAT-16).
+  eggs and dog finds. A Sword has none: it hits more often and harder (COMBAT-11) and takes less energy (COMBAT-12). Armor comes in the nine
+  from Stone up and is a tool in every rule here; it has none either, and blocks damage (COMBAT-16).
   *Why the smaller bonus:* with the bigger one a Necronium can gave a fruit nearly every time at level 1, so levels did nothing (the user, 2026-12-25).
 - **SKILL-16** One use of a tool costs `balance.skills.toolEnergy` for its tier, the same for five of them: a go with a Fishing pole,
   Pickaxe or Axe (GATHER-8), an Attack (COMBAT-12), an animal milked or gathered from (ANIMAL-8) and a dog sent (DOG-4). A Watering
@@ -53,6 +53,10 @@ a little more likely to work. Skill levels add up to the character level (PLAYER
   in the same write as the action, so two at once never take a tool below 0.
 - **SKILL-12** At 0 the tool breaks and is gone, after its last use counts in full. A toast says "Your
   Iron Pickaxe broke." Nothing is put in use in its place, even with others in the Bag.
+- **SKILL-20** A Trusty tool never wears out: SKILL-11 and SKILL-12 pass it by, and it says "Never wears out" in place of its uses. A player has one of each at most (TOWN-4).
+  It can't be enchanted (MAGIC-3), sold or thrown away (ITEM-7), given or put in a guild chest (GUILD-9).
+  *Why:* nobody is ever stuck without a tool, and better ones are still worth making (the user's choice, 2026-12-28).
+  *How:* a use takes 0 from it, so it goes through the same writes as any other. The API still says a number of uses, for older pages (BE-7).
 - **SKILL-13** A player can own any number of each tool and picks which one is in use, for each of the
   six kinds (`POST /api/v1/me/tools/picks`). The server remembers it. With no tool of a kind, the
   first one they get is put in use for them. Before any pick is saved, the best one is in use.
@@ -67,9 +71,9 @@ Skill levels don't change what a find is, Attack damage, energy costs or prices.
 ## Where it shows
 
 - **SKILL-7** Profile has a Skills section: a row per skill with its icon, "Mining · Level 3",
-  and an XP bar ("120/300 XP"). No percentages: the chance is on each action screen (ACT-2).
+  and an XP bar ("120/300 XP"). No percentages: the word for it is on each action screen (ACT-17).
 - **SKILL-8** Action screens show a small line above the button: "Mining Lv 3", with "120/300 XP" at its other
-  end and a bar of the way to the next level. The chance is in the button (ACT-2).
+  end and a bar of the way to the next level. The word for the chance is on the button (ACT-17).
 - **SKILL-9** Any action answer carrying a skill updates the page's skills; a level-up shows a toast,
   "Mining level 2!", (a character level-up's toast wins, PLAYER-15).
 

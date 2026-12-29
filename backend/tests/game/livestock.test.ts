@@ -10,8 +10,8 @@ const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ i
 
 describe("ANIMAL-4, ANIMAL-6, ANIMAL-8: the numbers", () => {
   it("are the user's", () => {
-    expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 10, 46, 1]);
-    expect(MERCHANTS.daisy).toEqual({ milk: 20, egg: 10, mayonnaise: 45, cheese: 55 }); // egg: docs/design/animals.md
+    expect([COW_PRICE, FILL_FEED, FILL_ENERGY, MILK_FROM, FEED_PRICE]).toEqual([250, 1, 10, 61, 1]);
+    expect(MERCHANTS.daisy).toMatchObject({ milk: 20, egg: 10, mayonnaise: 45, cheese: 55 }); // egg: docs/design/animals.md
     expect(STARTERS.daisy).toBe("milk-pail");
     expect(stockFor("daisy", "winturr")).toEqual([
       { itemId: "milk-pail", price: 0 },
@@ -44,9 +44,9 @@ describe("ANIMAL-3, ANIMAL-4: stalls", () => {
 });
 
 describe("ANIMAL-8: milk", () => {
-  it("a fed cow on 46 or more; an unfed cow never", () => {
-    expect(milkRoll(() => 45, true)).toEqual({ d100: 46, milk: true });
-    expect(milkRoll(() => 44, true)).toEqual({ d100: 45, milk: false });
+  it("a fed cow on 61 or more; an unfed cow never", () => {
+    expect(milkRoll(() => 60, true)).toEqual({ d100: 61, milk: true });
+    expect(milkRoll(() => 59, true)).toEqual({ d100: 60, milk: false });
     expect(milkRoll(() => 99, false)).toEqual({ d100: 100, milk: false });
   });
 });

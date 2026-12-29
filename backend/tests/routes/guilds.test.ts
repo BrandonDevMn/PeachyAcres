@@ -218,9 +218,16 @@ describe("GUILD-8: a fellow member's profile", () => {
       you: false,
       userName: p.name, iconId: "fox", avatar: DEFAULT_AVATAR, armor: null, level: 1, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0,
       farm: { name: "Goose Farm", iconId: "cottage" },
-      skills: expect.arrayContaining([{ skill: "fishing", level: 1, xp: 0, xpToNext: 100, chance: 55 }]),
+      skills: expect.arrayContaining([{ skill: "fishing", level: 1, xp: 0, xpToNext: 100, chance: 40 }]),
       items: [{ itemId: "gold", quantity: 12 }, { itemId: "diamond-axe", quantity: 1 }],
+      aquarium: null,
     });
+    await env.DB.batch([
+      env.DB.prepare("insert into aquariums (farm_id, number, id, built_at) values (?1, 1, ?1, 0)").bind(p.farmId),
+      env.DB.prepare("insert into aquarium_fish (id, farm_id, tank, item_id, added_at) values (?1, ?1, 1, 'aurora-ray', 0)").bind(p.farmId),
+    ]);
+    const tank = (await json(await get(master, `/profile?guild=${id}&member=${who}`))).aquarium;
+    expect(tank).toMatchObject({ capacity: 10, fish: [{ itemId: "aurora-ray" }] });
     expect((await get(master, `/profile?guild=${id}&member=nobody`)).status).toBe(404);
     expect((await get(master, `/profile?guild=${id}`)).status).toBe(404);
     const you = (await hall(p, id)).members[0]!.id;
@@ -231,10 +238,11 @@ describe("GUILD-8: a fellow member's profile", () => {
 describe("GUILD-9: the chest", () => {
   const move = (p: Player, guildId: string, way: string, itemId: string, quantity: unknown) => post(p, "/chest", { guildId, move: way, itemId, quantity });
 
-  it("one puts in, another takes out: Peachies, tools and medals too", async () => {
-    const p = await player({ gold: 30, trout: 5, "diamond-axe": 1, "gold-medal-2": 1 });
+  it("one puts in, another takes out: Peachies and tools too, and a Medal from before still comes out", async () => {
+    const p = await player({ gold: 30, trout: 5, "diamond-axe": 1 });
     const { master, id } = await guildOf(p);
-    for (const [item, n] of [["gold", 30], ["trout", 2], ["diamond-axe", 1], ["gold-medal-2", 1]] as const) expect((await move(p, id, "put", item, n)).status).toBe(200);
+    for (const [item, n] of [["gold", 30], ["trout", 2], ["diamond-axe", 1]] as const) expect((await move(p, id, "put", item, n)).status).toBe(200);
+    await env.DB.prepare("insert into guild_chest values (?, 'gold-medal-2', 1)").bind(id).run();
     expect([await bag(p), await chest(id)]).toEqual([{ trout: 3 }, { gold: 30, trout: 2, "diamond-axe": 1, "gold-medal-2": 1 }]);
     const { guild, items } = await json(await move(master, id, "take", "diamond-axe", 1));
     expect(items).toEqual([{ itemId: "diamond-axe", quantity: 1 }]);
@@ -242,6 +250,11 @@ describe("GUILD-9: the chest", () => {
     await move(master, id, "take", "gold", 10);
     await move(master, id, "take", "gold", 20);
     expect([await bag(master), (await chest(id)).gold]).toEqual([{ "diamond-axe": 1, gold: 30 }, undefined]);
+    expect((await move(master, id, "take", "gold-medal-2", 1)).status).toBe(200);
+    // GUILD-11: but it never goes back in.
+    const no = { error: { code: "no_medals", message: "Medals can't be given away." } };
+    expect(await json(await move(master, id, "put", "gold-medal-2", 1))).toEqual(no);
+    expect((await bag(master))["gold-medal-2"]).toBe(1);
   });
 
   it("a used tool keeps its uses both ways, and you choose which one", async () => {
@@ -275,11 +288,11 @@ describe("GUILD-9: the chest", () => {
     expect((await json(await move(p, id, "take", "iron-axe", 1))).tools).toMatchObject([{ id: "mine", inUse: true }]);
   });
 
-  it("Wooden tools don't go in, one there already can come out, and an old page moves one at a time", async () => {
+  it("Trusty tools don't go in, and an old page moves one at a time", async () => {
     const p = await player({ axe: 1, "iron-axe": 3 });
     const { id } = await guildOf(p);
     await env.DB.prepare("insert into guild_chest values (?, 'axe', 3)").bind(id).run();
-    expect(await json(await move(p, id, "put", "axe", 1))).toEqual({ error: { code: "no_wooden_tools", message: "Wooden tools can't go in the chest." } });
+    expect(await json(await move(p, id, "put", "axe", 1))).toEqual({ error: { code: "no_wooden_tools", message: "Trusty tools can't go in the chest." } });
     expect((await json(await move(p, id, "take", "axe", 2))).error.code).toBe("bad_request");
     expect((await json(await post(p, "/chest", { guildId: id, move: "take", itemId: "axe", quantity: 1, toolId: 5 }))).error.code).toBe("bad_request");
     expect((await move(p, id, "take", "axe", 1)).status).toBe(200);
@@ -453,13 +466,14 @@ describe("GUILD-10: gifts by mail", () => {
     expect(await bag(from)).toEqual({});
   });
 
-  it("two at once never make items; more than there is, Wooden tools, yourself and strangers are refused", async () => {
-    const { from, to, id, send } = await pals({ stone: 5, pickaxe: 1 });
+  it("two at once never make items; more than there is, Trusty tools, Medals (GUILD-11), yourself and strangers are refused", async () => {
+    const { from, to, id, send } = await pals({ stone: 5, pickaxe: 1, "gold-medal-1": 1 });
     const both = await Promise.all([0, 1].map(() => send("stone", 4)));
     expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
     const error = async (res: Response | Promise<Response>) => (await json(await res)).error;
     expect(await error(send("stone", 2))).toEqual({ code: "not_enough", message: "You don't have that many." });
-    expect(await error(send("pickaxe", 1, { usesLeft: 100, rune: null }))).toEqual({ code: "no_wooden_tools", message: "Wooden tools can't be sent." });
+    expect(await error(send("pickaxe", 1, { usesLeft: 100, rune: null }))).toEqual({ code: "no_wooden_tools", message: "Trusty tools can't be sent." });
+    expect(await error(send("gold-medal-1", 1))).toEqual({ code: "no_medals", message: "Medals can't be given away." });
     for (const [item, n] of [["nope", 1], ["stone", 0], ["stone", 1.5]] as const) expect((await error(send(item, n))).code).toBe("bad_request");
     expect((await error(post(from, "/gifts", { guildId: id, memberId: await idOf(from, id, from.name), itemId: "stone", quantity: 1 }))).code).toBe("bad_request");
     expect((await error(post(from, "/gifts", { guildId: id, memberId: "nobody", itemId: "stone", quantity: 1 }))).code).toBe("not_found");
@@ -468,7 +482,7 @@ describe("GUILD-10: gifts by mail", () => {
     const [gift] = await giftsOf(to);
     expect((await take(stranger, gift!.id)).status).toBe(404);
     expect((await take(to, 5)).status).toBe(400);
-    expect([await bag(from), await bag(stranger)]).toEqual([{ stone: 1, pickaxe: 1 }, { stone: 1 }]);
+    expect([await bag(from), await bag(stranger)]).toEqual([{ stone: 1, pickaxe: 1, "gold-medal-1": 1 }, { stone: 1 }]);
   });
 
   it("one already sent still arrives after the sender leaves; deleting an account clears its Mailbox", async () => {

@@ -78,7 +78,7 @@ describe("LIB-7: an item's page", () => {
     expect(words("item:diamond-pickaxe")).toContain("Diamond ×3");
     expect(words("item:diamond-pickaxe")).not.toContain("Uncut");
     expect(rows("item:diamond", "How it's made")).toEqual(["item:uncut-diamond"]);
-    expect(words("item:uncut-diamond")).toContain("Mining in Pebblepick Tunnel, from stage 41: 18% of finds bring 1, on a roll of its own.");
+    expect(words("item:uncut-diamond")).toContain("Mining in Pebblepick Tunnel, from stage 41: 10% of finds there, and at most 30%, at stage 49.");
     expect(linksOf("item:uncut-diamond")).toContain("place:tunnel");
   });
 
@@ -99,7 +99,8 @@ describe("LIB-7: an item's page", () => {
         expect(sells, id).toContain(price.toLocaleString("en-US"));
         expect(sells, id).toContain(`[[person:${who}]]`);
       }
-    expect(words("item:glass")).toContain("Sells for: Nobody buys it");
+    expect(words("item:feed")).toContain("Sells for: Nobody buys it");
+    expect(words("item:iron-axe")).toContain("Sells for: 24 Peachies new, to Walter Wall");
   });
 
   it("a fish's own odds are its rarity's, shared by the fish in the pond", () => {
@@ -213,7 +214,7 @@ describe("LIB-13: worked out by playing it", () => {
     expect(words("monster:lichard")).toContain("50 + 8 + 40 − 35 = 63%");
   });
   it("the odds for each cast", () => {
-    expect(words("how:fishing")).toContain("Epic 0.82%, 1 in 121 1.17%, 1 in 85"); // 55% and 78% of 1.5%
+    expect(words("how:fishing")).toContain("Epic 0.6%, 1 in 167 0.94%, 1 in 106"); // 40% and 63% of 1.5%
   });
   it("the hit tables, the dungeon's only with Beta features", () => {
     expect(words("how:hit-chance")).toContain("Iron 66% 70% 75% 85%");
@@ -247,8 +248,8 @@ describe("LIB-9: How to play", () => {
 
   it("the worked examples are what the game works out", () => {
     const gold = chanceOf(12, 20 - harderBy(stageAt(31)));
-    expect(words("how:mining")).toContain(`Mining level 12 with a Gold Pickaxe on stage 31: 54 + 12 + 20 − 20 = ${gold}%.`);
-    expect(words("how:fishing")).toContain(`Fishing level 12 with a Gold Fishing pole: 54 + 12 + 12 = ${chanceOf(12, 12)}%.`);
+    expect(words("how:mining")).toContain(`Mining level 12 with a Gold Pickaxe on stage 31: 39 + 12 + 20 − 20 = ${gold}%.`);
+    expect(words("how:fishing")).toContain(`Fishing level 12 with a Gold Fishing pole: 39 + 12 + 12 = ${chanceOf(12, 12)}%.`);
     const s = balance.bosses.scorchibald;
     expect(words("how:fighting")).toContain(`You hit 50 + 5 + 15 − 10 = ${hitChance(5, 15, s.defense)}% of the time, for 4 to 9.`);
     expect(words("how:fighting")).toContain(`It hits 50 + 10 − 5 = ${hitChance(s.offense, 0, 5)}% of the time. Its Belly Bump does 5 to 8, less the 4 your Armor blocks.`);
@@ -258,13 +259,13 @@ describe("LIB-9: How to play", () => {
     expect(words("how:tug-of-war")).toContain("A round is 5 fish"); // MINI-3
     expect(words("how:dig-site")).toContain("6 by 6 tiles of rock, and you get 15 swings"); // MINI-9
     expect(words("how:chop-chop")).toContain("10 for each chop, 50 for each beehive"); // MINI-16
-    expect(words("how:mining")).toContain("Coal 05 40%");
-    expect(words("how:mining")).toContain("Necronium Ore 81 10%");
-    expect(words("how:foraging")).toContain("Honey 11 35%");
+    expect(words("how:mining")).toContain("Coal 05 10% 22%, stage 11");
+    expect(words("how:mining")).toContain("Necronium Ore 81 10% 40%, stage 99");
+    expect(words("how:foraging")).toContain("Honey 11 10% 35%, stage 21");
     expect(words("how:fishing")).toContain("Legendary 0.2% 1,000 Peachies");
     expect(words("how:fish-rarity")).toContain("Common 50.26% 12 4.188%, 1 in 24");
     expect(words("how:tools")).toContain("Iron 50 +15% 250");
-    expect(words("how:harvest")).toContain("Farming level 1 with a Wooden can: 55% a plant, each day.");
+    expect(words("how:harvest")).toContain("Farming level 1 with a Trusty can: 40% a plant, each day.");
     expect(words("how:stages")).toContain("11 6%"); // STAGE-6
     expect(words("how:skills")).toContain("5 400 1,000"); // SKILL-3: 10 + 20 + 30 + 40
     expect(words("how:skills")).toContain("2 10 1,100 12"); // PLAYER-12, PLAYER-13

@@ -11,7 +11,7 @@ import { type ToolKind, toolsOf } from "../../src/shared/tools";
 const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ itemId, price }) => ({ itemId, price }));
 
 let ranchers = 0;
-/** A month without the animal blessing (TIME-8), for the usual 46+ roll. */
+/** A month without the animal blessing (TIME-8), for the usual 61+ roll. */
 const NOVEMBER = Date.UTC(2026, 10, 20, 12);
 const appWith = (...dice: number[]) => createApp(() => NOW, picks(...(dice.length ? dice : [0])));
 
@@ -44,12 +44,13 @@ describe("TOWN-2: Daisy Grazer's shop", () => {
     const app = appWith();
     const { cookie, farmId } = await rancher({ items: { gold: 5, milk: 3 } });
     expect(await json(await call(app, "GET", "/api/v1/me/daisy", cookie))).toEqual({
-      prices: [
+      // TOWN-10\'s are in game/selling.test.ts.
+      prices: expect.arrayContaining([
         { itemId: "milk", price: 20 },
         { itemId: "egg", price: 10 },
         { itemId: "mayonnaise", price: 45 },
         { itemId: "cheese", price: 55 },
-      ],
+      ]),
       stock: [
         { itemId: "milk-pail", price: 0 },
         ...better("milk-pail"),
@@ -149,10 +150,10 @@ describe("ANIMAL-6, ANIMAL-7: the trough and sleeping", () => {
 });
 
 describe("ANIMAL-8: milking", () => {
-  it("a fed cow gives milk on 46 or more, 6 energy, once a day", async () => {
+  it("a fed cow gives milk on 61 or more, 6 energy, once a day", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const cow = await cowIn(farmId, 1, 1, "Bessie", 3);
-    const res = await call(appWith(45), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow });
+    const res = await call(appWith(60), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow });
     expect(res.status).toBe(200);
     const body = await json(res);
     expect(body.milked).toEqual([{ cowId: cow, milk: true }]);
@@ -162,17 +163,17 @@ describe("ANIMAL-8: milking", () => {
       { itemId: "milk", quantity: 1 },
     ]);
     expect(body.barns[0].stalls[0]).toMatchObject({ milkedToday: true, fed: true });
-    expect((await json(await call(appWith(45), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow }))).error).toEqual({
+    expect((await json(await call(appWith(60), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow }))).error).toEqual({
       code: "already_milked",
       message: "Bessie was already milked today.",
     });
   });
 
-  it("35 or less with a Wooden pail gives none (outside December), still 6 energy; an unfed cow never gives milk", async () => {
+  it("50 or less with a Wooden pail gives none (outside December), still 6 energy; an unfed cow never gives milk", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const fed = await cowIn(farmId, 1, 1, "Bessie", 3);
     const unfed = await cowIn(farmId, 1, 2, "Mabel", 2);
-    const november = createApp(() => NOVEMBER, picks(34));
+    const november = createApp(() => NOVEMBER, picks(49));
     const miss = await json(await call(november, "POST", "/api/v1/me/cows/milkings", cookie, { cowId: fed }));
     expect(miss.milked).toEqual([{ cowId: fed, milk: false }]);
     const never = await json(await call(appWith(99), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: unfed }));
@@ -266,11 +267,11 @@ describe("ANIMAL-5: naming and moving", () => {
   });
 });
 
-describe("TIME-8: December: milk on 36 or more", () => {
-  it("the test clock is in December, so a d100 of 36 milks a fed cow", async () => {
+describe("TIME-8: December: milk on 51 or more", () => {
+  it("the test clock is in December, so a d100 of 51 milks a fed cow", async () => {
     const { cookie, farmId } = await rancher({ items: { "milk-pail": 1 } });
     const cow = await cowIn(farmId, 1, 1, "Bessie", 3);
-    const body = await json(await call(appWith(35), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow }));
+    const body = await json(await call(appWith(50), "POST", "/api/v1/me/cows/milkings", cookie, { cowId: cow }));
     expect(body.milked).toEqual([{ cowId: cow, milk: true }]);
   });
 });

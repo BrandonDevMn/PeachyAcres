@@ -1,3 +1,5 @@
+import { aquariumOf } from "./aquarium";
+import { medalOf } from "../shared/items";
 import { hadStatement } from "./fish";
 import { RUNES, runeOf } from "../shared/magic";
 import { isFish } from "../shared/fish";
@@ -305,9 +307,10 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
     const inChest = "exists (select 1 from guild_chest where guild_id = ?2 and item_id = ?3 and quantity >= ?4)";
     const bind = (sql: string) => DB.prepare(sql).bind(farmId, guild.id, itemId, n);
     const put = input.move === "put";
+    if (put && medalOf(itemId)) return apiError(c, 409, "no_medals", "Medals can't be given away."); // GUILD-11
     const tool = toolInfo(itemId);
     if (tool) {
-      if (put && tool.tier === "wooden") return apiError(c, 409, "no_wooden_tools", "Wooden tools can't go in the chest.");
+      if (put && tool.tier === "wooden") return apiError(c, 409, "no_wooden_tools", "Trusty tools can't go in the chest.");
       const there = (put ? await toolsNow(c, farmId) : await chestTools(c, guild.id)).filter((t) => t.itemId === itemId);
       const which = whichTools(there, n, input);
       if (which === "bad") return apiError(c, 400, "bad_request", "Which tools?");
@@ -354,8 +357,9 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
     const to = await c.env.DB.prepare("select farm_id from guild_members where id = ? and guild_id = ?").bind(String(input!.memberId), guild.id).first<{ farm_id: string }>();
     if (!to) return apiError(c, 404, "not_found", "No such member");
     if (to.farm_id === farmId) return apiError(c, 400, "bad_request", "That's you.");
+    if (medalOf(itemId)) return apiError(c, 409, "no_medals", "Medals can't be given away."); // GUILD-11
     const tool = toolInfo(itemId);
-    if (tool?.tier === "wooden") return apiError(c, 409, "no_wooden_tools", "Wooden tools can't be sent.");
+    if (tool?.tier === "wooden") return apiError(c, 409, "no_wooden_tools", "Trusty tools can't be sent.");
     const which = tool ? whichTools((await toolsNow(c, farmId)).filter((t) => t.itemId === itemId), n, input!) : { ids: [], fresh: n, usesLeft: 1 };
     if (which === "bad") return apiError(c, 400, "bad_request", "Which tools?");
     if (!which || !(await sendGift(c, { guildId: guild.id, to: to.farm_id, itemId, n, now: now(), which }))) {
@@ -384,12 +388,14 @@ export function guildRoutes(now: () => number, randomInt: RandomInt) {
     if (!row) return apiError(c, 404, "not_found", "No such member");
     const { farmId, farmName, farmIconId, ...rest } = row;
     const xp = await skillXps(c, farmId);
+    const { built, fish, capacity } = await aquariumOf(c, farmId);
     const answer: GuildProfile = {
       you: farmId === c.get("farmId"),
       ...withLooks(rest),
       farm: farmName === null ? null : { name: farmName, iconId: farmIconId! },
       skills: SKILL_IDS.map((s) => skillView(s, xp[s] ?? 0)),
       items: await backpack(c, farmId),
+      aquarium: built ? { fish, capacity } : null,
     };
     return c.json(answer);
   });

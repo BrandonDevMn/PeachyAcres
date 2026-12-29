@@ -36,12 +36,14 @@ describe("MATH-3, MATH-4: gathering", () => {
   });
 
   it("Efficiency, Unbreaking, Wisdom and Fortune each show what they change", () => {
-    const at = { world: 1, stage: 1 };
+    const at = { world: 2, stage: 1 };
     const mine = (rune: string) => gatherMath({ skill: "mining", level: 1, at, tools: [tool("iron-pickaxe", rune)] });
     expect(lineOf(mine("efficiency-1")[2]!, /^Efficiency 1/)).toMatch(/^−\d+$/);
     expect(lineOf(mine("unbreaking-1")[2]!, /^Unbreaking 1/)).toMatch(/uses$/);
     expect(mine("wisdom-1")[2]!.total![0]).toBe("XP a swing, with Wisdom 1");
-    expect(mine("fortune-1")[1]!.note).toContain("Fortune 1");
+    expect(mine("fortune-1")[1]!.note).toContain("Fortune 1 moves points from Stone to the others");
+    expect(lineOf(mine("fortune-1")[1]!, /^Stone/)).toBe("68% → 63%"); // MATH-4
+    expect(lineOf(mine("wisdom-1")[1]!, /^Stone/)).toBe("68%");
   });
 
   it("fishing has the rarities, before and after Fortune", () => {

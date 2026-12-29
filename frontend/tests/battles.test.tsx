@@ -164,7 +164,7 @@ describe("COMBAT-13, COMBAT-15, COMBAT-16: what the page shows", () => {
     screenFor({ ...SASQUATCH, level: 10 }, { combat: 5, opening: [{ type: "initiative", you: 7, enemy: 19, first: "enemy" }, { type: "enemy_hit", amount: 2, move: "mega-hug" }] });
     expect(screen.getByTestId("battle-message")).toHaveTextContent("Sasquatch blocks your way! You rolled 7, Sasquatch rolled 19. Sasquatch goes first! Sasquatch used Mega Hug! It hit, dealing 2 damage.");
     // 50 + Combat level 5 + the Sword's 5 - its defense of 5.
-    expect(await screen.findByRole("button", { name: "Attack 60 energy 55% to hit" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Attack 60 energy Neutral" })).toBeEnabled();
     expect(screen.getByRole("button", { name: /Stone Armor/ })).toHaveTextContent("Blocks 2 · 150 of 150 uses left");
   });
 
@@ -172,7 +172,7 @@ describe("COMBAT-13, COMBAT-15, COMBAT-16: what the page shows", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "sword", quantity: 1 }] })));
     screenFor();
     await userEvent.click(await screen.findByRole("button", { name: /No armor/ }));
-    expect(screen.getByRole("dialog", { name: "Your armor" })).toHaveTextContent("You have no armor. Make some at your workbench.");
+    expect(screen.getByRole("dialog", { name: "Your armor" })).toHaveTextContent("You have no armor. Make some at your workbench, or buy Iron Armor from Marnie Trinkett.");
   });
 });
 

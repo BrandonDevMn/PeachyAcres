@@ -11,7 +11,7 @@ Mining and foraging each have stages: one climb with no end and nothing lost on 
 - **STAGE-1** Mining and foraging each have their own stage, starting at 01. Clearing 01 leads to 02 and so
   on (past a boss in the mine, STAGE-10), one count with no last stage. Players see two digits until 100 (`shared/stages.ts`).
 - **STAGE-2** A stage takes `balance.stages.catchesPerStage` catches. A catch is a go on the furthest
-  stage that finds something, however many items it brings back. A miss doesn't count, and never sets
+  stage that finds something. A miss doesn't count, and never sets
   you back. The catch is saved in the same write as the find and its energy (GATHER-6).
 - **STAGE-3** A stage changes the chance of a find (STAGE-6) and what can be found (GATHER-10). Not the costs, and
   clearing one gives no reward of its own.
@@ -30,7 +30,7 @@ Mining and foraging each have stages: one climb with no end and nothing lost on 
   02 opens only when 01 is cleared, and so on. A go at a stage not reached yet is 409
   `stage_locked`, "You haven't reached that stage yet.", and costs nothing. A go that names no stage,
   as from an older page, is at the furthest.
-- **STAGE-8** A find on a cleared stage gives its items and skill XP, and costs energy and tool wear, as
+- **STAGE-8** A find on a cleared stage gives its item and skill XP, and costs energy and tool wear, as
   always. It doesn't count as a catch: only finds on the furthest stage lead to the next.
   *Why:* otherwise the easy 01 would be the quickest way up (the user's choice, 2026-12-22).
 - **STAGE-9** The API says a stage as a `world` and a `stage` in it, `balance.stages.stagesPerWorld` to a world: 23 is

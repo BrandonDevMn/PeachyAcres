@@ -6,7 +6,7 @@ import { peachyWord } from "./money";
 
 export const ITEMS = [
   { id: "gold", name: "Peachies" },
-  { id: "fishing-pole", name: "Wooden Fishing pole" },
+  { id: "fishing-pole", name: "Trusty Fishing pole" },
   { id: "stone-fishing-pole", name: "Stone Fishing pole" },
   { id: "copper-fishing-pole", name: "Copper Fishing pole" },
   { id: "iron-fishing-pole", name: "Iron Fishing pole" },
@@ -123,7 +123,7 @@ export const ITEMS = [
   { id: "everember-wyrmfish", name: "Everember Wyrmfish" },
   { id: "aurora-ray", name: "Aurora Ray" },
   // Mining, docs/design/gathering.md: the tool, what the mine gives (raw, GATHER-11), and the cut jewels.
-  { id: "pickaxe", name: "Wooden Pickaxe" },
+  { id: "pickaxe", name: "Trusty Pickaxe" },
   { id: "stone-pickaxe", name: "Stone Pickaxe" },
   { id: "copper-pickaxe", name: "Copper Pickaxe" },
   { id: "iron-pickaxe", name: "Iron Pickaxe" },
@@ -166,7 +166,7 @@ export const ITEMS = [
   { id: "amberleaf", name: "Amberleaf" },
   { id: "frost-sapphire", name: "Frost Sapphire" },
   // Farming, docs/design/farming.md: the can, the seeds, the crops.
-  { id: "watering-can", name: "Wooden Watering can" },
+  { id: "watering-can", name: "Trusty Watering can" },
   { id: "stone-watering-can", name: "Stone Watering can" },
   { id: "copper-watering-can", name: "Copper Watering can" },
   { id: "iron-watering-can", name: "Iron Watering can" },
@@ -187,7 +187,7 @@ export const ITEMS = [
   { id: "coffee-beans", name: "Coffee Beans" },
   { id: "thistle", name: "Thistle" },
   // Foraging, docs/design/gathering.md: the tool, the wood and each woodland's discovery.
-  { id: "axe", name: "Wooden Axe" },
+  { id: "axe", name: "Trusty Axe" },
   { id: "stone-axe", name: "Stone Axe" },
   { id: "copper-axe", name: "Copper Axe" },
   { id: "iron-axe", name: "Iron Axe" },
@@ -203,7 +203,7 @@ export const ITEMS = [
   { id: "royal-acorn", name: "Royal Acorn" },
   { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
   // docs/design/town.md: needed to Attack in a battle; a free starter from Marnie.
-  { id: "sword", name: "Wooden Sword" },
+  { id: "sword", name: "Trusty Sword" },
   { id: "stone-sword", name: "Stone Sword" },
   { id: "copper-sword", name: "Copper Sword" },
   { id: "iron-sword", name: "Iron Sword" },
@@ -214,7 +214,6 @@ export const ITEMS = [
   { id: "adamantine-sword", name: "Adamantine Sword" },
   { id: "necronium-sword", name: "Necronium Sword" },
   // Armor, docs/design/combat.md (COMBAT-16): only made at the workbench.
-  { id: "armor", name: "Wooden Armor" },
   { id: "stone-armor", name: "Stone Armor" },
   { id: "copper-armor", name: "Copper Armor" },
   { id: "iron-armor", name: "Iron Armor" },
@@ -238,7 +237,7 @@ export const ITEMS = [
   { id: "spiked-shell", name: "Spiked Shell" },
   { id: "cursed-crown", name: "Cursed Crown" },
   // Livestock, docs/design/animals.md: Daisy Grazer's free pail, the feed she sells, the milk she buys.
-  { id: "milk-pail", name: "Wooden Milk pail" },
+  { id: "milk-pail", name: "Trusty Milk pail" },
   { id: "stone-milk-pail", name: "Stone Milk pail" },
   { id: "copper-milk-pail", name: "Copper Milk pail" },
   { id: "iron-milk-pail", name: "Iron Milk pail" },

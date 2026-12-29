@@ -11,7 +11,6 @@ const better = (kind: ToolKind) => toolsOf(kind).filter((t) => t.price).map(({ i
 describe("TOWN-2: Gill's prices", () => {
   it("FISH-6: 10 to 5,000 by rarity", () => {
     expect(MERCHANTS.gill).toMatchObject({ trout: 10, "clover-carp": 30, "bloom-bass": 80, lanternfin: 200, "snow-queen-arowana": 1000, "aurora-ray": 5000 });
-    expect(Object.keys(MERCHANTS.gill!)).toHaveLength(105);
     expect(priceAt("gill", "trout")).toBe(10);
   });
 
@@ -21,8 +20,8 @@ describe("TOWN-2: Gill's prices", () => {
 });
 
 describe("TOWN-2: Rocky's prices", () => {
-  it("what the mine gives, dearer the deeper it is; no Sand", () => {
-    expect(MERCHANTS.rocky).toEqual({
+  it("what the mine gives, dearer the deeper it is", () => {
+    expect(MERCHANTS.rocky).toMatchObject({
       stone: 2,
       coal: 5,
       "copper-ore": 8,
@@ -39,24 +38,23 @@ describe("TOWN-2: Rocky's prices", () => {
       "uncut-frost-sapphire": 50,
     });
     expect(priceAt("rocky", "uncut-frost-sapphire")).toBe(50);
-    expect(priceAt("rocky", "sand")).toBeNull();
   });
 
-  it("GATHER-11: he buys no cut jewels, fish or tools", () => {
-    for (const id of ["bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire", "trout", "bloom-bass", "pickaxe", "gold", "hasOwnProperty"]) expect(priceAt("rocky", id)).toBeNull();
+  it("he buys no fish, other shops' tools or Trusty ones", () => {
+    for (const id of ["trout", "bloom-bass", "iron-axe", "pickaxe", "gold", "hasOwnProperty"]) expect(priceAt("rocky", id)).toBeNull();
   });
 });
 
 describe("TOWN-2, TOWN-5: what they sell", () => {
-  it("TOWN-7: free starters, and an Iron tool; every other tier is only made", () => {
+  it("TOWN-7: free Trusty tools, and an Iron one, and Marnie's Iron Armor; every other tier is only made", () => {
     expect(STARTERS).toEqual({ gill: "fishing-pole", rocky: "pickaxe", petunia: "watering-can", walter: "axe", marnie: "sword", daisy: "milk-pail" }); // timber: docs/design/town.md; marnie: docs/design/town.md; daisy: docs/design/animals.md
     expect(stockFor("walter", "winturr")).toEqual([
       { itemId: "axe", price: 0 },
       { itemId: "iron-axe", price: 1000 },
     ]);
     expect(MERCHANTS.marnie).toMatchObject({ bone: 15, "serpent-scale": 15, "tuft-of-fur": 15 }); // docs/design/town.md
-    expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }, ...better("sword")]); // docs/design/town.md
-    expect(MERCHANTS.walter).toEqual({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
+    expect(stockFor("marnie", "sprong")).toEqual([{ itemId: "sword", price: 0 }, ...better("sword"), { itemId: "iron-armor", price: 1000 }]); // docs/design/town.md
+    expect(MERCHANTS.walter).toMatchObject({ "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 });
     expect(stockFor("gill", "sprong")).toEqual([
       { itemId: "fishing-pole", price: 0 },
       { itemId: "iron-fishing-pole", price: 1000 },
@@ -98,9 +96,8 @@ describe("TOWN-2: Petunia's prices", () => {
     expect(cheese! / (milk! + MERCHANTS.petunia!.thistle!)).toBeCloseTo(1.57, 2);
   });
 
-  it("she buys the five crops for 15 each, nothing else", () => {
-    expect(MERCHANTS.petunia).toEqual({ strawberry: 15, peach: 15, pumpkin: 15, "coffee-beans": 15, thistle: 15 });
-    expect(priceAt("petunia", "strawberry-seeds")).toBeNull();
+  it("she buys the five crops for 15 each", () => {
+    expect(MERCHANTS.petunia).toMatchObject({ strawberry: 15, peach: 15, pumpkin: 15, "coffee-beans": 15, thistle: 15 });
     expect(priceAt("petunia", "trout")).toBeNull();
   });
 });

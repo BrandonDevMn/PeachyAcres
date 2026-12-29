@@ -1,5 +1,5 @@
 import { balance } from "@shared/balance";
-import { type InventoryItem, itemName, nameFor } from "@shared/items";
+import { type InventoryItem, itemName, nameFor, medalOf } from "@shared/items";
 import { type OwnedTool, toolInfo } from "@shared/tools";
 import { useState } from "react";
 import { sendGift } from "../api";
@@ -29,8 +29,8 @@ export default function GiftSheet({ guildId, memberId, name, bag, onItems, onToa
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const tools = useMyTools(bag);
-  // GUILD-10: Wooden tools can't be sent.
-  const mine = useSpare(bag ?? []).filter((i) => toolInfo(i.itemId)?.tier !== "wooden");
+  // GUILD-10: Trusty tools and Medals can't be sent (GUILD-11).
+  const mine = useSpare(bag ?? []).filter((i) => !toolInfo(i.itemId)?.lasting && !medalOf(i.itemId));
 
   const send = async (item: Thing, n: number, which: OwnedTool | undefined, close: () => void) => {
     if (busy) return;

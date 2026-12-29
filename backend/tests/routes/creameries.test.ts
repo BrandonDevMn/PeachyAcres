@@ -132,7 +132,4 @@ describe("TOWN-2: Daisy buys Mayonnaise and Cheese", () => {
     expect((await call(app, "POST", "/api/v1/me/daisy/sales", cookie, { itemId, quantity: 1 })).status).toBeLessThan(300);
     expect(await bag(farmId)).toEqual({ gold: price });
   });
-  it("nobody buys Yogurt or Honey", () => {
-    expect(Object.values(balance.shops.buys).some((b) => "yogurt" in b || "honey" in b)).toBe(false);
-  });
 });

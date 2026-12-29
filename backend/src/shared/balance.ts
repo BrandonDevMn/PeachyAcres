@@ -37,8 +37,8 @@ export const balance = {
   },
   /** docs/design/skills.md */
   skills: {
-    /** Success chance in percent before levels; each level adds 1 (level 1 is this + 1). The user's (2026-12-23). */
-    baseChance: 54,
+    /** Success chance in percent before levels; each level adds 1 (level 1 is this + 1). The user's (2026-12-28). */
+    baseChance: 39,
     /** The chance never goes above this. */
     maxChance: 100,
     /** SKILL-2: XP for every try the server accepts, success or not, and for each hit taken in armor. The user's (2026-12-25). */
@@ -47,9 +47,9 @@ export const balance = {
     xpPerWatering: 1,
     /** Going from level L to L + 1 takes L × this XP. */
     xpPerLevel: 100,
-    /** Points a Wooden tool adds to its skill's chance (never a Sword or armor). The user's (2026-12-23). */
+    /** Points a Trusty tool adds to its skill's chance (never a Sword or armor). The user's (2026-12-23). */
     toolBonus: 0,
-    /** Points it adds on top of that, for each tier above Wooden. */
+    /** Points it adds on top of that, for each tier above Trusty. */
     toolBonusPerTier: 5,
     /** The same for a Fishing pole (2026-12-24), a Watering can and a Milk pail (2026-12-25). The user's. */
     gentlerBonusPerTier: 3,
@@ -61,7 +61,7 @@ export const balance = {
     /** FARM-11: energy to plant or water one crop, by the Watering can's tier: a tenth of the other tools'. The user's (2026-12-24). */
     waterEnergy: { wooden: 6, stone: 6, copper: 6, iron: 5, gold: 5, diamond: 4, darksteel: 4, mythreal: 3, adamantine: 3, necronium: 2 },
     /**
-     * Uses in a new tool, by tier: 50 more each. The user's, from Claude's suggestion (2026-12-23).
+     * Uses in a new tool, by tier: 50 more each. A Trusty ("wooden") one never wears out (SKILL-20): its number is only what pages from before that show. The user's, from Claude's suggestion (2026-12-23).
      */
     toolDurability: { wooden: 100, stone: 150, copper: 200, iron: 250, gold: 300, diamond: 350, darksteel: 400, mythreal: 450, adamantine: 500, necronium: 550 },
     /** SKILL-11: a Watering can lasts this many times as long as the others. The user's (2026-12-24). */
@@ -70,26 +70,41 @@ export const balance = {
   /** docs/design/gathering.md */
   gathering: {
     /**
-     * GATHER-5, GATHER-10: what a hit can bring, the stage each opens at, and its chance out of 100, rolled apart from
-     * the others. The user's, from Claude's suggestion (2026-12-24).
+     * GATHER-5, GATHER-10: the pool a hit picks its one find from, at some stages: each find's share, 100 in all. Between two of them it goes
+     * evenly from one to the other, and past the last it stays. Claude's picks, approved by the user (2026-12-28); one find a hit, 10% for
+     * a new one, older ones fading and Honey's 35 are the user's.
      */
-    finds: {
+    pools: {
       mining: [
-        { find: "stone", from: 1, percent: 100 },
-        { find: "coal", from: 5, percent: 40 },
-        { find: "copper-ore", from: 11, percent: 25 },
-        { find: "sand", from: 15, percent: 20 },
-        { find: "iron-ore", from: 21, percent: 22 },
-        { find: "gold-ore", from: 31, percent: 20 },
-        { find: "uncut-diamond", from: 41, percent: 18 },
-        { find: "darksteel-ore", from: 51, percent: 16 },
-        { find: "mythreal-ore", from: 61, percent: 14 },
-        { find: "adamantine-ore", from: 71, percent: 12 },
-        { find: "necronium-ore", from: 81, percent: 10 },
+        { stage: 1, shares: { stone: 100 } },
+        { stage: 4, shares: { stone: 100 } },
+        { stage: 5, shares: { stone: 90, coal: 10 } },
+        { stage: 10, shares: { stone: 78, coal: 22 } },
+        { stage: 11, shares: { stone: 68, coal: 22, "copper-ore": 10 } },
+        { stage: 14, shares: { stone: 60, coal: 22, "copper-ore": 18 } },
+        { stage: 15, shares: { stone: 50, coal: 22, sand: 10, "copper-ore": 18 } },
+        { stage: 20, shares: { stone: 40, coal: 22, sand: 8, "copper-ore": 30 } },
+        { stage: 21, shares: { stone: 36, coal: 22, sand: 6, "copper-ore": 26, "iron-ore": 10 } },
+        { stage: 30, shares: { stone: 28, coal: 22, sand: 6, "copper-ore": 14, "iron-ore": 30 } },
+        { stage: 31, shares: { stone: 26, coal: 22, sand: 6, "copper-ore": 10, "iron-ore": 26, "gold-ore": 10 } },
+        { stage: 40, shares: { stone: 20, coal: 22, sand: 6, "copper-ore": 6, "iron-ore": 14, "gold-ore": 32 } },
+        { stage: 41, shares: { stone: 19, coal: 22, sand: 6, "copper-ore": 5, "iron-ore": 10, "gold-ore": 28, "uncut-diamond": 10 } },
+        { stage: 50, shares: { stone: 16, coal: 22, sand: 5, "copper-ore": 4, "iron-ore": 6, "gold-ore": 15, "uncut-diamond": 32 } },
+        { stage: 51, shares: { stone: 15, coal: 22, sand: 5, "copper-ore": 4, "iron-ore": 5, "gold-ore": 11, "uncut-diamond": 28, "darksteel-ore": 10 } },
+        { stage: 60, shares: { stone: 13, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 4, "gold-ore": 6, "uncut-diamond": 15, "darksteel-ore": 32 } },
+        { stage: 61, shares: { stone: 12, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 4, "gold-ore": 5, "uncut-diamond": 11, "darksteel-ore": 28, "mythreal-ore": 10 } },
+        { stage: 70, shares: { stone: 10, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 3, "gold-ore": 4, "uncut-diamond": 6, "darksteel-ore": 15, "mythreal-ore": 32 } },
+        { stage: 71, shares: { stone: 10, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 5, "darksteel-ore": 11, "mythreal-ore": 28, "adamantine-ore": 10 } },
+        { stage: 80, shares: { stone: 9, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 4, "darksteel-ore": 6, "mythreal-ore": 13, "adamantine-ore": 32 } },
+        { stage: 81, shares: { stone: 8, coal: 22, sand: 4, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 3, "darksteel-ore": 5, "mythreal-ore": 11, "adamantine-ore": 28, "necronium-ore": 10 } },
+        { stage: 90, shares: { stone: 7, coal: 22, sand: 4, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 3, "darksteel-ore": 3, "mythreal-ore": 6, "adamantine-ore": 14, "necronium-ore": 32 } },
+        { stage: 100, shares: { stone: 6, coal: 22, sand: 4, "copper-ore": 2, "iron-ore": 2, "gold-ore": 2, "uncut-diamond": 2, "darksteel-ore": 3, "mythreal-ore": 5, "adamantine-ore": 12, "necronium-ore": 40 } },
       ],
       foraging: [
-        { find: "oak-wood", from: 1, percent: 100 },
-        { find: "honey", from: 11, percent: 35 },
+        { stage: 1, shares: { "oak-wood": 100 } },
+        { stage: 10, shares: { "oak-wood": 100 } },
+        { stage: 11, shares: { "oak-wood": 90, honey: 10 } },
+        { stage: 21, shares: { "oak-wood": 65, honey: 35 } },
       ],
     },
   },
@@ -115,7 +130,10 @@ export const balance = {
   },
   /** docs/design/town.md */
   shops: {
-    /** What each townsperson pays per item, in Peachies. Someone who isn't listed for an item doesn't buy it. */
+    /**
+     * What each townsperson pays per item, in Peachies. Someone who isn't listed for an item doesn't buy it. What's made sells for half of what its
+     * materials sell for, or half its shop price if it can't be made, at least 1 (TOWN-10): the user's rule (2026-12-28), and a test works each out.
+     */
     buys: {
       // By rarity, the same in every set (FISH-6): the user's, doubled to go with smaller pole bonuses (2026-12-24).
       gill: {
@@ -146,28 +164,80 @@ export const balance = {
         "summer-storm-sailfish": 1000, "cornucopia-koi": 1000, "phantom-coelacanth": 1000, "north-star-swordfish": 1000, "snow-queen-arowana": 1000,
         // Mythic
         "starfall-dragonfish": 5000, "blossomtide-leviathan": 5000, "sunfire-phoenixfish": 5000, "everember-wyrmfish": 5000, "aurora-ray": 5000,
+        // TOWN-10.
+        "stone-fishing-pole": 5, "copper-fishing-pole": 10, "iron-fishing-pole": 11, "gold-fishing-pole": 19, "diamond-fishing-pole": 16, "darksteel-fishing-pole": 25, "mythreal-fishing-pole": 31, "adamantine-fishing-pole": 44, "necronium-fishing-pole": 56,
+        "cooked-fish": 7,
       },
-      // Raw things only: nobody buys cut jewels for now (the user, 2026-12-22), or Sand. The ores and Diamonds are the
+      // The ores and Diamonds are the
       // user's, from Claude's suggestions (2026-12-23); halved from Diamond on when they got commoner (2026-12-24).
-      rocky: { stone: 2, coal: 5, "copper-ore": 8, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 25, "darksteel-ore": 38, "mythreal-ore": 50, "adamantine-ore": 75, "necronium-ore": 100, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50 },
+      rocky: { stone: 2, coal: 5, "copper-ore": 8, "iron-ore": 10, "gold-ore": 25, "uncut-diamond": 25, "darksteel-ore": 38, "mythreal-ore": 50, "adamantine-ore": 75, "necronium-ore": 100, "uncut-bloomstone": 50, "uncut-sunburst-ruby": 50, "uncut-amberleaf": 50, "uncut-frost-sapphire": 50,
+        // TOWN-10. A cut jewel is half of an uncut one. Sand is Claude's pick, approved by the user.
+        "stone-pickaxe": 5, "copper-pickaxe": 21, "iron-pickaxe": 24, "gold-pickaxe": 47, "diamond-pickaxe": 39, "darksteel-pickaxe": 66, "mythreal-pickaxe": 84, "adamantine-pickaxe": 122, "necronium-pickaxe": 159,
+        "copper-ingot": 6, "iron-ingot": 7, "gold-ingot": 15, "darksteel-ingot": 21, "mythreal-ingot": 27, "adamantine-ingot": 40, "necronium-ingot": 52,
+        sand: 2, glass: 3, diamond: 12, bloomstone: 25, "sunburst-ruby": 25, amberleaf: 25, "frost-sapphire": 25,
+      },
       // 80 each, to make up for watering's energy: the user's, from Claude's suggestion (2026-12-24).
-      petunia: { strawberry: 15, peach: 15, pumpkin: 15, "coffee-beans": 15, thistle: 15 },
-      walter: { "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50 },
+      petunia: {
+        strawberry: 15, peach: 15, pumpkin: 15, "coffee-beans": 15, thistle: 15,
+        // TOWN-10.
+        "stone-watering-can": 5, "copper-watering-can": 27, "iron-watering-can": 31, "gold-watering-can": 61, "diamond-watering-can": 51, "darksteel-watering-can": 87, "mythreal-watering-can": 111, "adamantine-watering-can": 161, "necronium-watering-can": 211,
+        "strawberry-seeds": 5, "peach-seeds": 5, "pumpkin-seeds": 5, "coffee-seeds": 5, "thistle-seeds": 5, coffee: 10,
+      },
+      walter: {
+        "oak-wood": 2, "fairy-truffle": 50, "golden-honeycomb": 50, "royal-acorn": 50, "frostcap-mushroom": 50,
+        // TOWN-10. Honey is Claude's pick, approved by the user.
+        "stone-axe": 5, "copper-axe": 21, "iron-axe": 24, "gold-axe": 47, "diamond-axe": 39, "darksteel-axe": 66, "mythreal-axe": 84, "adamantine-axe": 122, "necronium-axe": 159,
+        honey: 10,
+      },
       marnie: {
         bone: 15, "serpent-scale": 15, "tuft-of-fur": 15,
         // The mine bosses' items: the user's, from Claude's suggestions (2026-12-23).
         "shed-snakeskin": 100, "iron-heart": 200, "ember-scale": 300, "diamond-monocle": 400, "cracked-helm": 500, "velvet-cape": 600, "spiked-shell": 700, "cursed-crown": 800,
+        // TOWN-10.
+        "stone-sword": 3, "copper-sword": 14, "iron-sword": 16, "gold-sword": 31, "diamond-sword": 26, "darksteel-sword": 44, "mythreal-sword": 56, "adamantine-sword": 81, "necronium-sword": 106,
+        "stone-armor": 6, "copper-armor": 39, "iron-armor": 45, "gold-armor": 90, "diamond-armor": 75, "darksteel-armor": 129, "mythreal-armor": 165, "adamantine-armor": 240, "necronium-armor": 315,
       },
       // Mayonnaise and Cheese pay about 1.5 times what goes in them: the user's, from Claude's suggestions (Cheese 2026-12-25).
-      daisy: { milk: 20, egg: 10, mayonnaise: 45, cheese: 55 },
+      daisy: {
+        milk: 20, egg: 10, mayonnaise: 45, cheese: 55,
+        // TOWN-10.
+        "stone-milk-pail": 3, "copper-milk-pail": 8, "iron-milk-pail": 9, "gold-milk-pail": 17, "diamond-milk-pail": 14, "darksteel-milk-pail": 23, "mythreal-milk-pail": 29, "adamantine-milk-pail": 42, "necronium-milk-pail": 54,
+        "scrambled-eggs": 7, yogurt: 15,
+      },
+      // TOWN-10: half of clothesPrice.
+      taylor: {
+        "straw-hat": 125, "rain-hat": 125, "wizard-hat": 125, "aviator-cap": 125, "captains-cap": 125, goggles: 125,
+        "jack-o-lantern": 125, "plaid-shirt": 125, "plain-shirt": 125, raincoat: 125, "tweed-waistcoat": 125, "garden-apron": 125,
+        "work-vest": 125, "explorers-vest": 125, "wizards-coat": 125, "farm-vest": 125, "dealers-waistcoat": 125, "embroidered-vest": 125,
+        cardigan: 125, "captains-waistcoat": 125, "button-up-bloom-jacket": 125, overalls: 125, jeans: 125, "patched-trousers": 125,
+        "cargo-trousers": 125, "riding-trousers": 125, "slim-trousers": 125, "smart-trousers": 125, "pleated-skirt": 125, "long-skirt": 125,
+        boots: 125, sneakers: 125, "rubber-boots": 125, "lace-ups": 125, clogs: 125, "buckled-boots": 125,
+        "curly-shoes": 125, "riding-boots": 125, "buckled-shoes": 125, "berry-step-loafers": 125, "round-glasses": 125, "honeycomb-frames": 125,
+        scarf: 125,
+      },
+      // TOWN-10. The runes can't be made or bought, so they're Claude's picks, approved by the user: 50, 100 and 200 by tier.
+      brewce: {
+        "glass-bottle": 3, paper: 1, "health-potion": 11, "firebolt-scroll": 3,
+        "efficiency-1": 50, "efficiency-2": 100, "efficiency-3": 200,
+        "luck-1": 50, "luck-2": 100, "luck-3": 200,
+        "unbreaking-1": 50, "unbreaking-2": 100, "unbreaking-3": 200,
+        "wisdom-1": 50, "wisdom-2": 100, "wisdom-3": 200,
+        "fortune-1": 50, "fortune-2": 100, "fortune-3": 200,
+        "earth-1": 50, "earth-2": 100, "earth-3": 200,
+        "fire-1": 50, "fire-2": 100, "fire-3": 200,
+        "wind-1": 50, "wind-2": 100, "wind-3": 200,
+        "water-1": 50, "water-2": 100, "water-3": 200,
+      },
     },
     /**
-     * The tools a shop has: the free Wooden starter and an Iron one, the shortcut past Stone and Copper. Every other
+     * The tools a shop has: the free Trusty one and an Iron one, the shortcut past Stone and Copper. Every other
      * tier is only made. The user's, the prices from Claude's suggestion (2026-12-23). Fishing pole, Pickaxe, Axe, Watering can.
      */
     toolPrices: { wooden: 0, iron: 1000 },
     /** The same for a Sword or Milk pail. */
     smallToolPrices: { wooden: 0, iron: 500 },
+    /** Iron Armor at Marnie's. The user's (2026-12-28). */
+    armorPrice: { iron: 1000 },
     /** Any piece of clothing at Taylor's: the user's, from Claude's suggestion (2026-12-26). */
     clothesPrice: 250,
     /** A seed at Petunia's. */
@@ -262,7 +332,6 @@ export const balance = {
       "necronium-sword": { "oak-wood": 1, "necronium-ingot": 2 },
       "necronium-milk-pail": { "oak-wood": 2, "necronium-ingot": 1 },
       // Armor takes only its material (the user, 2026-12-23).
-      armor: { "oak-wood": 6 },
       "stone-armor": { stone: 6 },
       "copper-armor": { "copper-ingot": 6 },
       "iron-armor": { "iron-ingot": 6 },
@@ -361,8 +430,8 @@ export const balance = {
     },
     /**
      * MAGIC-4, MAGIC-10: what each rune does; what one leaves out it doesn't change. `energyOff`: percent less energy a use; `luck`: points
-     * on the tool's chance, or a Sword's to hit; `wearOff`: percent less wear a use; `xpTimes`: times the XP; `fortune`: points on each find's
-     * own chance; `rareTimes`: times as likely, for each rarity from Rare up; `damage`: added to a Sword's, all of it then that element;
+     * on the tool's chance, or a Sword's to hit; `wearOff`: percent less wear a use; `xpTimes`: times the XP; `fortune`: points moved from the main
+     * find to the others in the pool; `rareTimes`: times as likely, for each rarity from Rare up; `damage`: added to a Sword's, all of it then that element;
      * `block`: more of that element that armor blocks. The user's (2026-12-25), mostly chosen from Claude's suggestions.
      */
     runes: {
@@ -492,7 +561,7 @@ export const balance = {
   },
   /** docs/ux/todos.md. The user's (2026-12-23). */
   todos: {
-    /** With less energy than this, the only thing to do is sleep: a Wooden tool's use (SKILL-16). The user's (2026-12-24). */
+    /** With less energy than this, the only thing to do is sleep: a Trusty tool's use (SKILL-16). The user's (2026-12-24). */
     sleepBelow: 60,
   },
   /** docs/ux/misc.md. All the user's (2026-12-22). */
@@ -571,7 +640,7 @@ export const balance = {
     /** Added to its damage. The user's (2026-12-23). */
     damageBonus: { wooden: 0, stone: 1, copper: 2, iron: 3, gold: 4, diamond: 5, darksteel: 6, mythreal: 7, adamantine: 8, necronium: 9 },
     /** COMBAT-16: what armor takes off every hit. */
-    armor: { wooden: 1, stone: 2, copper: 3, iron: 4, gold: 5, diamond: 6, darksteel: 7, mythreal: 8, adamantine: 9, necronium: 10 },
+    armor: { stone: 2, copper: 3, iron: 4, gold: 5, diamond: 6, darksteel: 7, mythreal: 8, adamantine: 9, necronium: 10 },
     /**
      * COMBAT-17: the monsters. Each stat is 1 for every this many levels; armor is a plain number.
      * The user's, from Claude's suggestions (2026-12-23); all three the same for now.

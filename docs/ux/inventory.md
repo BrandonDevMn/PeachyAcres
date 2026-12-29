@@ -17,13 +17,15 @@ the guild ([guilds.md](guilds.md)), Admin ([design/admin.md](../design/admin.md)
   category empties, it's All again.
 - **INV-15** In the player's own Bag a "Sell" chip comes after All when something can be sold. It leaves only that and opens a second row:
   Anyone, then each shopkeeper who buys something in it, with their face ("Gill buys"). It works together with the category, search and
-  sort, and list rows say the price. When the chosen one has nothing left to buy, it's Anyone again. All undoes it.
+  sort, and list rows say the price (a new one's, for a tool). When the chosen one has nothing left to buy, it's Anyone again. All undoes it.
 - **INV-3** With more than `TOOLS_FROM` items, a bar under the chips has a search box, the sort and a grid/list button. The sort and
   the view are remembered on the phone, for every place at once.
-- **INV-2** The grid is 5 across: a picture with its count in the corner, and no name (the card says it, and VoiceOver reads it). The
+- **INV-2** The grid is 5 across: a picture with its count at the bottom right, and no name (the card says it, and VoiceOver reads it). The
   list is a row each: picture, name, count and one line about it (what a tool does, what food gives, a fish's rarity, or its category).
-- **INV-4** Sorts: kind (the chips' order), name, count (most first) and price (what the shop pays for one, highest first; what nobody
-  buys goes last). Ties keep the Bag's order. Sorting never changes anything saved.
+- **INV-16** A fish has a dot in its rarity's color (FISHUI-5) at the bottom left of its picture, in the grid and the list, everywhere. VoiceOver reads the rarity after the
+  count, and the card has the word. Nothing else has a rarity, so nothing else has a dot (the user's choice, 2026-12-28).
+- **INV-4** Sorts: kind (the chips' order), name, count (most first), price (what the shop pays for one, highest first; what nobody
+  buys goes last) and rarity (Mythic first; what has none goes last). Ties keep the Bag's order. Sorting never changes anything saved.
 - **INV-5** Search finds items where every word typed starts a word of the name, category, tier or rarity, in any case ("iron", "mythic").
   With no match: "Nothing matches." and Clear, which shows everything again.
 

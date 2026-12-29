@@ -61,7 +61,7 @@ describe("FARM-5: planting", () => {
     const body = (await res.json()) as { slots: unknown[]; items: unknown };
     expect(body.slots[2]).toEqual({ slot: 3, crop: "strawberry", wateredDays: 0, wateredToday: false, ripe: false, sprouted: false, mayBear: false, fruited: false });
     expect(body.items).toEqual([{ itemId: "watering-can", quantity: 1 }, { itemId: "strawberry-seeds", quantity: 1 }]);
-    expect(body).toMatchObject({ tools: [{ itemId: "watering-can", usesLeft: 999 }] }); // SKILL-11
+    expect(body).toMatchObject({ tools: [{ itemId: "watering-can", usesLeft: 1000 }] }); // SKILL-20
     expect((await plant(cookie, 4)).status).toBe(200);
     expect(await qty(farmId, "strawberry-seeds")).toBe(0);
   });

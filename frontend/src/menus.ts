@@ -7,7 +7,7 @@ import type { Woodland } from "@shared/woodlands";
 // Every page, its name, picture and parent: docs/ux/app-shell.md (SHELL-1, SHELL-6). Pages the
 // launcher opens have no parent; deep pages go Back to theirs.
 
-export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "alchemy" | "magic-table" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "brewce" | "barns" | "barn" | "daisy" | "taylor" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "tug-of-war" | "dig-site" | "chop-chop" | "room" | "dogs" | "guilds" | "guild" | "guild-member" | "library" | "library-topic" | "battle" | "inventory" | "fishe-dex" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
+export type Page = "empty-launcher" | "farm" | "sleep" | "pond" | "gill" | "tunnel" | "rocky" | "petunia" | "woodland" | "delving" | "marnie" | "news" | "relationships" | "community" | "mailbox" | "calendar" | "workbench" | "kitchen" | "smelters" | "creamery" | "alchemy" | "magic-table" | "aquarium" | "bonfire" | "plots" | "plot" | "walter" | "brewce" | "barns" | "barn" | "daisy" | "taylor" | "admin" | "admin-player" | "admin-log" | "coops" | "coop" | "lola" | "slots" | "blackjack" | "solitaire" | "hay-there" | "tug-of-war" | "dig-site" | "chop-chop" | "room" | "dogs" | "guilds" | "guild" | "guild-member" | "guild-aquarium" | "library" | "library-topic" | "battle" | "inventory" | "fishe-dex" | "sell" | "profile" | "settings" | "farmers" | "updater" | "dice" | "life-counter";
 
 export interface PageConfig {
   /** The title in the top bar. */
@@ -78,6 +78,7 @@ export const PAGES: Record<Page, PageConfig> = {
   coop: { name: "Coop", iconSrc: menuIcon("coops"), parent: "coops" }, // see coopMenu()
   guild: { name: "Guild", iconSrc: personIcon("buddy"), parent: "guilds" }, // named after the guild
   "guild-member": { name: "Member", iconSrc: personIcon("buddy"), parent: "guild" }, // named after them
+  "guild-aquarium": { name: "Aquarium", iconSrc: menuIcon("aquarium"), parent: "guild-member" }, // named after them (GUILDUI-10)
   "library-topic": { name: "Shelf Help", iconSrc: personIcon("paige"), parent: "library" }, // named after the topic
   slots: { name: "Slots", iconSrc: menuIcon("slots"), parent: "lola" },
   blackjack: { name: "Blackjack", iconSrc: menuIcon("blackjack"), parent: "lola" },
@@ -115,8 +116,11 @@ export const BACK_TO: Partial<Record<Page, string>> = {
   rocky: "Back to Rock Bottom",
   petunia: "Back to Seed You Later",
   marnie: "Back to Bone to Pick",
+  "guild-member": "Back to their profile",
   walter: "Back to Nailed It",
   daisy: "Back to The Moo-tique",
+  brewce: "Back to Brewitched",
+  taylor: "Back to Seams Right",
   lola: "Back to The Lucky Peach",
   library: "Back to Shelf Help",
   guilds: "Back to Join the Club",

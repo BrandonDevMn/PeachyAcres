@@ -123,7 +123,7 @@ describe("ACT-1, ACT-2: the pond screen", () => {
     expect(within(fishButton()).getByTestId("swing")).toHaveAttribute("src", "/icons/anim-cast-1.png");
     expect(screen.getByTestId("latest-find")).toHaveTextContent("What you find shows up here.");
     expect(fishButton()).toHaveTextContent("60 energy");
-    expect(fishButton().className).toContain("min-h-16");
+    expect(fishButton().className).toContain("min-h-18");
     expect(main).toContainElement(fishButton());
   });
 });
@@ -260,6 +260,7 @@ describe("ITEM-1: the trout in the inventory", () => {
     await openPlace("Bag");
     const tiles = await screen.findAllByRole("listitem");
     expect(tiles.map((t) => t.querySelector("button")!.getAttribute("aria-label"))).toEqual([
+      "Peachies, 10", // BAG-2
       expect.stringContaining("Fishing pole"),
       expect.stringContaining("Trout"),
       expect.stringContaining("Bloom Bass"),
@@ -275,7 +276,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "axe", "stone-axe", "copper-axe", "iron-axe", "gold-axe", "diamond-axe", "darksteel-axe", "mythreal-axe", "adamantine-axe", "necronium-axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
       // docs/design/town.md.
       "sword", "stone-sword", "copper-sword", "iron-sword", "gold-sword", "diamond-sword", "darksteel-sword", "mythreal-sword", "adamantine-sword", "necronium-sword",
-      "armor", "stone-armor", "copper-armor", "iron-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor", // docs/design/combat.md
+      "stone-armor", "copper-armor", "iron-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor", // docs/design/combat.md
       // docs/design/town.md.
       "bone", "serpent-scale", "tuft-of-fur",
       "shed-snakeskin", "iron-heart", "ember-scale", "diamond-monocle", "cracked-helm", "velvet-cape", "spiked-shell", "cursed-crown",

@@ -24,7 +24,7 @@ tools at the workbench (CRAFT-3). Oak Wood makes Coal the same way.
   little of something, 409 `not_enough`, saying what's missing; 409 `too_tired`; something no recipe is named
   by, 400; no such smelter, 404.
 
-Nobody buys ingots or Glass for now (TOWN-2).
+Rocky buys ingots and Glass, for less than what went in (TOWN-10).
 
 ## Ideas / not now
 

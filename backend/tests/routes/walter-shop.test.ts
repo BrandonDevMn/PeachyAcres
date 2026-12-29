@@ -36,13 +36,14 @@ describe("TOWN-2: Walter's prices", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({
-      prices: [
+      // TOWN-10\'s are in game/selling.test.ts.
+      prices: expect.arrayContaining([
         { itemId: "oak-wood", price: 2 },
         { itemId: "fairy-truffle", price: 50 },
         { itemId: "golden-honeycomb", price: 50 },
         { itemId: "royal-acorn", price: 50 },
         { itemId: "frostcap-mushroom", price: 50 },
-      ],
+      ]),
       stock: [
       { itemId: "axe", price: 0 },
       { itemId: "iron-axe", price: 1000 },

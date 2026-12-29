@@ -37,12 +37,12 @@ describe("DOG-2, DOG-3: Cavaliers", () => {
 });
 
 describe("DOG-4: adventures", () => {
-  it("46+ finds at Ranching 1, then a d3: wood, stone, trout", () => {
+  it("61+ finds at Ranching 1, then a d3: wood, stone, trout", () => {
     expect(DOG_FINDS).toEqual(["oak-wood", "stone", "trout"]);
-    expect(adventureRoll(dice(45, 0))).toEqual({ d100: 46, found: "oak-wood" });
-    expect(adventureRoll(dice(45, 1)).found).toBe("stone");
-    expect(adventureRoll(dice(45, 2)).found).toBe("trout");
-    expect(adventureRoll(dice(44))).toEqual({ d100: 45, found: null });
-    expect(adventureRoll(dice(44, 2), 2)).toEqual({ d100: 45, found: "trout" }); // Ranching 2
+    expect(adventureRoll(dice(60, 0))).toEqual({ d100: 61, found: "oak-wood" });
+    expect(adventureRoll(dice(60, 1)).found).toBe("stone");
+    expect(adventureRoll(dice(60, 2)).found).toBe("trout");
+    expect(adventureRoll(dice(59))).toEqual({ d100: 60, found: null });
+    expect(adventureRoll(dice(59, 2), 2)).toEqual({ d100: 60, found: "trout" }); // Ranching 2
   });
 });

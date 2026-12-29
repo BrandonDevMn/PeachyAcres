@@ -31,7 +31,7 @@ and the pond become dishes that give back health and energy, and coffee.
 - **COOK-7** Coffee gives energy and no health. Coffee and Milk are food in every rule, but the page says "Drink" and
   "drank". Milk, Cheese and Yogurt (CREAM-3) are food too; an Egg isn't, until it's cooked.
 
-Nobody buys the kitchen's dishes or coffee for now (TOWN-2).
+The shops buy dishes and coffee for less than what goes in them (TOWN-10).
 
 ## Ideas / not now
 

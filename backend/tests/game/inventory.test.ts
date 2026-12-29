@@ -10,7 +10,7 @@ describe("ITEM-1: items", () => {
   it("lists Peachies then Fishing pole (then the fish, commonest first)", () => {
     expect(ITEMS).toEqual([
       { id: "gold", name: "Peachies" },
-      { id: "fishing-pole", name: "Wooden Fishing pole" },
+      { id: "fishing-pole", name: "Trusty Fishing pole" },
       { id: "stone-fishing-pole", name: "Stone Fishing pole" },
       { id: "copper-fishing-pole", name: "Copper Fishing pole" },
       { id: "iron-fishing-pole", name: "Iron Fishing pole" },
@@ -22,7 +22,7 @@ describe("ITEM-1: items", () => {
       { id: "necronium-fishing-pole", name: "Necronium Fishing pole" },
       ...RARITIES.flatMap((r) => FISH_BY_RARITY[r]).map((id) => ({ id, name: itemName(id) })), // docs/design/fishing.md, commonest first
       // docs/design/gathering.md.
-      { id: "pickaxe", name: "Wooden Pickaxe" },
+      { id: "pickaxe", name: "Trusty Pickaxe" },
       { id: "stone-pickaxe", name: "Stone Pickaxe" },
       { id: "copper-pickaxe", name: "Copper Pickaxe" },
       { id: "iron-pickaxe", name: "Iron Pickaxe" },
@@ -63,7 +63,7 @@ describe("ITEM-1: items", () => {
       { id: "amberleaf", name: "Amberleaf" },
       { id: "frost-sapphire", name: "Frost Sapphire" },
       // docs/design/farming.md.
-      { id: "watering-can", name: "Wooden Watering can" },
+      { id: "watering-can", name: "Trusty Watering can" },
       { id: "stone-watering-can", name: "Stone Watering can" },
       { id: "copper-watering-can", name: "Copper Watering can" },
       { id: "iron-watering-can", name: "Iron Watering can" },
@@ -84,7 +84,7 @@ describe("ITEM-1: items", () => {
       { id: "coffee-beans", name: "Coffee Beans" },
       { id: "thistle", name: "Thistle" },
       // Foraging, docs/design/gathering.md.
-      { id: "axe", name: "Wooden Axe" },
+      { id: "axe", name: "Trusty Axe" },
       { id: "stone-axe", name: "Stone Axe" },
       { id: "copper-axe", name: "Copper Axe" },
       { id: "iron-axe", name: "Iron Axe" },
@@ -100,7 +100,7 @@ describe("ITEM-1: items", () => {
       { id: "royal-acorn", name: "Royal Acorn" },
       { id: "frostcap-mushroom", name: "Frostcap Mushroom" },
       // docs/design/town.md.
-      { id: "sword", name: "Wooden Sword" },
+      { id: "sword", name: "Trusty Sword" },
       { id: "stone-sword", name: "Stone Sword" },
       { id: "copper-sword", name: "Copper Sword" },
       { id: "iron-sword", name: "Iron Sword" },
@@ -110,7 +110,6 @@ describe("ITEM-1: items", () => {
       { id: "mythreal-sword", name: "Mythreal Sword" },
       { id: "adamantine-sword", name: "Adamantine Sword" },
       { id: "necronium-sword", name: "Necronium Sword" },
-      { id: "armor", name: "Wooden Armor" },
       { id: "stone-armor", name: "Stone Armor" },
       { id: "copper-armor", name: "Copper Armor" },
       { id: "iron-armor", name: "Iron Armor" },
@@ -134,7 +133,7 @@ describe("ITEM-1: items", () => {
       { id: "spiked-shell", name: "Spiked Shell" },
       { id: "cursed-crown", name: "Cursed Crown" },
       // docs/design/animals.md.
-      { id: "milk-pail", name: "Wooden Milk pail" },
+      { id: "milk-pail", name: "Trusty Milk pail" },
       { id: "stone-milk-pail", name: "Stone Milk pail" },
       { id: "copper-milk-pail", name: "Copper Milk pail" },
       { id: "iron-milk-pail", name: "Iron Milk pail" },

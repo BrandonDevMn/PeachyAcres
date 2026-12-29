@@ -5,7 +5,7 @@ import type { GuildProfile, GuildView } from "@shared/types";
 import type { InventoryItem } from "@shared/items";
 import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { GuildMemberScreen, GuildScreen, GuildsScreen } from "../src/components/GuildScreens";
+import { GuildAquariumScreen, GuildMemberScreen, GuildScreen, GuildsScreen } from "../src/components/GuildScreens";
 import { BUDDY } from "../src/guilds";
 import { setMyTools } from "../src/myTools";
 import { TOWN_BIOS } from "../src/menus";
@@ -192,7 +192,7 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     expect(p.onToast).toHaveBeenCalledWith({ icon: "/icons/item-gold.png", text: "+1,500 Peachies" });
   });
 
-  it("GUILDUI-7: tools with the same uses left go together: which ones, then how many; Wooden ones aren't offered to put in", async () => {
+  it("GUILDUI-7: tools with the same uses left go together: which ones, then how many; Trusty ones aren't offered to put in", async () => {
     const chestTools = [
       { itemId: "iron-axe", id: "old", usesLeft: 40, count: 1, inUse: false },
       { itemId: "iron-axe", id: "full", usesLeft: 250, count: 1, inUse: false },
@@ -219,7 +219,7 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(screen.getByRole("button", { name: "Put something in" }));
     const bag = screen.getByRole("dialog", { name: "From your Bag" });
-    expect(within(bag).queryByRole("button", { name: "Wooden Axe, 1" })).not.toBeInTheDocument();
+    expect(within(bag).queryByRole("button", { name: "Trusty Axe, 1" })).not.toBeInTheDocument();
     await userEvent.click(within(bag).getByRole("button", { name: "Stone Axe, 2" }));
     // All the same, one of them in use: straight to how many.
     const sheet = within(await screen.findByRole("dialog", { name: "Stone Axe ×2" }));
@@ -262,7 +262,7 @@ describe("GUILDUI-3 GUILDUI-4 GUILDUI-5: a guild's page", () => {
     const p = show(MEMBER, { "POST /me/guilds/chest": () => (refused ? refuse(409, "not_enough", "You don't have that many.")() : Response.json({ guild: MEMBER, items: [] })) });
     const put = async () => {
       await userEvent.click(await screen.findByRole("button", { name: "Put something in" }));
-      await userEvent.click(within(screen.getByRole("dialog", { name: "From your Bag" })).getByRole("button", { name: "Trout, 12" }));
+      await userEvent.click(within(screen.getByRole("dialog", { name: "From your Bag" })).getByRole("button", { name: "Trout, 12, Common" }));
       await userEvent.click(within(await screen.findByRole("dialog", { name: "Trout ×12" })).getByRole("button", { name: "Put in 1" }));
     };
     await put();
@@ -311,12 +311,12 @@ describe("GUILDUI-6: a member's profile", () => {
     return { ...props, calls };
   };
 
-  it("GUILDUI-9, GUILD-10: Send a gift, something from the Bag and how many; no Wooden tools", async () => {
+  it("GUILDUI-9, GUILD-10: Send a gift, something from the Bag and how many; no Trusty tools or Medals (GUILD-11)", async () => {
     const after = [{ itemId: "gold", quantity: 7 }];
-    const p = show(() => Response.json(THEM), [{ itemId: "gold", quantity: 12 }, { itemId: "axe", quantity: 1 }], () => Response.json({ items: after }, { status: 201 }));
+    const p = show(() => Response.json(THEM), [{ itemId: "gold", quantity: 12 }, { itemId: "axe", quantity: 1 }, { itemId: "gold-medal-1", quantity: 1 }], () => Response.json({ items: after }, { status: 201 }));
     await userEvent.click(await screen.findByRole("button", { name: "Send a gift" }));
     const pick = within(screen.getByRole("dialog", { name: "A gift for Goose" }));
-    expect(pick.queryByRole("button", { name: /^Wooden Axe/ })).not.toBeInTheDocument();
+    expect(pick.queryByRole("button", { name: /^(Trusty Axe|Gold Community Medal)/ })).not.toBeInTheDocument();
     await userEvent.click(pick.getByRole("button", { name: "Peachies, 12" }));
     const box = screen.getByRole("textbox");
     await userEvent.clear(box);
@@ -344,22 +344,47 @@ describe("GUILDUI-6: a member's profile", () => {
     expect(screen.queryByRole("button", { name: "Send a gift" })).not.toBeInTheDocument();
   });
 
-  it("card, farm, skills and Bag, only to look at (INV-8)", async () => {
+  it("Farmer has the card, skills and Bag, only to look at (INV-8); Farm has the farm and what's on it", async () => {
     show(() => Response.json(THEM));
     expect(await screen.findByText("Goose")).toBeInTheDocument();
+    expect(screen.getAllByRole("tab").map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([["Farmer", "true"], ["Farm", "false"]]);
     expect(screen.getByText("Level 2")).toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: "Goose Farm" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Day 10 on the farm", "1 plot", "1 barn · 4 cows", "0 coops · 0 chickens", "1 dog"]);
     expect(screen.getByRole("region", { name: "Skills" })).toHaveTextContent("Fishing · 3");
+    expect(screen.queryByRole("region", { name: "Goose Farm" })).not.toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("list", { name: "Their Bag" })).getByRole("button", { name: "Peachies, 12" }));
     expect(within(screen.getByRole("dialog", { name: "Peachies ×12" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Close"]);
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await tab("Farm");
+    expect(within(screen.getByRole("region", { name: "Goose Farm" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Day 10 on the farm", "1 plot", "1 barn · 4 cows", "0 coops · 0 chickens", "1 dog"]);
+    expect(screen.queryByRole("list", { name: "Their Bag" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Visit aquarium" })).not.toBeInTheDocument(); // none built
   });
 
   it("no farm yet, an empty Bag, and someone who left", async () => {
     show(() => Response.json({ ...THEM, farm: null, items: [] }));
-    expect(await screen.findByText("No farm yet")).toBeInTheDocument();
-    expect(screen.getByText("Nothing in it.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing in it.")).toBeInTheDocument();
+    await tab("Farm");
+    expect(screen.getByText("No farm yet")).toBeInTheDocument();
     const p = show(refuse(404, "not_found", "No such member"));
     await waitFor(() => expect(p.onLeft).toHaveBeenCalled());
+  });
+});
+
+describe("GUILDUI-10: a guildmate's aquarium", () => {
+  const TANK = { name: "Goose", capacity: 10, fish: [{ id: "a", itemId: "trout" as const }, { id: "b", itemId: "aurora-ray" as const }] };
+
+  it("only to look at: the count, the tank and what a fish is, with nothing to add or take", async () => {
+    render(<GuildAquariumScreen tank={TANK} />);
+    expect(screen.getByText("2 of 10 fish")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Goose's aquarium, with 1 Trout, 1 Aurora Ray" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add|Remove/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "About Aurora Ray" }));
+    expect(within(screen.getByRole("dialog", { name: "Aurora Ray" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Close"]);
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole("button", { name: "Full screen" }));
+    expect(screen.getByRole("dialog", { name: "Goose's aquarium, full screen" })).toBeInTheDocument();
   });
 });
 
@@ -373,7 +398,7 @@ describe("TOWN-1, GUILDUI-1: from the launcher and back", () => {
       "GET /health": () => Response.json({ ok: true, db: true }),
       "GET /me/guilds": () => Response.json(LIST),
       "GET /me/guilds/hall": () => Response.json(GUILD),
-      "GET /me/guilds/profile": () => Response.json({ userName: "Goose", avatar: DEFAULT_AVATAR, armor: null, iconId: "frog", level: 2, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0, farm: null, skills: [], items: [] }),
+      "GET /me/guilds/profile": () => Response.json({ userName: "Goose", avatar: DEFAULT_AVATAR, armor: null, iconId: "frog", level: 2, dayCount: 0, plots: 1, barns: 0, cows: 0, coops: 0, chickens: 0, dogs: 0, farm: null, skills: [], items: [], aquarium: { capacity: 10, fish: [{ id: "a", itemId: "trout" }] } }),
     });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
@@ -385,6 +410,14 @@ describe("TOWN-1, GUILDUI-1: from the launcher and back", () => {
     await tab("Members");
     await userEvent.click(await screen.findByRole("button", { name: "Goose, level 2" }));
     await title("Goose");
+    // GUILDUI-10: their aquarium, and back to the Farm tab.
+    await tab("Farm");
+    await userEvent.click(screen.getByRole("button", { name: "Visit aquarium" }));
+    await title("Goose's aquarium");
+    expect(screen.getByText("1 of 10 fish")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Back to their profile" }));
+    await title("Goose");
+    expect(await screen.findByRole("tab", { name: "Farm" })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(screen.getByRole("button", { name: "Back to the guild" }));
     await title("Peach Pals");
     // GUILDUI-8: back where they were.

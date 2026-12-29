@@ -118,7 +118,7 @@ describe("TOWNUI-3, BAG-11: Sell opens the Bag with only what they buy", () => {
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Buy", "Talk"]);
     await toSell();
     const list = await screen.findByRole("list", { name: "Your fish" });
-    expect(within(list).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Trout, 3", "Bloom Bass, 2"]);
+    expect(within(list).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Trout, 3, Common", "Bloom Bass, 2, Rare"]);
     const chips = within(screen.getByRole("group", { name: "Categories" }));
     expect(chips.getByText("Gill buys")).toBeInTheDocument();
     expect(chips.queryAllByRole("button")).toEqual([]);
@@ -144,7 +144,7 @@ describe("BAG-10, TOWN-6: a sale", () => {
     ]);
     await atGill();
     await toSell();
-    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3, Common" }));
     await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 10 Peachies" }));
     await waitFor(() => expect(gold()).toHaveAccessibleName("20 gold"));
     expect(screen.getByTestId("toast")).toHaveTextContent(`+10 Peachies${CATCHPHRASE}`);
@@ -166,7 +166,7 @@ describe("BAG-10, TOWN-6: a sale", () => {
     await atGill();
     server.refuse = true;
     await toSell();
-    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3, Common" }));
     await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 10 Peachies" }));
     expect(await screen.findByText(NO_FISH)).toBeInTheDocument();
   });
@@ -176,7 +176,7 @@ describe("BAG-10, TOWN-6: a sale", () => {
     await atGill();
     server.failSale = true;
     await toSell();
-    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3, Common" }));
     await userEvent.click(screen.getByRole("button", { name: "Sell 1 for 10 Peachies" }));
     expect(await screen.findByText("Can't reach the farm")).toBeInTheDocument();
     const offline = vi.fn();

@@ -162,7 +162,7 @@ describe("FISHUI-1: the pond", () => {
     await pass(50);
     expect(screen.queryByTestId("stage-line")).not.toBeInTheDocument();
     expect(screen.queryByText("Legendary")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("60 energy · 55% chance");
+    expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("60 energyNeutral");
   });
 });
 

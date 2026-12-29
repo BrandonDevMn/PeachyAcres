@@ -22,7 +22,7 @@ async function backpack(farmId: string) {
   return Object.fromEntries(rows.results.map((r) => [r.item_id, r.quantity]));
 }
 
-describe("TOWN-4: taking the starter when you have none", () => {
+describe("TOWN-4: taking the Trusty tool", () => {
   it.each([
     ["gill", "fishing-pole"],
     ["rocky", "pickaxe"],
@@ -46,11 +46,11 @@ describe("TOWN-4: you can't take another", () => {
     expect(await backpack(farmId)).toEqual({ gold: 10, pickaxe: 1 });
   });
 
-  it("any tier of that tool counts; another kind doesn't", async () => {
+  it("a better one of its kind doesn't stop you: only the Trusty one counts", async () => {
     const { cookie, farmId } = await farmWith({ "diamond-pickaxe": 1, axe: 1 });
-    expect((await call(app, "POST", "/api/v1/me/rocky/purchases", cookie, { itemId: "pickaxe" })).status).toBe(409);
-    await env.DB.prepare("delete from inventory where farm_id = ? and item_id = 'diamond-pickaxe'").bind(farmId).run();
     expect((await call(app, "POST", "/api/v1/me/rocky/purchases", cookie, { itemId: "pickaxe" })).status).toBe(200);
+    expect(await backpack(farmId)).toEqual({ "diamond-pickaxe": 1, axe: 1, pickaxe: 1 });
+    expect((await call(app, "POST", "/api/v1/me/rocky/purchases", cookie, { itemId: "pickaxe" })).status).toBe(409);
   });
 });
 

@@ -60,15 +60,15 @@ describe("BAG-1: the Bag page", () => {
 });
 
 describe("BAG-2: the grid", () => {
-  it("shows Fishing pole with 1, with its icon and name, from the server (Peachies is in the HUD)", async () => {
+  it("shows Peachies first, then Fishing pole with 1, each with its icon and name, from the server", async () => {
     const fetchMock = await inInventory();
     const grid = await screen.findByRole("list", { name: "Your items" });
     const tiles = within(grid).getAllByRole("listitem");
-    // BAG-2: Peachies shows in the footer, not as a tile. INV-2: the picture and the count; the name is read aloud.
-    expect(tiles.map((t) => t.textContent)).toEqual(["1"]);
-    expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-fishing-pole.png"]);
+    // INV-2: the picture and the count; the name is read aloud.
+    expect(tiles.map((t) => t.textContent)).toEqual(["10", "1"]);
+    expect(tiles.map((t) => t.querySelector("img")?.getAttribute("src"))).toEqual(["/icons/item-gold.png", "/icons/item-fishing-pole.png"]);
     expect(grid.className).toContain("grid-cols-5");
-    expect(within(grid).getByRole("button", { name: "Wooden Fishing pole, 1" })).toBeInTheDocument();
+    expect(within(grid).getByRole("button", { name: "Trusty Fishing pole, 1" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/inventory", expect.anything());
   });
 

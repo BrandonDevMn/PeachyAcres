@@ -1,12 +1,12 @@
 # Gathering: fishing, mining, foraging
 
 Rule prefix: `GATHER` · Numbers: `balance.gathering`, `balance.skills` (success chances, SKILL) · Code:
-`backend/src/game/gather.ts` (the dice), `shared/chance.ts`, `backend/src/game/fishing.ts`, `game/mining.ts`, `game/foraging.ts`, `routes/fishing.ts`,
+`backend/src/game/gather.ts` (the dice), `shared/chance.ts` (the chance and the pools), `backend/src/game/fishing.ts`, `game/mining.ts`, `game/foraging.ts`, `routes/fishing.ts`,
 `routes/mining.ts`, `routes/foraging.ts`, `routes/energy-action.ts`, `shared/ponds.ts`,
 `shared/tunnels.ts`, `shared/woodlands.ts` · Screens: [ux/action-screens.md](../ux/action-screens.md)
 
 Three activities that begin the same way: go to the pond, the tunnel or the woodland, spend energy, roll for a
-find. Later stages (STAGE) of the mine and the woods have more to find,
+find. Later stages (STAGE) of the mine and the woods have other things to find,
 and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings is [fishing.md](fishing.md)'s.
 
 ## Places
@@ -25,34 +25,36 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
   `no_pickaxe` / `no_axe`: "You need a …"; with none in use, SKILL-13), and at least that tool's energy per go (409
   `too_tired`: "Too tired to fish. You need {energy} energy." and so on), then, in the mine and the woods, the stage (STAGE-7). A refusal changes nothing.
 - **GATHER-3** A go costs its tool's energy (GATHER-8) whether or not it finds anything,
-  wears the tool (SKILL-11) and earns XP in its skill (SKILL). The Wooden one is
-  a free starter from its shop (TOWN): Fishing pole from Gill, Pickaxe from Rocky, Axe from Walter.
+  wears the tool (SKILL-11) and earns XP in its skill (SKILL). The Trusty one is
+  free from its shop (TOWN-4): Fishing pole from Gill, Pickaxe from Rocky, Axe from Walter.
 - **GATHER-4** A d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing, less STAGE-6) finds something. Below it nothing is found, and nothing else happens.
-- **GATHER-5** In the mine and the woods, on a hit, everything open at the stage being played (GATHER-10) rolls a d100 of its own against its own
-  chance, high rolls working, so one hit can bring several. The first is found every time. Neither the tool nor the level changes these chances, only a Fortune rune (MAGIC-4).
+- **GATHER-5** In the mine and the woods a hit brings one find, picked by a second d100 from the stage's pool, whose shares always come to 100.
+  A find opens at its own stage at 10%, grows, then fades as newer ones come. The main one (Stone, Oak Wood) only ever shrinks. Coal holds, since every ingot takes one (SMELT-3).
+  `balance.gathering.pools` says the pool at some stages; between two it goes evenly from one to the other, in whole percents, and past the last it
+  stays (`findsAt` in `shared/chance.ts`). Neither the tool nor the level changes it, only a Fortune rune (MAGIC-4).
 
-  | Activity | Finds, in order (`balance.gathering.finds`: the stage each opens at and its chance) |
+  | Activity | Finds, in the order they open |
   | -------- | ----------------------------------------- |
   | Mining | Stone, Coal, Copper Ore, Sand, Iron Ore, Gold Ore, Uncut Diamond, Darksteel Ore, Mythreal Ore, Adamantine Ore, Necronium Ore |
   | Foraging | Oak Wood, Honey |
 
-  *Why these chances:* the climb from one ore to the next is about 90 hits, and a metal's tools and armor take 20 ores (the user's choice, 2026-12-24).
-  Sand smelts into Glass (SMELT-3), and nobody buys it.
-- **GATHER-6** The energy, everything found and the XP are saved together in one write, or not at all; two
-  goes at once never take energy below 0. The answer carries the d100, the finds (none on a miss), the new
+  *Why older ores fade:* going back a few stages for Copper or Iron is worth it (the user's choice, 2026-12-28).
+  *Why these shares:* the climb from one ore to the next brings about 18 of it and 20 Coal, and a metal's tools and armor take 20.
+- **GATHER-6** The energy, the find and the XP are saved together in one write, or not at all; two
+  goes at once never take energy below 0. The answer carries the d100, the find (`finds`, a list of one, or none on a miss), the new
   stats and the skill's progress. Gathering never moves the calendar. A go answers 200 (an
   action, nothing created at an address).
   *How:* every statement in the batch carries `energy >= cost`, so both happen or neither, with
   no read-then-write race (`routes/energy-action.ts`).
 - **GATHER-7** (manual) Old pages keep working: a go at `"trout-pond"` or at a seasonal place means the open one,
   the answers keep `d6` and `d10` fields that are always null,
-  and `catch` / `find` carry only the main item (`finds` has them all).
+  and `catch` / `find` carry the same thing as `finds`.
   *Why:* installed apps run old pages until they reload (BE-7). Removing any needs a decision.
 
 ## What opens when
 
-- **GATHER-10** In the mine and the woods, each find opens at its own stage and stays open at every later one. They follow the stage being
+- **GATHER-10** In the mine and the woods, each find opens at its own stage and stays open at every later one. The pool is that of the stage being
   played, not the furthest reached: going back to 01 finds only the main item.
   *Why:* otherwise the easy 01 would be the best place for rare finds (the user's choice, 2026-12-22).
 - **GATHER-11** The mine gives raw things only: ores, Sand, and Diamonds uncut. Bloomstone, Sunburst Ruby,
@@ -63,7 +65,7 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
 - **GATHER-8** The Fishing pole, Pickaxe and Axe each come in the ten tiers (SKILL-10), and a go costs the tier's energy
   (SKILL-16). A go uses the one the player has in use for that activity
   (SKILL-13); the page never sends it.
-- **GATHER-9** Every find is 1 of its item, whatever the tool. Better tiers cost less energy and find something more
+- **GATHER-9** A hit is always 1 of one thing, whatever the tool. Better tiers cost less energy and find something more
   often (SKILL-10).
   *Why:* the user's choice (2026-12-23), together with the lower energy, so better tools mean more goes, not handfuls.
 

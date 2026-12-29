@@ -10,9 +10,10 @@ import { DUNGEON } from "@shared/delving";
 import { POND } from "@shared/ponds";
 import { STARTER_CLOTHES, clothesOf } from "@shared/avatar";
 import { balance } from "@shared/balance";
+import { findsOf } from "@shared/chance";
 import { type RuneId, type Spell, enchanted, runeKind, runeOf, spellInfo } from "@shared/magic";
 import { potionOf } from "@shared/alchemy";
-import { type Tool, runeNumbers, toolInfo } from "@shared/tools";
+import { type Tool, type ToolKind, runeNumbers, toolInfo } from "@shared/tools";
 import { stageName } from "@shared/stages";
 import type { Month } from "@shared/types";
 import { TUNNEL, TUNNELS } from "@shared/tunnels";
@@ -42,13 +43,14 @@ export const CATEGORY_NAME: Record<Category | "all", string> = {
   magic: "Magic", // docs/design/alchemy.md and magic.md
 };
 
-const TOOLS: Partial<Record<ItemId, string>> = {
+const TOOLS: Record<ToolKind, string> = {
   "fishing-pole": "From Gill Netter",
   pickaxe: "From Rocky Rhodes",
   "watering-can": "From Petunia Potts",
   axe: "From Walter Wall",
   sword: "From Marnie Trinkett", // docs/design/town.md
   "milk-pail": "From Daisy Grazer", // docs/design/animals.md
+  armor: "From Marnie Trinkett", // TOWN-7
 };
 
 /** What a tool does, in a short line for its shop (TOWNUI-4). */
@@ -63,7 +65,7 @@ export function toolLine(tool: Tool): string {
     armor: [`Blocks ${tool.armor} damage a hit`],
     "milk-pail": [`${tool.energyPerGo} energy an animal or dog`, ...plus("milk, eggs and dog finds")],
   };
-  return [...lines[tool.kind], `lasts ${tool.durability.toLocaleString("en-US")} uses`].join(", ");
+  return [...lines[tool.kind], tool.lasting ? "never wears out" : `lasts ${tool.durability.toLocaleString("en-US")} uses`].join(", ");
 }
 /** COOK-4: "+3 health, +5 energy". What it adds nothing to is left out. */
 export const gainText = (g: { health: number; energy: number }) => [g.health && `+${g.health} health`, g.energy && `+${g.energy} energy`].filter(Boolean).join(", ");
@@ -80,7 +82,7 @@ export const runeLine = (rune: RuneId): string => {
   if (kind === "efficiency") return `${energyOff}% less energy a use`;
   if (kind === "luck") return `+${luck}% chance, or to hit with a Sword`;
   if (kind === "wisdom") return `${xpTimes} times the XP`;
-  if (kind === "fortune") return `+${fortune}% on each find's own chance, or rare fish ${rareTimes} times as likely`;
+  if (kind === "fortune") return `Up to ${fortune}% fewer finds are Stone or Oak Wood, and more are the rest. Or rare fish ${rareTimes} times as likely`;
   if (element) return `Sword: +${damage} damage, all of it ${element}. Armor: blocks ${block} more ${element} damage`;
   return `Lasts ${(100 / (100 - wearOff)).toLocaleString("en-US", { maximumFractionDigits: 1 })} times as long`;
 };
@@ -96,7 +98,7 @@ export function runeOn(rune: RuneId, itemId: string): string {
     const xp = plain.kind === "watering-can" ? balance.skills.xpPerWatering : balance.skills.xpPerTry;
     return `${xp * tool.xpTimes} XP a ${plain.kind === "watering-can" ? "crop watered" : plain.kind === "armor" ? "hit taken" : "use"} instead of ${xp}`;
   }
-  if (kind === "fortune") return plain.kind === "fishing-pole" ? `Rare fish and better ${tool.rareTimes} times as likely` : `+${tool.fortune}% on each find's own chance`;
+  if (kind === "fortune") return plain.kind === "fishing-pole" ? `Rare fish and better ${tool.rareTimes} times as likely` : `Up to ${tool.fortune}% fewer finds are ${plain.kind === "axe" ? "Oak Wood" : "Stone"}, and more are the rest`;
   if (tool.element) return plain.kind === "armor" ? `Blocks ${plain.armor + tool.elementBlock} ${tool.element} damage a hit instead of ${plain.armor}` : `Hits for ${1 + tool.damageBonus} to ${balance.combat.swordDie + tool.damageBonus} ${tool.element} damage instead of ${1 + plain.damageBonus} to ${balance.combat.swordDie + plain.damageBonus}`;
   return `${n(tool.durability)} uses when new instead of ${n(plain.durability)}`;
 }
@@ -113,9 +115,9 @@ const KEEPSAKES: Partial<Record<ItemId, string>> = {
 };
 
 /** GATHER-10: the stage each of the mine's finds after Stone opens at, as "05". */
-const MINED: Partial<Record<string, string>> = Object.fromEntries(balance.gathering.finds.mining.filter((d) => d.from > 1).map((d) => [d.find, stageName(d.from)]));
+const MINED: Partial<Record<string, string>> = Object.fromEntries(findsOf("mining").filter((d) => d.from > 1).map((d) => [d.itemId, stageName(d.from)]));
 /** The stage Honey opens at (GATHER-5). */
-export const HONEY_FROM = stageName(balance.gathering.finds.foraging.find((d) => d.find === "honey")!.from);
+export const HONEY_FROM = stageName(findsOf("foraging").find((d) => d.itemId === "honey")!.from);
 /** docs/design/smelters.md (SMELT-3): the ore an ingot comes from. */
 const smeltedFrom = (id: BagItemId) => (id === "coal" ? null : (SMELTS.find((s) => s.ingot === id)?.ore ?? null)); // Coal is mined too
 /** GATHER-11: the cut jewels, which players only have from before. */
@@ -150,7 +152,7 @@ export function originOf(bagId: BagItemId): string {
   const tool = toolInfo(id);
   if (tool) {
     if (tool.price === null) return "Made at your workbench"; // CRAFT-3
-    return id in balance.crafting.recipes ? `${TOOLS[tool.kind]}, or made at your workbench` : TOOLS[tool.kind]!; // TOWN-7
+    return id in balance.crafting.recipes ? `${TOOLS[tool.kind]}, or made at your workbench` : `${TOOLS[tool.kind]}, free`; // TOWN-7
   }
   if (id in KEEPSAKES) return KEEPSAKES[id]!;
   // AVATAR-27, TOWN-9
@@ -179,19 +181,11 @@ export function originOf(bagId: BagItemId): string {
   const from = MINED[id];
   if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Oak Wood" : id === "sand" ? ". Smelt it into Glass" : id === "uncut-diamond" ? ". Cut it at your workbench" : ". Smelt it into an ingot"}`;
   if (TUNNELS.some((t) => t.uncut === id)) return "Can't be found for now. Rocky Rhodes still buys them"; // GATHER-12
-  if (isCut(id)) return "A cut jewel. The mine gives only uncut ones, and nobody buys these for now"; // GATHER-11
+  if (isCut(id)) return "A cut jewel. The mine gives only uncut ones"; // GATHER-11
   if (id === "oak-wood") return `Found in ${WOODLAND.name}`;
   if (WOODLANDS.some((w) => w.discovery === id)) return "Can't be found for now. Walter Wall still buys them"; // GATHER-12
   const seed = CROPS.find((c) => c.seed === id);
   if (seed) return `Petunia sells these in ${months(seed)}`;
   const crop = CROPS.find((c) => c.id === id)!;
   return `Plant in ${months(crop)}`;
-}
-
-/** Who might buy an item; the shop's own answer says whether and for how much. */
-export function buyerOf(id: BagItemId): "gill" | "rocky" | "petunia" | "walter" | "marnie" | "daisy" | null {
-  if (id in balance.shops.buys.daisy) return "daisy"; // TOWN-2
-  if (isCut(id) || smeltedFrom(id) || id === "sand" || id === "diamond") return null; // TOWN-2
-  const category = categoryOf(id);
-  return category === "fish" ? "gill" : category === "stone" ? "rocky" : category === "crops" ? "petunia" : category === "woods" ? "walter" : category === "keepsakes" ? "marnie" : null;
 }

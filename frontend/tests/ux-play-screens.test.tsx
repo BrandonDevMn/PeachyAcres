@@ -78,7 +78,7 @@ describe("ACT-5: what you carry", () => {
     activityServer([POLE, { itemId: "trout", quantity: 2 }, { itemId: "bloom-bass", quantity: 1 }, { itemId: "stone", quantity: 9 }]);
     pond();
     const carry = screen.getByTestId("carry");
-    await waitFor(() => expect(carry).toHaveTextContent("Tool: Wooden Fishing pole"));
+    await waitFor(() => expect(carry).toHaveTextContent("Tool: Trusty Fishing pole"));
     expect(carry).toHaveTextContent("In your bag: 3 fish");
     await userEvent.click(castButton());
     await waitFor(() => expect(carry).toHaveTextContent("In your bag: 4 fish"));
@@ -89,7 +89,7 @@ describe("ACT-5: what you carry", () => {
     activityServer([{ itemId: "pickaxe", quantity: 1 }], { itemId: "stone", quantity: 1 });
     render(<ActivityScreen activity={miningAt(TUNNEL)} stats={stats(100)} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
     const carry = screen.getByTestId("carry");
-    await waitFor(() => expect(carry).toHaveTextContent("Tool: Wooden Pickaxe"));
+    await waitFor(() => expect(carry).toHaveTextContent("Tool: Trusty Pickaxe"));
     expect(carry).toHaveTextContent("In your bag: 0 stone, ores and jewels");
     await userEvent.click(screen.getByRole("button", { name: /Swing your pickaxe/ }));
     await waitFor(() => expect(carry).toHaveTextContent("In your bag: 1 stone, ores and jewels"));
@@ -113,7 +113,7 @@ describe("GATHER-8, ACT-2, ACT-4, ACT-5, ACT-6: with a better tool", () => {
     await waitFor(() => expect(castButton()).toBeEnabled()); // 50 energy is enough
     await userEvent.click(screen.getByRole("button", { name: /Iron Fishing pole/ }));
     const rows = within(screen.getByRole("dialog", { name: "Your tools" })).getAllByRole("listitem");
-    expect(rows.map((r) => r.textContent)).toEqual(["Iron Fishing pole250 of 250 uses leftIn use", "Wooden Fishing pole100 of 100 uses left"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["Iron Fishing pole250 of 250 uses leftIn use", "Trusty Fishing poleNever wears out"]);
     await userEvent.click(screen.getByRole("button", { name: "Close tool picker" }));
     await userEvent.click(castButton());
     expect(await screen.findByText(/You caught 3 Trout!$/)).toBeInTheDocument();
@@ -133,13 +133,13 @@ describe("ACT-2: repeatable activity actions", () => {
     reduceMotion(true);
     activityServer([POLE]);
     pond(64);
-    expect(castButton().className).toContain("min-h-16");
+    expect(castButton().className).toContain("min-h-18");
     expect(castButton()).toHaveTextContent("60 energy");
     expect(screen.queryByText(/casts left today/)).not.toBeInTheDocument();
     await waitFor(() => expect(castButton()).toBeEnabled());
     await userEvent.click(castButton());
     expect(castButton()).toHaveTextContent("Casting…");
-    expect(castButton().className).toContain("min-h-16");
+    expect(castButton().className).toContain("min-h-18");
     await screen.findByTestId("latest-find");
   });
 

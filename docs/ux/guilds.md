@@ -3,7 +3,7 @@
 Rule prefix: `GUILDUI` · Code: `frontend/src/components/GuildScreens.tsx` · Game rules:
 [design/guilds.md](../design/guilds.md)
 
-Join the Club (Buddy Upp) → a guild → a member. Each is its own page with Back (SHELL-6).
+Join the Club (Buddy Upp) → a guild → a member → their aquarium. Each is its own page with Back (SHELL-6).
 
 ## Rules
 
@@ -24,11 +24,14 @@ Join the Club (Buddy Upp) → a guild → a member. Each is its own page with Ba
 - **GUILDUI-5** The Chest tab is the inventory ([inventory.md](inventory.md)) of what's in it, Peachies included; an item's card has how
   many and Take, and closes after. Above it, "Put something in" picks from the Bag, then asks how many on the item's card. If you're no
   longer in the guild, the page goes back to Join the Club.
-- **GUILDUI-6** A member's page shows their card, farm, skills and Bag (the inventory, only to look at: INV-8).
+- **GUILDUI-6** A member's page has two tabs, and opens on Farmer: their card, Send a gift (GUILDUI-9), skills and Bag (the inventory, only to look at: INV-8). Farm has their farm, its
+  day, its plots, buildings and animals, and last, only with an aquarium built, "Visit aquarium".
+- **GUILDUI-10** A member's aquarium is a page of its own, "Goose's aquarium", like the player's (AQUAUI) with the count, the tank and full screen, but no Add or Remove. A tapped
+  fish's pop-up has only Close. Back returns to the Farm tab.
 - **GUILDUI-7** A tool, going in or out, shows a row for each number of uses left, with how many ("350 of 350 uses left ×3"). Enchanted ones are a square of their own (MAGICUI-5). Tapping one
   on its own moves it; tapping several asks how many, as for anything else (INV-10: "Take 3"), with "Different ones" to go back. When
-  all have the same uses left it asks how many at once, and with a single one the button says its uses left. Wooden tools aren't offered to put in (GUILD-9).
-- **GUILDUI-9** Another member's page has "Send a gift" under their card: it opens the Bag, without Wooden tools, then asks how many or which one as the
+  all have the same uses left it asks how many at once, and with a single one the button says its uses left. Trusty tools aren't offered to put in (GUILD-9).
+- **GUILDUI-9** Another member's page has "Send a gift" under their card: it opens the Bag, without Trusty tools, then asks how many or which one as the
   chest does (GUILDUI-7), "Send 5". A toast says "Sent Goose 5 Peachies". A refusal is shown in the server's words. Your own page has none.
 
 ## Ideas / not now

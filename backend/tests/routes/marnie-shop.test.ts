@@ -39,7 +39,8 @@ describe("TOWN-2: Marnie's prices", () => {
     const res = await call(app, "GET", "/api/v1/me/marnie", await signedInFarm());
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      prices: [
+      // TOWN-10\'s are in game/selling.test.ts.
+      prices: expect.arrayContaining([
         { itemId: "bone", price: 15 },
         { itemId: "serpent-scale", price: 15 },
         { itemId: "tuft-of-fur", price: 15 },
@@ -52,8 +53,8 @@ describe("TOWN-2: Marnie's prices", () => {
         { itemId: "velvet-cape", price: 600 },
         { itemId: "spiked-shell", price: 700 },
         { itemId: "cursed-crown", price: 800 },
-      ],
-      stock: [{ itemId: "sword", price: 0 }, ...better("sword")],
+      ]),
+      stock: [{ itemId: "sword", price: 0 }, ...better("sword"), { itemId: "iron-armor", price: 1000 }],
     });
     expect((await call(app, "GET", "/api/v1/me/marnie")).status).toBe(401);
   });

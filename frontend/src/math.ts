@@ -85,8 +85,7 @@ export function costSum({ title, per, tool, kind, xp }: { title: string; per: st
       // What it is without the rune first, only when the rune changes it.
       ...(now.energyPerGo === plain.energyPerGo ? [] : ([[`Energy with ${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`, n(plain.energyPerGo)], [rune!, plus(now.energyPerGo - plain.energyPerGo)]] as Line[])),
       [`Energy ${per}`, n(now.energyPerGo)],
-      ["Uses it takes from it", "1"],
-      ["It lasts, when new", `${n(plain.durability)} uses`],
+      ...(plain.lasting ? ([["It lasts", "Forever"]] as Line[]) : ([["Uses it takes from it", "1"], ["It lasts, when new", `${n(plain.durability)} uses`]] as Line[])),
       ...(now.durability === plain.durability ? [] : ([[rune!, `${n(now.durability)} uses`]] as Line[])),
       [`XP ${per}`, n(xp)],
       ...(now.xpTimes === 1 ? [] : ([[rune!, `×${now.xpTimes}`]] as Line[])),
@@ -95,15 +94,19 @@ export function costSum({ title, per, tool, kind, xp }: { title: string; per: st
   };
 }
 
-/** GATHER-5: each open find's own odds, with Fortune. */
+/** GATHER-5: the stage's pool, with Fortune. */
 function findsSum(gather: DiceSkill, at: StageAt, tool: Using | null): Sum {
+  const plain = findsAt(gather, at).filter((f) => f.open);
   const fortune = tool?.now.fortune ?? 0;
+  const now = findsAt(gather, at, fortune);
+  const changed = plain.length > 1 && fortune > 0;
   return {
     title: "When you find something",
-    lines: findsAt(gather, at)
-      .filter((f) => f.open)
-      .map((f): Line => [itemName(f.itemId), f.percent === 100 ? "Every time" : fortune ? `${f.percent}% + ${fortune}% = ${Math.min(100, f.percent + fortune)}%` : `${f.percent}%`]),
-    note: `Each rolls for itself.${fortune ? ` The +${fortune}% is your ${tool!.rune}.` : ""}`,
+    lines: plain.map((f): Line => {
+      const share = now.find((x) => x.itemId === f.itemId)!.percent;
+      return [itemName(f.itemId), share === f.percent ? `${f.percent}%` : `${f.percent}% → ${share}%`];
+    }),
+    note: `You find one of these.${changed ? ` Your ${tool!.rune} moves points from ${itemName(plain[0]!.itemId)} to the others.` : ""}`,
   };
 }
 

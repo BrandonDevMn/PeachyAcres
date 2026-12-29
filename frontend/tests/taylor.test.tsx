@@ -42,7 +42,7 @@ const press = (name: string | RegExp) => userEvent.click(screen.getByRole("butto
 const names = () => within(screen.getByRole("list", { name: "For sale" })).getAllByRole("listitem").map((l) => l.querySelector("p")!.textContent);
 
 describe("TOWN-8: Seams Right", () => {
-  it("has every Core piece in the Wardrobe's sections, says what you have, and has no Sell button", async () => {
+  it("has every Core piece in the Wardrobe's sections, says what you have, and has a Sell button (TOWNUI-3)", async () => {
     expect(PAGES.taylor).toMatchObject({ name: "Seams Right", tagline: "Clothier" });
     shop({ gold: 1000 });
     expect(await says()).toHaveTextContent("Hello, sunshine! Let's get you dressed to impress yourself.");
@@ -56,7 +56,7 @@ describe("TOWN-8: Seams Right", () => {
     await press("Shirts");
     expect(screen.getByRole("button", { name: "Buy another Plaid Shirt for 250 Peachies" }).closest("li")).toHaveTextContent("You have 1");
     for (const b of within(screen.getByRole("list", { name: "For sale" })).getAllByRole("button")) expect(b.className).toContain("min-h-11 min-w-11");
-    expect(screen.queryByRole("button", { name: /^Sell/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sell to Taylor" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Talk" }));
     expect(screen.getByText(/buttons are jacket seeds/)).toBeInTheDocument();
   });

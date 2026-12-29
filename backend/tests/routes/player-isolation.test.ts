@@ -219,6 +219,8 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/v1/me/daisy/purchases", a: "full", body: () => ({ itemId: "milk-pail" }) },
   // docs/design/town.md: Taylor's clothes.
   { method: "GET", path: "/api/v1/me/taylor", a: "full" },
+  { method: "POST", path: "/api/v1/me/taylor/sales", a: "full", body: () => ({ itemId: "goggles", quantity: 1 }) },
+  { method: "POST", path: "/api/v1/me/brewce/sales", a: "full", body: () => ({ itemId: "paper", quantity: 1 }) },
   { method: "POST", path: "/api/v1/me/taylor/purchases", a: "full", body: () => ({ itemId: "goggles" }) },
   { method: "POST", path: "/api/v1/me/cows", a: "full" },
   { method: "POST", path: "/api/v1/me/cows/names", a: "full", body: (_a, b) => ({ cowId: `cow-${b.farmId}`, name: "Stolen Cow" }) },

@@ -129,7 +129,7 @@ describe("ADMIN-4: one player's Bag", () => {
     render(<AdminPlayerScreen id="farm-pal" />);
     expect(await screen.findByTestId("admin-stats")).toHaveTextContent("Day 5 · energy 80 · health 9 · 2 plots · 1 barns");
     expect(screen.getByText(`Joined ${dateTime(Date.UTC(2026, 11, 1))} · last played ${dateTime(Date.UTC(2026, 11, 18))}`)).toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "Their items" })).getByRole("button", { name: "Trout, 3" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Their items" })).getByRole("button", { name: "Trout, 3, Common" })).toBeInTheDocument();
     await addNew("Peachies");
     await howMany("500");
     await userEvent.click(screen.getByRole("button", { name: "Add 500" }));
@@ -145,7 +145,7 @@ describe("ADMIN-4: one player's Bag", () => {
   it("Remove asks first; Cancel removes nothing", async () => {
     const calls = server();
     render(<AdminPlayerScreen id="farm-pal" />);
-    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 3, Common" }));
     await howMany("2");
     await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: "Remove" }));
     const sheet = screen.getByRole("dialog", { name: "Remove items?" });
@@ -153,7 +153,7 @@ describe("ADMIN-4: one player's Bag", () => {
     await userEvent.click(within(sheet).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(calls.filter((c) => c.body)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(screen.getByRole("button", { name: "Trout, 3, Common" }));
     await howMany("2");
     await userEvent.click(within(screen.getByTestId("item-card")).getByRole("button", { name: "Remove" }));
     await userEvent.click(within(screen.getByRole("dialog", { name: "Remove items?" })).getByRole("button", { name: "Remove" }));
@@ -191,7 +191,7 @@ describe("ADMIN-4: one player's Bag", () => {
   it("a failed change says so; a refused load says admins only", async () => {
     server();
     const first = render(<AdminPlayerScreen id="farm-pal" />);
-    await userEvent.click(await first.findByRole("button", { name: "Trout, 3" }));
+    await userEvent.click(await first.findByRole("button", { name: "Trout, 3, Common" }));
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
     await userEvent.click(first.getByRole("button", { name: "Add" }));
     expect(await first.findByText("That didn't work. Try again.")).toBeInTheDocument();

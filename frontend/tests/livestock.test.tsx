@@ -248,7 +248,8 @@ describe("ANIMAL-9: a barn with cows", () => {
 
 describe("BAG-3: the Bag", () => {
   it("Milk and Feed in Animals; the Milk pail in Tools", async () => {
-    const { categoryOf, buyerOf } = await import("../src/itemInfo");
+    const { categoryOf } = await import("../src/itemInfo");
+    const { buyerOf } = await import("@shared/selling");
     expect([categoryOf("milk"), categoryOf("feed"), categoryOf("milk-pail")]).toEqual(["animals", "animals", "tools"]);
     expect([buyerOf("milk"), buyerOf("feed")]).toEqual(["daisy", null]);
   });

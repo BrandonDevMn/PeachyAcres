@@ -16,6 +16,7 @@ import { gainText } from "../itemInfo";
 import Inventory from "./Inventory";
 import Sheet, { sheetBody } from "./Sheet";
 import AutoArrows from "./AutoArrows";
+import Odds from "./Odds";
 import ToolCard, { NO_ARMOR } from "./ToolCard";
 import { calm } from "../motion";
 import { playSound } from "../sound";
@@ -285,7 +286,7 @@ export default function BattleScreen({
             >
               Attack{" "}
               {cost > 0 && <span className="text-xs font-normal leading-tight opacity-90">{cost} energy</span>}{" "}
-              {chance !== null && <span className="text-xs font-normal leading-tight opacity-90">{chance}% to hit</span>}
+              {chance !== null && <Odds chance={chance} className="text-xs font-normal leading-tight" />}
             </button>
             <button
               type="button"

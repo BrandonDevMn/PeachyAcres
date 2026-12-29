@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GATHER_TOOLS, TOOL_KINDS, bestTool, toolInfo, toolsOf } from "../../src/shared/tools";
+import { itemName } from "../../src/shared/items";
+import { GATHER_TOOLS, TOOL_KINDS, bestTool, tierWord, toolInfo, toolsOf } from "../../src/shared/tools";
 
 // Covers docs/design/gathering.md, the tool tiers (pure logic).
 
@@ -13,9 +14,9 @@ describe("SKILL-10, GATHER-8: ten tiers", () => {
     expect(toolsOf(kind).map((t) => t.energyPerGo)).toEqual([6, 6, 6, 5, 5, 4, 4, 3, 3, 2].map((n) => (kind === "watering-can" ? n : n * 10)));
   });
 
-  it.each(TOOL_KINDS)("SKILL-11, TOWN-7: %s lasts 100 to 550 uses, a Watering can 1,000 to 5,500; only Wooden and Iron have a price, and no shop has armor", (kind) => {
-    expect(toolsOf(kind).map((t) => t.durability)).toEqual([100, 150, 200, 250, 300, 350, 400, 450, 500, 550].map((n) => (kind === "watering-can" ? n * 10 : n)));
-    expect(toolsOf(kind).filter((t) => t.price !== null).map((t) => [t.tier, t.price])).toEqual(kind === "armor" ? [] : [["wooden", 0], ["iron", kind === "sword" || kind === "milk-pail" ? 500 : 1000]]);
+  it.each(TOOL_KINDS)("SKILL-11, TOWN-7: %s lasts 150 to 550 uses from Stone up, a Watering can ten times as many; only Trusty and Iron have a price", (kind) => {
+    expect(toolsOf(kind).filter((t) => !t.lasting).map((t) => t.durability)).toEqual([150, 200, 250, 300, 350, 400, 450, 500, 550].map((n) => (kind === "watering-can" ? n * 10 : n)));
+    expect(toolsOf(kind).filter((t) => t.price !== null).map((t) => [t.tier, t.price])).toEqual(kind === "armor" ? [["iron", 1000]] : [["wooden", 0], ["iron", kind === "sword" || kind === "milk-pail" ? 500 : 1000]]);
   });
 
   it("the best owned, in any order; another activity's tool doesn't count", () => {
@@ -23,6 +24,12 @@ describe("SKILL-10, GATHER-8: ten tiers", () => {
     expect(bestTool("axe", ["stone-axe"])!.itemId).toBe("stone-axe");
     expect(bestTool("axe", ["pickaxe", "gold"])).toBeNull();
     expect(bestTool("axe", [])).toBeNull();
+  });
+
+  it("SKILL-20: only the Trusty tier never wears out, and armor starts at Stone", () => {
+    for (const kind of TOOL_KINDS) expect(toolsOf(kind).filter((t) => t.lasting).map((t) => [t.itemId, t.wear])).toEqual(kind === "armor" ? [] : [[kind, 0]]);
+    expect(toolsOf("armor").map((t) => t.tier)).toEqual(TIERS.slice(1));
+    expect([toolInfo("armor"), tierWord("wooden"), itemName("pickaxe")]).toEqual([null, "Trusty", "Trusty Pickaxe"]);
   });
 
   it("knows a tool from another item", () => {
@@ -40,7 +47,7 @@ describe("SKILL-10: what each tier adds", () => {
     expect(new Set(toolsOf("armor").map((t) => t.bonus))).toEqual(new Set([0]));
     expect(new Set(toolsOf("sword").map((t) => t.bonus))).toEqual(new Set([0]));
   });
-  it.each(["pickaxe", "axe"] as const)("%s: none with a Wooden one, then 5 more each, up to 45", (kind) => {
+  it.each(["pickaxe", "axe"] as const)("%s: none with a Trusty one, then 5 more each, up to 45", (kind) => {
     expect(toolsOf(kind).map((t) => t.bonus)).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45]);
   });
 });

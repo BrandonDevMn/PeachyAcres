@@ -26,8 +26,8 @@ export interface Swimmer {
   age: number;
 }
 
-/** A fish's picture, in points, before its depth. */
-export const FISH_SIZE = 64;
+/** A fish's picture, in points, before its depth. The user's (2026-12-28). */
+export const FISH_SIZE = 96;
 /** The bob, up and down, in points. */
 const BOB = 3;
 /** How far its middle stays from the glass, so no fin ever touches it. */

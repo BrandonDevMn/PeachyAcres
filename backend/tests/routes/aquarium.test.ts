@@ -55,11 +55,11 @@ describe("AQUA-1: Walter builds one aquarium", () => {
 });
 
 describe("AQUA-3: what's a fish", () => {
-  it("one shared list, with every pond's fish and everything Gill buys; Cooked Fish isn't one", () => {
+  it("one shared list, with every pond's fish; Cooked Fish isn't one", () => {
     const ids = ITEMS.map((i) => i.id as string);
     for (const id of FISH) expect(ids).toContain(id);
     for (const p of PONDS) expect(isFish(p.fish)).toBe(true);
-    for (const id of Object.keys(balance.shops.buys.gill)) expect(isFish(id)).toBe(true);
+    for (const id of FISH) expect(balance.shops.buys.gill).toHaveProperty(id);
     for (const id of Object.values(FISH_BY_RARITY).flat()) expect(isFish(id)).toBe(true);
     for (const id of ["cooked-fish", "stone", "constructor", undefined, 3]) expect(isFish(id)).toBe(false);
   });
@@ -90,6 +90,23 @@ describe("AQUA-4: adding and taking out", () => {
     expect((await Promise.all([remove(cookie, "trout"), remove(cookie, "trout")])).map((r) => r.status).sort()).toEqual([200, 404]);
     expect(await inTank(cookie)).toEqual([]);
     expect(await bag(farmId)).toEqual({ trout: 1 });
+  });
+});
+
+describe("AQUA-4: several at once", () => {
+  const several = (cookie: string, itemId: string, quantity: unknown) => call(app, "POST", `${AQUARIUM}/fish`, cookie, { itemId, quantity });
+  it("all of them or none: not more than the Bag has, nor than there's room for", async () => {
+    const { cookie, farmId } = await farmer({ trout: 9, "bloom-bass": 4 });
+    const body = await json(await several(cookie, "trout", 7));
+    expect([body.fish.length, new Set(body.fish.map((f: { id: string }) => f.id)).size]).toEqual([7, 7]);
+    expect(await bag(farmId)).toEqual({ trout: 2, "bloom-bass": 4 });
+    expect((await json(await several(cookie, "bloom-bass", 4))).error).toEqual({ code: "already_full", message: "There's only room for 3 more." });
+    expect((await json(await several(cookie, "trout", 3))).error).toEqual({ code: "not_enough", message: "You don't have that many." });
+    for (const n of [0, -1, 1.5, "2"]) expect((await several(cookie, "trout", n)).status).toBe(400);
+    const both = await Promise.all([several(cookie, "bloom-bass", 3), several(cookie, "bloom-bass", 3)]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await inTank(cookie)).toHaveLength(10);
+    expect(await bag(farmId)).toEqual({ trout: 2, "bloom-bass": 1 });
   });
 });
 

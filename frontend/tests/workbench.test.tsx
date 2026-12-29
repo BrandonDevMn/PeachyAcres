@@ -140,12 +140,11 @@ describe("CRAFTUI-2, CRAFTUI-3: the recipes", () => {
     expect(screen.queryByRole("heading", { name: "Recipes" })).toBeNull();
   });
 
-  it("CRAFT-3: armor takes 6 of its material and nothing else, and Wooden armor has its own heading", async () => {
-    setup({ "oak-wood": 6 });
-    const wooden = await screen.findByRole("list", { name: "Wooden armor" });
-    expect(within(wooden).getByRole("img", { name: "6 Oak Wood + 100 energy = Wooden Armor" })).toBeInTheDocument();
-    await userEvent.click(within(wooden).getByRole("button"));
-    expect(screen.getByRole("dialog", { name: "Make Wooden Armor?" })).toHaveTextContent("Blocks 1 damage a hit, lasts 100 uses");
+  it("CRAFT-3: armor takes 6 of its material and nothing else, and there's no Wooden kind", async () => {
+    setup({ stone: 6 });
+    const list = await screen.findByRole("list", { name: "Stone tools and armor" });
+    expect(within(list).getByRole("img", { name: "6 Stone + 100 energy = Stone Armor" })).toBeInTheDocument();
+    expect(screen.queryByText(/Wooden/)).toBeNull();
   });
 
   it("a tap asks first, with the equation and what the tool does", async () => {

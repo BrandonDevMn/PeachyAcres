@@ -42,7 +42,7 @@ Both sides work the same way, with a weapon or a move, so a player could one day
   A turn uses the Sword in use (SKILL-13); switching is free and
   uses no turn.
 - **COMBAT-16** Armor takes `balance.combat.armor` off each hit, by its tier. It's worn and picked like a tool (SKILL-10, SKILL-13), and
-  wears 1 use for each hit taken, none for a miss. No shop has it: every tier is made at the workbench (CRAFT-3).
+  wears 1 use for each hit taken, none for a miss. Marnie sells it in Iron (TOWN-7), and every tier is made at the workbench (CRAFT-3).
 - **COMBAT-17** A monster's offense, defense, initiative and extra damage each go up by 1 every so many stages, and its armor is
   a plain number (`balance.combat.monsters`), all by monster. The three are the same for now.
 - **COMBAT-18** Every monster has two moves for now, a weak one that's always ready and a strong one with a recharge die
@@ -69,7 +69,7 @@ Both sides work the same way, with a weapon or a move, so a player could one day
 - **COMBAT-8** Health is the character's own; a battle never takes it below 0.
 - **COMBAT-12** An Attack takes energy, by the Sword's tier (SKILL-16). With less than that it's 409
   `too_tired_to_attack`, "Too tired to attack. You need {energy} energy.", and no turn is used. Item and Run still work.
-- **COMBAT-19** A spell scroll (MAGIC-2) is cast with Item and takes the turn. A Firebolt hits and hurts exactly as a Wooden Sword does (COMBAT-13,
+- **COMBAT-19** A spell scroll (MAGIC-2) is cast with Item and takes the turn. A Firebolt hits and hurts exactly as a Trusty Sword does (COMBAT-13,
   COMBAT-14, `shared/magic.ts`), and its damage is fire. It takes that Sword's energy (COMBAT-12) and earns an Attack's XP, but needs no Sword and
   wears none. The scroll is used up, hit or miss.
 - **COMBAT-20** A monster weak to an element, a spell's or a Sword's (MAGIC-10), takes `weakTimes` as much of that damage

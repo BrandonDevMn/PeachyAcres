@@ -56,7 +56,7 @@ const tierOf = (id: ItemId) => (id === "diamond" ? "diamond" : toolInfo(id)?.tie
 const groupsOf = (recipes: readonly RecipeView[], heading: string) => {
   const groups = TOOL_TIERS.map((tier) => {
     const own = recipes.filter((r) => tierOf(r.itemId) === tier);
-    return { title: `${tierWord(tier)} ${own.every((r) => toolInfo(r.itemId)?.kind === "armor") ? "armor" : "tools and armor"}`, recipes: own };
+    return { title: `${tierWord(tier)} tools and armor`, recipes: own };
   });
   return [{ title: heading, recipes: recipes.filter((r) => !tierOf(r.itemId)) }, ...groups].filter((g) => g.recipes.length > 0);
 };

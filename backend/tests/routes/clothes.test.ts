@@ -155,10 +155,10 @@ describe("AVATAR-8, AVATAR-29: everyone sees it", () => {
     const cookie = await farmer("ClothesSeen1");
     const seen = async () => ((await (await call(app, "GET", "/api/v1/me/farmers", cookie)).json()) as { farmers: { avatar: unknown; armor: unknown }[] }).farmers[0]!;
     expect(await seen()).toMatchObject({ avatar: DEFAULT_AVATAR, armor: null });
-    await own(cookie, "armor", "iron-armor");
+    await own(cookie, "stone-armor", "iron-armor");
     expect(await seen()).toMatchObject({ armor: "iron-armor" });
-    await call(app, "POST", "/api/v1/me/tools/picks", cookie, { itemId: "armor" });
-    expect(await seen()).toMatchObject({ armor: "armor" });
+    await call(app, "POST", "/api/v1/me/tools/picks", cookie, { itemId: "stone-armor" });
+    expect(await seen()).toMatchObject({ armor: "stone-armor" });
     await call(app, "PUT", PATH, cookie, { ...DEFAULT_AVATAR, ...BODY, showArmor: false });
     expect(await seen()).toMatchObject({ avatar: BODY, armor: null });
     expect(JSON.stringify(await seen())).not.toMatch(/avatarLook|avatarSkin|armorInUse/);

@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { StageView } from "@shared/types";
 import { WOODLAND } from "@shared/woodlands";
 import App from "../src/App";
-import { foragingAt } from "../src/activities";
+import { foragingAt, miningAt } from "../src/activities";
+import { TUNNEL } from "@shared/tunnels";
 import ActivityScreen from "../src/components/ActivityScreen";
 import { playedStage } from "../src/stages";
 import { openPlace } from "./helpers/nav";
@@ -68,19 +69,19 @@ describe("STAGE-5, ACT-9: the stage on an activity's page", () => {
     expect(screen.getByTestId("stage-line")).toHaveTextContent("Stage 04 · 2% harder0/10 finds");
   });
 
-  it("STAGE-6, ACT-2: the chance in the button has it taken off; 01 and 02 say nothing", () => {
+  it("STAGE-6, ACT-2, ACT-17: the word on the button has it taken off; 01 and 02 say nothing", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [{ itemId: "diamond-axe", quantity: 1 }] })));
-    const page = (stage: StageView) => <ActivityScreen activity={foragingAt(WOODLAND)} stats={STATS} items={[{ itemId: "diamond-axe", quantity: 1 }]} skill={{ skill: "foraging", level: 7, xp: 0, xpToNext: 70, chance: 66 }} stage={stage} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />;
+    const page = (stage: StageView) => <ActivityScreen activity={foragingAt(WOODLAND)} stats={STATS} items={[{ itemId: "diamond-axe", quantity: 1 }]} skill={{ skill: "foraging", level: 16, xp: 0, xpToNext: 1600, chance: 55 }} stage={stage} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />;
     const { rerender } = render(page(at("foraging", 1, 1, 0)));
-    expect(screen.getByRole("button", { name: /^Forage/ })).toHaveTextContent("40 energy · 86% chance");
+    expect(screen.getByRole("button", { name: /^Forage/ })).toHaveTextContent("40 energyVery favorable");
     expect(screen.getByTestId("stage-line")).not.toHaveTextContent("harder");
     rerender(page(at("foraging", 1, 2, 3)));
-    expect(screen.getByRole("button", { name: /^Forage/ })).toHaveTextContent("40 energy · 86% chance");
+    expect(screen.getByRole("button", { name: /^Forage/ })).toHaveTextContent("40 energyVery favorable");
     expect(screen.getByTestId("stage-line")).not.toHaveTextContent("harder");
     rerender(page(at("foraging", 1, 3, 3)));
-    expect(screen.getByRole("button", { name: /^Forage/ })).toHaveTextContent("40 energy · 85% chance");
+    expect(screen.getByRole("button", { name: /^Forage/ })).toHaveTextContent("40 energyFavorable");
     rerender(page(at("foraging", 20, 9, 0)));
-    expect(screen.getByRole("button", { name: /^Forage/ })).toHaveTextContent("40 energy · 5% chance");
+    expect(screen.getByRole("button", { name: /^Forage/ })).toHaveTextContent("40 energyVery unfavorable");
   });
 
   it("a failed read leaves the line out and the page works", async () => {
@@ -170,5 +171,58 @@ describe("ACT-11, ACT-12: back and forward through the stages", () => {
   it("STAGE-9: a pick past the furthest, or none, is the furthest", () => {
     expect(playedStage(at("foraging", 2, 3, 4), 11)).toMatchObject({ world: 2, stage: 1, catches: 10 });
     for (const pick of [undefined, 13, 40]) expect(playedStage(at("foraging", 2, 3, 4), pick)).toMatchObject({ world: 2, stage: 3, catches: 4 });
+  });
+});
+
+describe("ACT-18: every stage reached, in a list", () => {
+  const AXE = [{ itemId: "diamond-axe" as const, quantity: 1 }];
+  const page = (activity: Parameters<typeof ActivityScreen>[0]["activity"], stage: StageView, onPick = vi.fn(), pick?: number) => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: AXE })));
+    render(<ActivityScreen activity={activity} stats={STATS} items={AXE} skill={{ skill: activity.skill, level: 5, xp: 0, xpToNext: 500, chance: 44 }} stage={stage} pick={pick} onPick={onPick} onStats={() => {}} onRefresh={() => {}} onOffline={() => {}} />);
+    return onPick;
+  };
+  const open = async () => {
+    await userEvent.click(screen.getByRole("button", { name: "All stages" }));
+    return screen.findByRole("dialog", { name: "Stages" });
+  };
+
+  it("the furthest first, each with its word and every find's share, the biggest first; a tap goes there and closes it", async () => {
+    const onPick = page(foragingAt(WOODLAND), at("foraging", 3, 1, 4));
+    const list = await open();
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(21);
+    expect(rows[0]).toHaveTextContent("Stage 21 · You're hereNeutral65%35%"); // 39 + 5 + 25 − 13 = 56
+    expect(within(rows[0]!).getAllByRole("img").map((i) => i.getAttribute("alt"))).toEqual(["Oak Wood", "Honey"]);
+    expect(rows[20]).toHaveTextContent("Stage 01Favorable100%");
+    await userEvent.click(within(rows[18]!).getByRole("button"));
+    expect(onPick).toHaveBeenCalledWith(3);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("opens at the stage being played, and closes even where scrolling answers with a promise", async () => {
+    const scroll = vi.fn(async () => {});
+    Object.defineProperty(Element.prototype, "scrollIntoView", { value: scroll, configurable: true, writable: true });
+    page(foragingAt(WOODLAND), at("foraging", 2, 1, 4), vi.fn(), 5);
+    const list = await open();
+    expect((scroll.mock.contexts[0] as Element).textContent).toContain("Stage 05");
+    await userEvent.click(within(list).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "All stages" })).toBeInTheDocument();
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("the furthest is no pick, so clearing it moves on (ACT-12)", async () => {
+    const onPick = page(foragingAt(WOODLAND), at("foraging", 1, 3, 4), vi.fn(), 1);
+    const list = await open();
+    expect(within(list).getByRole("button", { name: /You're here/ })).toHaveTextContent("Stage 01");
+    await userEvent.click(within(list).getByRole("button", { name: /Stage 03/ }));
+    expect(onPick).toHaveBeenCalledWith(undefined);
+  });
+
+  it("a boss's stage of the mine shows the boss, beaten or in the way", async () => {
+    page(miningAt(TUNNEL), { ...at("mining", 2, 10, 10), bossWaiting: true });
+    const list = await open();
+    expect(within(list).getByRole("button", { name: /Stage 20/ })).toHaveTextContent("Blocks the wayRusty Hinges");
+    expect(within(list).getByRole("button", { name: /Stage 10/ })).toHaveTextContent("BeatenHissy Fitz");
   });
 });

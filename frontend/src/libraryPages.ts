@@ -49,6 +49,7 @@ export const LIBRARY_PAGE: Record<Page, string | null> = {
   guilds: "how:guilds",
   guild: "how:guilds",
   "guild-member": "how:guilds",
+  "guild-aquarium": "place:aquarium",
   news: "place:news",
   sell: "how:selling",
   // Games and the rest

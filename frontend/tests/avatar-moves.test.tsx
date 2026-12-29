@@ -52,7 +52,7 @@ describe("AVATAR-14: a move for every tool", () => {
     expect(MOVE_MS).toBeLessThan(Math.min(AUTO_GAP_MS, CALM_AUTO_GAP_MS, BATTLE_AUTO_GAP_MS));
   });
 
-  it("holds the tool in use, or the Wooden one while it isn't known, and puts it away after", () => {
+  it("holds the tool in use, or the Trusty one while it isn't known, and puts it away after", () => {
     vi.useFakeTimers();
     render(<AvatarFigure avatar={DEFAULT_AVATAR} armor={null} acts />);
     expect(screen.queryByTestId("avatar-tool")).not.toBeInTheDocument();

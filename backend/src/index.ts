@@ -21,7 +21,7 @@ import { inventoryRoutes } from "./routes/inventory";
 import { sleepRoutes } from "./routes/sleep";
 import { fieldRoutes, plotRoutes } from "./routes/field";
 import { clothierRoutes } from "./routes/clothier";
-import { merchantRoutes } from "./routes/merchant";
+import { merchantRoutes, saleRoutes } from "./routes/merchant";
 import { miningRoutes } from "./routes/mining";
 import { foragingRoutes } from "./routes/foraging";
 import { battleRoutes } from "./routes/battle";
@@ -154,6 +154,7 @@ export function createApp(
   me.route("/cows", cowRoutes(now, randomInt)); // docs/design/animals.md
   me.route("/daisy", merchantRoutes("daisy")); // docs/design/animals.md
   me.route("/taylor", clothierRoutes()); // docs/design/town.md
+  me.route("/brewce", saleRoutes("brewce")); // he sells through /alchemy and /magic-table
   me.route("/coops", buildingRoutes(COOP)); // docs/design/animals.md
   me.route("/chickens", animalRoutes(COOP, "gatherings", now, randomInt)); // docs/design/animals.md
   v1.route("/me", me);

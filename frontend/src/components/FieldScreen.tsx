@@ -91,7 +91,7 @@ export const rememberField = (plot: number, slots: FieldSlot[]) => remember(fiel
 export const knownField = (plot: number) => known<FieldSlot[]>(fieldKey(plot));
 export const forgetField = forgetKnown;
 
-/** FARM-11: energy to plant or water one crop with the Watering can in use; the Wooden one's with none. */
+/** FARM-11: energy to plant or water one crop with the Watering can in use; the Trusty one's with none. */
 export const canCost = (tools: readonly OwnedTool[] | null): number => energyFor("watering-can", tools);
 
 

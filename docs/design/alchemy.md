@@ -15,7 +15,7 @@ Brewce Charmwell sells alchemy stands (TOWN-2). A few things go in, and the next
 - **ALCH-4** A Health Potion gives health and no energy (`balance.food`). It is food in every rule (COOK-4 to COOK-6, COMBAT-7), but the page
   says "Drink", and one that would add nothing is refused with "Your health is full."
 
-Nobody buys potions (TOWN-2).
+Brewce buys potions, for less than what goes in them (TOWN-10).
 
 ## Ideas / not now
 

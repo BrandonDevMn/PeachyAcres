@@ -58,10 +58,10 @@ const card = (name: RegExp) => screen.findByRole("button", { name });
 describe("SKILL-13: which tools there are, and which is in use", () => {
   it("best tier first, the most used first within one, new ones together; with no pick, the best", () => {
     const list = ownedTools(
-      [{ itemId: "axe", quantity: 3 }, { itemId: "iron-axe", quantity: 1 }, { itemId: "trout", quantity: 9 }],
-      [{ id: "b", itemId: "axe", usesLeft: 60 }, { id: "a", itemId: "axe", usesLeft: 5 }],
+      [{ itemId: "stone-axe", quantity: 3 }, { itemId: "iron-axe", quantity: 1 }, { itemId: "trout", quantity: 9 }],
+      [{ id: "b", itemId: "stone-axe", usesLeft: 60 }, { id: "a", itemId: "stone-axe", usesLeft: 5 }],
     );
-    expect(list.map((t) => [t.itemId, t.id, t.usesLeft, t.count, t.inUse])).toEqual([["iron-axe", null, 250, 1, true], ["axe", "a", 5, 1, false], ["axe", "b", 60, 1, false], ["axe", null, 100, 1, false]]);
+    expect(list.map((t) => [t.itemId, t.id, t.usesLeft, t.count, t.inUse])).toEqual([["iron-axe", null, 250, 1, true], ["stone-axe", "a", 5, 1, false], ["stone-axe", "b", 60, 1, false], ["stone-axe", null, 150, 1, false]]);
   });
 
   it("a pick of nothing, or of a tool that's gone, leaves none in use", () => {
@@ -75,11 +75,11 @@ describe("ACT-5, ACT-10: Currently using, and Your tools", () => {
     pond();
     await userEvent.click(await card(/Diamond Fishing pole142 of 350 uses left/));
     const list = screen.getByRole("dialog", { name: "Your tools" });
-    expect(within(list).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["Diamond Fishing pole142 of 350 uses leftIn use", "Wooden Fishing pole ×2100 of 100 uses left"]);
-    await userEvent.click(within(list).getByRole("button", { name: /Wooden Fishing pole/ }));
+    expect(within(list).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["Diamond Fishing pole142 of 350 uses leftIn use", "Trusty Fishing pole ×2Never wears out"]);
+    await userEvent.click(within(list).getByRole("button", { name: /Trusty Fishing pole/ }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts).toEqual([{ path: "/tools/picks", body: { itemId: "fishing-pole", toolId: null } }]);
-    expect(await card(/^Wooden Fishing pole/)).toBeInTheDocument();
+    expect(await card(/^Trusty Fishing pole/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Cast your line/ })).toHaveTextContent("60 energy");
   });
 
@@ -90,21 +90,21 @@ describe("ACT-5, ACT-10: Currently using, and Your tools", () => {
     vi.stubGlobal("fetch", fetched);
     const { onOffline } = pond();
     await userEvent.click(await card(/^Iron Fishing pole/));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Wooden Fishing pole/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Trusty Fishing pole/ }));
     expect(await screen.findByText("You don't have that tool.")).toBeInTheDocument();
     answer = () => Promise.reject(new Error("down"));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Wooden Fishing pole/ }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Trusty Fishing pole/ }));
     await waitFor(() => expect(onOffline).toHaveBeenCalled());
   });
 
   it("ACT-6: some, but none in use: says to pick one, with a way to", async () => {
-    server([tool("fishing-pole", 30)]);
+    server([tool("stone-fishing-pole", 30)]);
     pond();
     expect(await screen.findByText("Pick a fishing pole to use.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Cast your line/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /^No fishing pole in useTap to pick one/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Your tools" }));
-    await userEvent.click(within(screen.getByRole("dialog", { name: "Your tools" })).getByRole("button", { name: /30 of 100/ }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Your tools" })).getByRole("button", { name: /30 of 150/ }));
     await waitFor(() => expect(screen.getByRole("button", { name: /Cast your line/ })).toBeEnabled());
   });
 

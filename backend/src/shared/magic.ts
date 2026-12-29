@@ -28,16 +28,16 @@ const goesOn = (rune: RuneId, on: ToolKind): boolean => {
   if (runeNumbers(rune).element) return on === "sword" || on === "armor";
   return on !== "armor"; // Efficiency and Luck: armor takes no energy and has no chance
 };
-/** MAGIC-3: whether a rune goes on this item, any tier. */
+/** MAGIC-3: whether a rune goes on this item, any tier but Trusty. */
 export const runeFits = (rune: RuneId, itemId: unknown): boolean => {
   const tool = typeof itemId === "string" ? toolInfo(itemId) : null;
-  return !!tool && goesOn(rune, tool.kind);
+  return !!tool && !tool.lasting && goesOn(rune, tool.kind); // a rune on a Trusty tool would last for good
 };
 
 /** MAGIC-4, MAGIC-10: a tool with the enchantment on it, if any: every number the rune changes. Less energy is rounded down, but never free. */
 export function enchanted(itemId: string, rune?: RuneId | null): Tool | null {
   const tool = toolInfo(itemId);
-  if (!tool || !rune) return tool;
+  if (!tool || !rune || tool.lasting) return tool;
   const { energyOff, luck, xpTimes, fortune, rareTimes, element, damage, block } = runeNumbers(rune);
   const wear = wearOf(rune);
   const sword = tool.kind === "sword";
@@ -69,7 +69,7 @@ export interface Spell {
   damageBonus: number;
 }
 
-/** COMBAT-19: a Firebolt is a Wooden Sword's attack, in every number, but fire. */
+/** COMBAT-19: a Firebolt is a Trusty Sword's attack, in every number, but fire. */
 const SPELLS: readonly Spell[] = [
   { itemId: "firebolt-scroll", name: "Firebolt", type: "fire", energy: balance.skills.toolEnergy.wooden, damageDie: balance.combat.swordDie, attackBonus: balance.combat.attackBonus.wooden, damageBonus: balance.combat.damageBonus.wooden },
 ];

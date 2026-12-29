@@ -72,7 +72,7 @@ describe("BOSS-2, STAGE-10: a boss's stage is only its fight", () => {
     expect(await p.swing(10)).toEqual(only);
     expect(await p.stats()).toEqual({ energy: 1000, health: 10 });
     const back = await p.swing(9);
-    expect(back.finds).toContainEqual({ itemId: "stone", quantity: 1 });
+    expect(back.finds).toEqual([{ itemId: "coal", quantity: 1 }]); // the die's highest side
     expect(back.stage).toBeUndefined();
     expect(await p.stage()).toEqual(waiting(10));
     expect(await p.swing(11)).toMatchObject({ error: { code: "stage_locked", message: "You haven't reached that stage yet." } });

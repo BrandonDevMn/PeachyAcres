@@ -1,6 +1,6 @@
 import { COURSES } from "../golf/courses";
 import { balance } from "@shared/balance";
-import { chanceOf, harderBy } from "@shared/chance";
+import { ODDS, chanceOf, findsOf, harderBy } from "@shared/chance";
 import { ELEMENTS, RUNES, runeFits, runeKind, spellInfo } from "@shared/magic";
 import { hitChance, monsterStats } from "@shared/combat";
 import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
@@ -21,7 +21,7 @@ import { heartsText } from "../components/Hearts";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "../icons";
 import { gainText, months, runeLine, runeName } from "../itemInfo";
 import { RARITY_NAME, oddsText, withA } from "../rarity";
-import { TOOL_SHOP, fishOf, oneFish, oneIn } from "./items";
+import { TOOL_SHOP, fishOf, oneFish, oneIn, shareOf } from "./items";
 import { BUILDINGS, RECIPES } from "./recipes";
 import { type Fact, type Part, type WikiPage, costText, num, upTo } from "./text";
 
@@ -37,25 +37,35 @@ const MONTHS: readonly Month[] = ["sprong", "soomer", "fumble", "winturr"];
 const energyOf = (tier: keyof typeof B.skills.toolEnergy) => B.skills.toolEnergy[tier];
 const plusOf = (itemId: ItemId) => toolInfo(itemId)!.bonus;
 const FIREBOLT = spellInfo("firebolt-scroll")!;
-/** SKILL-4, SKILL-10: level 1 with a Wooden tool. */
+/** SKILL-4, SKILL-10: level 1 with a Trusty tool. */
 const START = chanceOf(1, B.skills.toolBonus);
 
 const guide = (id: string, group: string, title: string, about: string, icon: string, parts: Part[], more: Partial<Pick<WikiPage, "facts" | "beta">> = {}): WikiPage => ({ id: `how:${id}`, section: "how", group, title, about, icon, facts: [], parts, ...more });
 
 /** The sum every chance starts with, for a skill and its tool. A line with "- " in front is a bullet. */
-const chanceSum = (skill: string, tool: string, perTier: number = B.skills.toolBonusPerTier): string[] => [`- ${B.skills.baseChance}% to start with`, `- +1% for each ${skill} level`, `- +${perTier}% for each tier your ${tool} is above Wooden`];
+const chanceSum = (skill: string, tool: string, perTier: number = B.skills.toolBonusPerTier): string[] => [`- ${B.skills.baseChance}% to start with`, `- +1% for each ${skill} level`, `- +${perTier}% for each tier your ${tool} is above Trusty`];
 
 /** STAGE-6: what a stage takes off. */
 const off = (stage: number) => harderBy(stageAt(stage));
+
+const MINED = findsOf("mining");
+const FORAGED = findsOf("foraging");
 
 /** GATHER-5: the finds of the mine or the woods. */
 const findsTable = (skill: DiceSkill): Part => ({
   title: "What a find brings",
   lines: [
-    `Each thing below that's open at your stage gets a ${D100} of its own, against its own chance. So one find can bring several things, or only the first. Your tool and level don't change these chances: they only make finds more frequent. Only a [[how:magic|Fortune rune]] raises them.`,
-    "Whatever your tool, each comes 1 at a time.",
+    `Every find is one thing, whatever your tool. A second ${D100} picks it from what's open at your stage, by these chances. New things start small and grow as you climb, and older ones fade: go back a few stages when you need more of one.`,
+    "Your tool and level don't change these chances: they only make finds more frequent. Only a [[how:magic|Fortune rune]] does, by moving points from the first one to the others.",
+    "The list button beside the stage shows every stage you've reached and what's there.",
   ],
-  table: { head: ["Item", "From stage", "Chance"], rows: B.gathering.finds[skill].map((d) => [`[[item:${d.find}]]`, stageName(d.from), d.percent === SIDES ? "Every find" : `${d.percent}%`]) },
+  table: {
+    head: ["Item", "Opens at", "With", "Most"],
+    rows: findsOf(skill).map(({ itemId, from }) => {
+      const { least, most, at } = shareOf(skill, itemId);
+      return [`[[item:${itemId}]]`, stageName(from), `${least}%`, `${most}%, stage ${stageName(at)}`];
+    }),
+  },
 });
 
 /** A gather's worked example: these levels, tools and stages are only examples. */
@@ -116,7 +126,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         "You start with a farm, an empty Bag and no Peachies. Everything you need first is free.",
-        "Visit the shops in town: each gives you its Wooden tool free. Then fish, mine or forage until you run out of energy, sell what you find, and sleep. That's a day.",
+        "Visit the shops in town: each gives you its Trusty tool free. Then fish, mine or forage until you run out of energy, sell what you find, and sleep. That's a day.",
       ],
     },
     { title: "Your free tools", rows: (Object.keys(TOOL_SHOP) as ToolKind[]).map((kind) => ({ id: `item:${kind}`, note: `from ${TOOL_SHOP[kind]!.charAt(0).toUpperCase()}${TOOL_SHOP[kind]!.slice(1)}` })) },
@@ -219,6 +229,11 @@ export const GUIDES: readonly WikiPage[] = [
   ]),
   guide("dice", FIRST_DAYS, "How a roll works", "Dice, chances and percentages", menuIcon("dice"), [
     {
+      title: "What the words on buttons mean",
+      lines: ["Buttons say how good your chance is in words, with a circle. The Math button at the top of the page has the exact number."],
+      table: { head: ["Chance", "Words", "Circle"], rows: ODDS.map((o, i) => [`${o.from}% to ${i ? ODDS[i - 1]!.from - 1 : SIDES}%`, o.words, `${o.light[0]!.toUpperCase()}${o.light.slice(1)}`]) },
+    },
+    {
       lines: [
         `A d followed by a number is a die with that many sides. A d${B.combat.swordDie} lands on 1 to ${B.combat.swordDie}, each as likely as the others.`,
         `Anything with a chance in percent rolls a ${D100}: 1 to ${SIDES}. With a ${START}% chance, ${START} of the ${SIDES} numbers work and ${SIDES - START} don't.`,
@@ -245,28 +260,29 @@ export const GUIDES: readonly WikiPage[] = [
   guide("tools", FIRST_DAYS, "Tools and their tiers", "Energy, bonuses and how long they last", itemIcon("diamond-pickaxe"), [
     {
       lines: [
-        "There are six tools, and Armor, each in ten tiers from Wooden to Necronium. A better one costs less energy, works more often and lasts longer.",
+        "There are six tools, each in ten tiers from Trusty to Necronium, and Armor from Stone up. A better one costs less energy and works more often.",
+        "A Trusty tool never wears out. The others last longer the better they are.",
         "The first one you get of each kind is put in use for you. You can own as many as you like, and pick which one to use. Your Bag and the page where you use it both let you switch, free.",
       ],
     },
     {
       title: "The tiers",
       lines: [`The same for every tool, but a Fishing pole's, a Watering can's and a Milk pail's bonus is smaller, and a Watering can takes ${B.skills.waterEnergy.wooden} to ${B.skills.waterEnergy.necronium} energy a crop and lasts ${B.skills.wateringCanLasts} times as many uses. The bonus goes to the chance that tool helps with. Those three get ${B.skills.gentlerBonusPerTier}% a tier. A Sword's bonus is to hit, and Armor has neither energy nor a bonus.`],
-      table: { head: ["Tier", "Energy", "Bonus", "Uses"], rows: TIERS.map((t) => [tierWord(t.tier), num(t.energyPerGo), `+${t.bonus}%`, num(t.durability)]) },
+      table: { head: ["Tier", "Energy", "Bonus", "Uses"], rows: TIERS.map((t) => [tierWord(t.tier), num(t.energyPerGo), `+${t.bonus}%`, t.lasting ? "No end" : num(t.durability)]) },
     },
     {
       title: "Wearing out",
       lines: [
-        "Every try takes one use, whether or not it works. Planting, watering, milking and sending dogs take one for each crop, animal or dog. Armor loses one for each hit you take, none for a miss.",
+        "A Trusty tool never does. With any other, every try takes one use, whether or not it works. Planting, watering, milking and sending dogs take one for each crop, animal or dog. Armor loses one for each hit you take, none for a miss.",
         "After its last use, which still counts in full, a tool breaks and is gone. Nothing takes its place by itself: pick another.",
       ],
     },
     {
       title: "Where they come from",
       lines: [
-        "Wooden: free from a shop whenever you have none of that tool.",
-        `Iron: the same shops sell a [[item:iron-fishing-pole|Fishing pole]], [[item:iron-pickaxe|Pickaxe]], [[item:iron-axe|Axe]] and [[item:iron-watering-can|Watering can]] for ${peachies(B.shops.toolPrices.iron)}, and a [[item:iron-sword|Sword]] and [[item:iron-milk-pail|Milk pail]] for ${peachies(B.shops.smallToolPrices.iron)}.`,
-        "Every other tier, and all Armor, you make at your [[place:workbench]]. See [[how:crafting]].",
+        "Trusty: free from a shop, one of each. If you haven't got it, it's there for you. You can't enchant, sell, throw away or give away a Trusty tool.",
+        `Iron: the same shops sell a [[item:iron-fishing-pole|Fishing pole]], [[item:iron-pickaxe|Pickaxe]], [[item:iron-axe|Axe]] and [[item:iron-watering-can|Watering can]] for ${peachies(B.shops.toolPrices.iron)}, and a [[item:iron-sword|Sword]] and [[item:iron-milk-pail|Milk pail]] for ${peachies(B.shops.smallToolPrices.iron)}. [[person:marnie]] has [[item:iron-armor|Iron Armor]] for ${peachies(B.shops.armorPrice.iron)}.`,
+        "Every other tier you make at your [[place:workbench]]. See [[how:crafting]].",
       ],
       rows: (Object.keys(TOOL_SHOP) as ToolKind[]).map((kind) => ({ id: `item:${kind}`, note: `from ${TOOL_SHOP[kind]!.charAt(0).toUpperCase()}${TOOL_SHOP[kind]!.slice(1)}` })),
     },
@@ -319,7 +335,7 @@ export const GUIDES: readonly WikiPage[] = [
         "- The chips on top show one kind at a time. All shows everything again.",
         "- Sell shows only what someone buys. Then pick a shopkeeper to see what's for them.",
         "- With more than a few things in it you can search by name, kind, tier or rarity.",
-        "- Sort by kind, name, how many, or price.",
+        "- Sort by kind, name, how many, price, or a fish's rarity. A fish's dot is its rarity's color.",
         "- Switch between pictures and a list.",
       ],
     },
@@ -336,11 +352,11 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "What you can do",
       lines: [
-        "- Sell, at the shop's price, wherever you are. It sells at once, without asking. See [[how:selling]].",
+        "- Sell, at the shop's price, wherever you are. It sells at once, without asking, but for a tool, which asks first. See [[how:selling]].",
         "- Eat or drink. See [[how:cooking]].",
         "- Use a tool, which puts it in use in place of the one before.",
-        "- Throw away what no shop buys, tools included, but not [[item:medals|medals]]. It asks first, and you get nothing back.",
-        "In a battle you can't eat from your Bag, switch tools there or throw things away. The battle has its own buttons.",
+        "- Throw away anything but Trusty tools, Peachies and [[item:medals|medals]]. It asks first, and you get nothing back.",
+        "In a battle you can't eat from your Bag, switch or sell tools there, or throw things away. The battle has its own buttons.",
       ],
     },
   ]),
@@ -478,7 +494,7 @@ export const GUIDES: readonly WikiPage[] = [
       {
         title: "What a cast costs",
         lines: [
-          `${energyOf("wooden")} energy with a Wooden pole, down to ${energyOf("necronium")} with a Necronium one, and one use of the pole. You pay whether or not something bites, and earn ${B.skills.xpPerTry} Fishing XP either way.`,
+          `${energyOf("wooden")} energy with a Trusty pole, down to ${energyOf("necronium")} with a Necronium one, and one use of the pole, unless it's Trusty. You pay whether or not something bites, and earn ${B.skills.xpPerTry} Fishing XP either way.`,
         ],
       },
       {
@@ -528,7 +544,7 @@ export const GUIDES: readonly WikiPage[] = [
     "Every roll in a swing",
     menuIcon("mining"),
     [
-      { lines: ["A swing rolls once to see if you find anything. If you do, every kind of ore open at your stage rolls for itself."] },
+      { lines: ["A swing rolls once to see if you find anything. If you do, a second roll picks what it is."] },
       {
         title: "Do you find something?",
         lines: [
@@ -543,7 +559,7 @@ export const GUIDES: readonly WikiPage[] = [
       findsTable("mining"),
       {
         title: "What a swing costs",
-        lines: [`${energyOf("wooden")} energy with a Wooden Pickaxe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Pickaxe. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Mining XP either way.`],
+        lines: [`${energyOf("wooden")} energy with a Trusty Pickaxe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Pickaxe, unless it's Trusty. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Mining XP either way.`],
       },
       { title: "Going deeper", lines: ["[[how:auto|Auto]] swings for you. [[how:stages]] says how you move on, and [[how:bosses]] who's in the way."] },
     ],
@@ -556,7 +572,7 @@ export const GUIDES: readonly WikiPage[] = [
     "Every roll in a go",
     menuIcon("foraging"),
     [
-      { lines: ["A go rolls once to see if you find anything. If you do, everything open at your stage rolls for itself."] },
+      { lines: ["A go rolls once to see if you find anything. If you do, a second roll picks what it is."] },
       {
         title: "Do you find something?",
         lines: [
@@ -572,8 +588,8 @@ export const GUIDES: readonly WikiPage[] = [
       {
         title: "What a go costs",
         lines: [
-          `${energyOf("wooden")} energy with a Wooden Axe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Axe. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Foraging XP either way.`,
-          `Past stage ${stageName(B.gathering.finds.foraging.at(-1)!.from)} there's nothing new to find for now, only harder goes. You can go back whenever you like.`,
+          `${energyOf("wooden")} energy with a Trusty Axe, down to ${energyOf("necronium")} with a Necronium one, and one use of the Axe, unless it's Trusty. You pay whether or not you find anything, and earn ${B.skills.xpPerTry} Foraging XP either way.`,
+          `Past stage ${stageName(FORAGED.at(-1)!.from)} there's nothing new to find for now, only more of the last thing and harder goes. You can go back whenever you like.`,
           "[[how:auto|Auto]] goes for you.",
         ],
       },
@@ -584,7 +600,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         `The mine and the woods each have their own, starting at stage ${stageName(1)}, with no last one.`,
-        `Find something on ${B.stages.catchesPerStage} goes and you move up. A go counts once, however much it brings back. A miss doesn't count, but never sets you back.`,
+        `Find something on ${B.stages.catchesPerStage} goes and you move up. A miss doesn't count, but never sets you back.`,
         "You never lose a stage, whatever the season.",
       ],
     },
@@ -604,13 +620,13 @@ export const GUIDES: readonly WikiPage[] = [
       lines: [
         `Eight stages of the mine hold a boss and nothing else. Beat it once and the next stage opens for good.`,
         "There's nothing to mine on a boss's stage. If you're not ready, go back a stage: you keep what you find, but it won't move you up.",
-        "You choose when to fight, with the Fight button. Bring a [[item:sword|Sword]] and [[item:armor|Armor]], and [[how:cooking|food]] if you have it. Lose or run, and you can try again as often as you like. The boss is at full health each time.",
+        "You choose when to fight, with the Fight button. Bring a [[item:sword|Sword]] and [[item:stone-armor|Armor]], and [[how:cooking|food]] if you have it. Lose or run, and you can try again as often as you like. The boss is at full health each time.",
         "Go back to a boss you've beaten and you can fight it again. It drops its item every time.",
       ],
     },
     {
       title: "All eight",
-      table: { head: ["Stage", "Boss", "Health", "Guards"], rows: BOSSES.map((b) => [num(B.bosses[b.id].stage), `[[monster:${b.id}]]`, num(B.bosses[b.id].health), `[[item:${B.gathering.finds.mining.find((d) => d.from === B.bosses[b.id].stage + 1)!.find}]]`]) },
+      table: { head: ["Stage", "Boss", "Health", "Guards"], rows: BOSSES.map((b) => [num(B.bosses[b.id].stage), `[[monster:${b.id}]]`, num(B.bosses[b.id].health), `[[item:${MINED.find((d) => d.from === B.bosses[b.id].stage + 1)!.itemId}]]`]) },
     },
     { lines: ["Each boss's page says who it's a fair fight for, and has its moves and your odds against it. [[how:fighting]] has every roll."] },
   ]),
@@ -640,7 +656,7 @@ export const GUIDES: readonly WikiPage[] = [
       },
       {
         title: "What it costs",
-        lines: [`Planting and watering cost the same: ${B.skills.waterEnergy.wooden} energy a crop with a Wooden Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, and one use of the can each.`],
+        lines: [`Planting and watering cost the same: ${B.skills.waterEnergy.wooden} energy a crop with a Trusty Watering can, down to ${B.skills.waterEnergy.necronium} with a Necronium one, and one use of the can each.`],
       },
       { title: "All at once", lines: ["Plant all and Water all do every plot you own, as far as your seeds, energy and can go."] },
     ],
@@ -652,7 +668,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "For example",
       lines: [
-        `Farming level 1 with a Wooden can: ${START}% a plant, each day.`,
+        `Farming level 1 with a Trusty can: ${START}% a plant, each day.`,
         `Farming level ${SKILLED} with [[item:diamond-watering-can|a Diamond Watering can]]: ${SKILLED_FRUIT}%.`,
         `A seed planted on a season's first day and never missed can roll ${FRUIT_DAYS} times. At ${START}% that's about ${upTo((FRUIT_DAYS * START) / SIDES, 0)} fruits.`,
       ],
@@ -685,8 +701,8 @@ export const GUIDES: readonly WikiPage[] = [
         ...chanceSum("Ranching", "Milk pail", B.skills.gentlerBonusPerTier),
         `- +${B.blessings.decemberRanchingBonus}% in December, from the [[how:blessings|blessing]]`,
         "It gives 1 [[item:milk]] or 1 [[item:egg]]. An animal that wasn't fed never gives anything, but still costs you the energy.",
-        `At level 1 with a Wooden pail that's ${START}%.`,
-        `Each animal costs ${energyOf("wooden")} energy with a Wooden Milk pail, down to ${energyOf("necronium")} with a Necronium one, takes one use of the pail, and earns ${B.skills.xpPerTry} Ranching XP.`,
+        `At level 1 with a Trusty pail that's ${START}%.`,
+        `Each animal costs ${energyOf("wooden")} energy with a Trusty Milk pail, down to ${energyOf("necronium")} with a Necronium one, takes one use of the pail, and earns ${B.skills.xpPerTry} Ranching XP.`,
       ],
     },
     {
@@ -709,7 +725,7 @@ export const GUIDES: readonly WikiPage[] = [
         "A dog that wasn't fed can still go, but never finds anything.",
       ],
     },
-    { title: "What it costs", lines: [`The same as milking a cow: ${energyOf("wooden")} energy with a Wooden Milk pail, down to ${energyOf("necronium")} with a Necronium one, and one use of the pail for each dog. Each earns ${B.skills.xpPerTry} Ranching XP.`] },
+    { title: "What it costs", lines: [`The same as milking a cow: ${energyOf("wooden")} energy with a Trusty Milk pail, down to ${energyOf("necronium")} with a Necronium one, and one use of the pail for each dog. Each earns ${B.skills.xpPerTry} Ranching XP.`] },
   ]),
 
   // ---- Making things
@@ -751,7 +767,7 @@ export const GUIDES: readonly WikiPage[] = [
       lines: ["Tap food in your Bag to eat it, or drink it. It never takes you past your maximum, and you can't eat what would give you nothing.", "In a battle, eat with the Item button. It uses your turn, so the monster gets its attack."],
       table: { head: ["Food", "Gives"], rows: Object.entries(B.food).map(([id, food]) => [`[[item:${id}]]`, gainText(food)]) },
     },
-    { lines: ["Nobody buys what you cook. [[item:cheese]] and [[item:yogurt]] come from the [[how:creamery|creamery]], and [[item:milk]] straight from the cow."] },
+    { lines: ["[[how:selling|The shops]] buy what you cook, but for less than what goes in it. [[item:cheese]] and [[item:yogurt]] come from the [[how:creamery|creamery]], and [[item:milk]] straight from the cow."] },
   ]),
   guide("smelting", MAKING, "Smelting", "Ingots, Glass and Coal overnight", menuIcon("smelters"), [
     {
@@ -765,8 +781,8 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Coal",
       lines: [
-        `Nearly everything here needs [[item:coal]]. You can mine it from stage ${stageName(B.gathering.finds.mining.find((d) => d.find === "coal")!.from)}, or smelt it from ${B.smelting.recipes.coal["oak-wood"]} Oak Wood.`,
-        "Nobody buys ingots or Glass. Ingots make [[how:crafting|tools and armor]], and Glass goes into an [[place:aquarium|aquarium]], an [[place:alchemy|alchemy stand]] or a [[item:glass-bottle]].",
+        `Nearly everything here needs [[item:coal]]. You can mine it from stage ${stageName(MINED.find((d) => d.itemId === "coal")!.from)}, or smelt it from ${B.smelting.recipes.coal["oak-wood"]} Oak Wood.`,
+        "[[person:rocky]] buys ingots and Glass, for less than what goes in them. Ingots make [[how:crafting|tools and armor]], and Glass goes into an [[place:aquarium|aquarium]], an [[place:alchemy|alchemy stand]] or a [[item:glass-bottle]].",
       ],
     },
   ]),
@@ -782,7 +798,7 @@ export const GUIDES: readonly WikiPage[] = [
       title: "What they're for",
       lines: [
         `Mayonnaise sells for ${peachies(B.shops.buys.daisy.mayonnaise)} and can't be eaten on its own. Cheese sells for ${peachies(B.shops.buys.daisy.cheese)}, or you can eat it.`,
-        "Nobody buys Yogurt for now, but you can eat it. See [[how:cooking]].",
+        "[[item:yogurt]] is mostly for eating: it sells for less than what goes in it. See [[how:cooking]].",
       ],
     },
   ]),
@@ -806,7 +822,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Casting Firebolt",
       lines: [
-        `Use it in a battle with the Item button. It rolls to hit just as a [[item:sword|Wooden Sword]] does, with your Combat level, and does ${1 + FIREBOLT.damageBonus} to ${FIREBOLT.damageDie + FIREBOLT.damageBonus} damage. [[how:fighting]] has the sums.`,
+        `Use it in a battle with the Item button. It rolls to hit just as a [[item:sword|Trusty Sword]] does, with your Combat level, and does ${1 + FIREBOLT.damageBonus} to ${FIREBOLT.damageDie + FIREBOLT.damageBonus} damage. [[how:fighting]] has the sums.`,
         `It takes ${FIREBOLT.energy} energy and your turn, and earns ${B.skills.xpPerTry} Combat XP. The scroll is used up, hit or miss. It wears no Sword and works without one in your hand, though starting a fight still takes one.`,
         `Its damage is fire. A monster that's weak to fire takes ${B.combat.weakTimes} times as much. None are for now.`,
       ],
@@ -828,7 +844,7 @@ export const GUIDES: readonly WikiPage[] = [
     },
     {
       title: "What goes on what",
-      table: { head: ["Tool", "Runes"], rows: TOOL_KINDS.map((k) => [TOOL_NAMES[k], [...new Set(RUNES.filter((r) => runeFits(r, toolsOf(k)[0]!.itemId)).map((r) => runeName(r).slice(0, -2)))].join(", ")]) },
+      table: { head: ["Tool", "Runes"], rows: TOOL_KINDS.map((k) => [TOOL_NAMES[k], [...new Set(RUNES.filter((r) => runeFits(r, toolsOf(k).at(-1)!.itemId)).map((r) => runeName(r).slice(0, -2)))].join(", ")]) },
     },
   ]),
 
@@ -872,7 +888,7 @@ export const GUIDES: readonly WikiPage[] = [
         title: "Swords and Armor",
         table: {
           head: ["Tier", "To hit", "Damage", "Armor blocks"],
-          rows: toolsOf("sword").map((t) => [`[[item:${t.itemId}|${tierWord(t.tier)}]]`, `+${t.attackBonus}%`, `${1 + t.damageBonus} to ${B.combat.swordDie + t.damageBonus}`, num(B.combat.armor[t.tier])]),
+          rows: toolsOf("sword").map((t) => [`[[item:${t.itemId}|${tierWord(t.tier)}]]`, `+${t.attackBonus}%`, `${1 + t.damageBonus} to ${B.combat.swordDie + t.damageBonus}`, t.tier === "wooden" ? "None" : num(B.combat.armor[t.tier])]),
         },
       },
       {
@@ -890,7 +906,7 @@ export const GUIDES: readonly WikiPage[] = [
       {
         title: "Your turn",
         lines: [
-          `Attack takes ${energyOf("wooden")} energy with a Wooden Sword, down to ${energyOf("necronium")} with a Necronium one, hit or miss, and one use of the Sword. It earns ${B.skills.xpPerTry} Combat XP, and so does each hit you take in Armor.`,
+          `Attack takes ${energyOf("wooden")} energy with a Trusty Sword, down to ${energyOf("necronium")} with a Necronium one, hit or miss, and one use of the Sword, unless it's Trusty. It earns ${B.skills.xpPerTry} Combat XP, and so does each hit you take in Armor.`,
           "Item eats one [[how:cooking|food]] or drinks a potion, which costs no energy, or casts a [[how:magic|spell scroll]]. Any of them uses your turn.",
           "Switching Swords or Armor is free and uses no turn.",
           "Run always works and costs nothing. Going to another page is running away too, and the next fight starts fresh. Close the game, and the fight waits for you.",
@@ -959,10 +975,24 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         "Each shop buys its own kind of thing, always at the same price. Sell from your Bag wherever you are, or with the Sell button at a shop. It takes no energy and no time.",
-        "Nobody buys tools, seeds, Feed, Sand, Glass, ingots, cut jewels, most food, or anything for alchemy and magic.",
+        "What you make sells for half of what its materials sell for, rounded down, so it's for clearing out your Bag. What can't be made, such as clothes and seeds, sells for half its price in the shop.",
+        "A worn tool sells for the uses it has left, and a [[how:magic|rune]] on it adds nothing.",
+        "Nobody buys Trusty tools, Feed, or [[item:medals|medals]].",
       ],
     },
-    { title: "Who buys what", rows: [{ id: "person:gill", note: "fish" }, { id: "person:rocky", note: "stone, ores and uncut jewels" }, { id: "person:petunia", note: "crops" }, { id: "person:marnie", note: "keepsakes" }, { id: "person:walter", note: "wood and finds" }, { id: "person:daisy", note: "milk, eggs, Mayonnaise and Cheese" }] },
+    {
+      title: "Who buys what",
+      rows: [
+        { id: "person:gill", note: "fish, Fishing poles and Cooked Fish" },
+        { id: "person:rocky", note: "anything from the mine, ingots, Glass, jewels and Pickaxes" },
+        { id: "person:petunia", note: "crops, seeds, Coffee and Watering cans" },
+        { id: "person:marnie", note: "keepsakes, Swords and Armor" },
+        { id: "person:walter", note: "wood and finds, Honey and Axes" },
+        { id: "person:brewce", note: "potions, scrolls, runes, Glass Bottles and Paper" },
+        { id: "person:daisy", note: "what your animals give, what your creamery makes, Scrambled Eggs and Milk pails" },
+        { id: "person:taylor", note: "clothes, but not the last one of something you're wearing" },
+      ],
+    },
     { title: "Buying", lines: [`Seeds and Feed come 1 to ${B.shops.maxPurchase} at a time. Tools come one at a time, and you can own as many as you like.`] },
   ]),
   guide("jobs", TOWN, "Jobs and hearts", "Helping out from the News Board", gameIcon("heart-full"), [
@@ -1003,7 +1033,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         `Start a guild with [[person:buddy]] for ${peachies(B.guilds.createPrice)}, or join one free with its code. You can be in as many as you like, and each holds up to ${B.guilds.maxMembers} players.`,
-        "Members can see each other's profile, farm and Bag, Peachies included.",
+        "Members can see each other's profile, farm, [[place:aquarium|aquarium]] and Bag, Peachies included.",
       ],
     },
     {
@@ -1018,11 +1048,12 @@ export const GUIDES: readonly WikiPage[] = [
       lines: [
         "Anyone in the guild can put things in, Peachies too, and anyone can take them out. Nobody can see who took what.",
         `Up to ${num(B.guilds.maxMove)} of one thing goes in or out at a time.`,
-        "Tools keep the uses they had. The ones with the same uses left go in or out together, and the one you're using goes last. Wooden tools can't go in.",
+        "[[item:medals|Medals]] can't go in, or be given away.",
+        "Tools keep the uses they had. The ones with the same uses left go in or out together, and the one you're using goes last. Trusty tools can't go in.",
         "When the last member leaves, the guild closes and what's in its chest is gone.",
       ],
     },
-    { title: "Gifts", lines: ["Tap Send a gift on a guildmate's page to send something from your Bag. It's free, and waits in their [[place:mailbox|Mailbox]] until they take it, however long that is. Anything can be sent but Wooden tools and armor, and tools keep their uses and their rune."] },
+    { title: "Gifts", lines: ["Tap Send a gift on a guildmate's page to send something from your Bag. It's free, and waits in their [[place:mailbox|Mailbox]] until they take it, however long that is. Anything can be sent but Trusty tools and armor, and tools keep their uses and their rune."] },
     { title: "The guild master", lines: ["Whoever starts it. They can copy the code or make a new one, and remove people, which changes the code too. If they leave, the longest member takes over."] },
   ]),
 

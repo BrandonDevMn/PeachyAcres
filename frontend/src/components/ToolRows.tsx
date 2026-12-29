@@ -10,10 +10,11 @@ import ItemPicture from "./ItemPicture";
 // use (docs/ux/inventory.md INV-6, docs/ux/action-screens.md ACT-5).
 
 /** "142 of 200 uses left". */
-export const usesText = (t: OwnedTool): string => `${t.usesLeft.toLocaleString("en-US")} of ${ownInfo(t).durability.toLocaleString("en-US")} uses left`;
+export const usesText = (t: OwnedTool): string => ownInfo(t).lasting ? "Never wears out" : `${t.usesLeft.toLocaleString("en-US")} of ${ownInfo(t).durability.toLocaleString("en-US")} uses left`;
 
 export function UsesBar({ tool }: { tool: OwnedTool }) {
-  const max = ownInfo(tool).durability;
+  const { durability: max, lasting } = ownInfo(tool);
+  if (lasting) return null; // SKILL-20
   return (
     <span className="mt-1 block h-2 overflow-hidden rounded-full bg-peach-100" aria-hidden="true">
       <span className={`block h-full rounded-full ${tool.usesLeft * 5 <= max ? "bg-peach-600" : "bg-orchard"}`} style={{ width: `${(tool.usesLeft / max) * 100}%` }} />

@@ -7,14 +7,15 @@ import { itemIcon, wearIcon } from "../icons";
 import { TAYLOR } from "../taylor";
 import { OutfitContext } from "./AvatarScenes";
 import { CLOTHING } from "./OutfitEditor";
+import SellButton from "./SellButton";
 import type { Toast } from "./Toasts";
 import TownPage from "./TownPage";
 
-// Seams Right, Taylor Hemmings' shop (docs/design/town.md TOWN-8, TOWN-9): the clothes for sale, in the Wardrobe's sections. Taylor buys nothing.
+// Seams Right, Taylor Hemmings' shop (docs/design/town.md TOWN-8, TOWN-9): the clothes for sale, in the Wardrobe's sections. Taylor buys clothes too (TOWN-10).
 
 type ForSale = Clothes & { price: number };
 
-export default function TaylorScreen({ onItems, onOffline, onToast, random = Math.random }: { onItems?: (items: InventoryItem[]) => void; onOffline: () => void; onToast?: (toast: Toast) => void; random?: () => number }) {
+export default function TaylorScreen({ onSell, onItems, onOffline, onToast, random = Math.random }: { onSell?: () => void; onItems?: (items: InventoryItem[]) => void; onOffline: () => void; onToast?: (toast: Toast) => void; random?: () => number }) {
   const [greeting] = useState(() => TAYLOR.greetings[Math.floor(random() * TAYLOR.greetings.length)]!);
   const wears = useContext(OutfitContext);
   const [said, setSaid] = useState<string | null>(null);
@@ -84,6 +85,7 @@ export default function TaylorScreen({ onItems, onOffline, onToast, random = Mat
       lines={TAYLOR.greetings}
       onTalk={setSaid}
       random={random}
+      action={<SellButton name={TAYLOR.name} onSell={onSell} />}
       tabs={[
         {
           name: "Buy",

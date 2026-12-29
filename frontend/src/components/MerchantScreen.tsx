@@ -8,6 +8,7 @@ import { itemIcon } from "../icons";
 import { toolLine } from "../itemInfo";
 import type { Merchant } from "../merchants";
 import QuantityPicker from "./QuantityPicker";
+import SellButton from "./SellButton";
 import type { Toast } from "./Toasts";
 import TownPage from "./TownPage";
 
@@ -128,14 +129,12 @@ export default function MerchantScreen({
       <p className="text-bark/70">Nothing for sale this season.</p>
     ) : (
       <ul aria-label="For sale" className="flex flex-col gap-3">
-        {stock.map(({ itemId, price }) => {
+        {stock.filter(({ itemId, price }) => price > 0 || !items.some((i) => i.itemId === itemId)).map(({ itemId, price }) => { // TOWN-4: a Trusty tool goes once you have it
           // Rule 3: up to 99 (docs/design/town.md), and never past what the Peachies pay for.
           const max = price > 0 ? Math.min(99, Math.floor(gold / price)) : 1;
           const n = countOf(itemId, Math.max(1, max));
           const tool = toolInfo(itemId); // TOWN-7: one at a time, so no choosing how many
           const have = items.find((i) => i.itemId === itemId)?.quantity ?? 0;
-          // TOWN-4: a starter only with no tool of its kind, in any tier.
-          const owned = items.some((i) => toolInfo(i.itemId)?.kind === tool?.kind && tool !== null && i.quantity >= 1);
           const single = price === 0 || tool !== null;
           return (
             <li key={itemId} className="flex flex-col gap-2 rounded-2xl bg-card p-3 shadow-sm">
@@ -143,20 +142,17 @@ export default function MerchantScreen({
                 <img src={itemIcon(itemId)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl bg-peach-100" />
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{NAMES[itemId]}</p>
-                  <p className="text-sm text-bark/70">{price === 0 ? "Starter" : tool ? peachies(price) : `${peachies(price)} each`}</p>
+                  <p className="text-sm text-bark/70">{price === 0 ? "Yours for free" : tool ? peachies(price) : `${peachies(price)} each`}</p>
                   {tool && (
                     <p className="text-sm text-bark/70">{toolLine(tool)}</p>
                   )}
                 </div>
                 {tool && price > 0 && have > 0 && <span className="shrink-0 text-sm font-semibold text-bark/70">You have {have}</span>}
-                {price === 0 &&
-                  (owned ? (
-                    <span className="text-sm font-semibold text-bark/70">You have one</span>
-                  ) : (
-                    <button type="button" disabled={locked} onClick={() => void take(itemId)} className={primary}>
-                      Take one (free)
-                    </button>
-                  ))}
+                {price === 0 && (
+                  <button type="button" disabled={locked} onClick={() => void take(itemId)} className={primary}>
+                    Take it (free)
+                  </button>
+                )}
               </div>
               {tool && price > 0 && (
                 <button type="button" disabled={locked || max < 1} onClick={() => void take(itemId, 1, true)} aria-label={`Buy ${NAMES[itemId]} for ${peachies(price)}`} className={`${primary} w-full`}>
@@ -186,12 +182,7 @@ export default function MerchantScreen({
       lines={month === "winturr" && merchant.winturr ? [...merchant.greetings, merchant.winturr] : merchant.greetings}
       onTalk={setSaid}
       random={random}
-      action={
-        <button type="button" onClick={onSell} className="flex min-h-11 min-w-11 w-full py-3 items-center justify-center gap-2 rounded-2xl bg-card font-semibold text-peach-600 shadow-sm ring-2 ring-peach-600 active:bg-peach-100">
-          <img src={itemIcon("gold")} alt="" width={28} height={28} className="h-7 w-7" />
-          Sell to {merchant.name.split(" ")[0]}
-        </button>
-      }
+      action={<SellButton name={merchant.name} onSell={onSell} />}
       tabs={[
         {
           name: "Buy",

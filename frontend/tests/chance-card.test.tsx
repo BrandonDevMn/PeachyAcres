@@ -10,7 +10,7 @@ import type { RealMonth, StageView } from "@shared/types";
 import { miningAt } from "../src/activities";
 import ActivityScreen from "../src/components/ActivityScreen";
 import Toasts from "../src/components/Toasts";
-import { buyerOf } from "../src/itemInfo";
+import { buyerOf } from "@shared/selling";
 import { setOn } from "../src/switches";
 
 // Covers docs/ux/action-screens.md ACT-2 and ACT-4, and docs/design/items.md ITEM-6.
@@ -46,19 +46,19 @@ const swing = () => screen.getByRole("button", { name: /Swing your pickaxe/ });
 describe("ACT-2: the chance in the button", () => {
   it("the skill, the tool and the stage, added up", async () => {
     mine();
-    await waitFor(() => expect(swing()).toHaveTextContent("83% chance")); // 54 + 5 + 25 − 1
+    await waitFor(() => expect(swing()).toHaveTextContent("Favorable")); // 39 + 5 + 25 − 1 = 68
   });
 
   it("this month's blessing too", async () => {
     mine({ month: 5, tool: "pickaxe", stage: at(1, 1), level: 1 });
     await waitFor(() => expect(swing()).toBeEnabled());
-    expect(swing()).toHaveTextContent("65% chance");
+    expect(swing()).toHaveTextContent("Neutral");
   });
 
   it("never below the lowest there is", async () => {
     mine({ tool: "pickaxe", stage: at(13, 1), level: 1 });
     await waitFor(() => expect(swing()).toBeEnabled());
-    expect(swing()).toHaveTextContent("5% chance");
+    expect(swing()).toHaveTextContent("Very unfavorable");
   });
 
   it("how it adds up is in the library, and there's no list of chances here", async () => {
@@ -105,10 +105,10 @@ describe("ACT-4: a hit that brings several things", () => {
   });
 });
 
-describe("GATHER-11, TOWN-2: cut jewels", () => {
-  it("have no buyer; uncut ones go to Rocky", () => {
-    expect((["amberleaf", "bloomstone", "sunburst-ruby", "frost-sapphire"] as const).map(buyerOf)).toEqual([null, null, null, null]);
-    expect((["uncut-amberleaf", "uncut-diamond", "coal", "iron-ore", "necronium-ore", "sand", "copper-ingot", "glass", "diamond"] as const).map(buyerOf)).toEqual(["rocky", "rocky", "rocky", "rocky", "rocky", null, null, null, null]);
+describe("GATHER-11, TOWN-2: jewels and what's made from the mine", () => {
+  it("cut or not, all go to Rocky", () => {
+    expect((["amberleaf", "bloomstone", "sunburst-ruby", "frost-sapphire"] as const).map(buyerOf)).toEqual(["rocky", "rocky", "rocky", "rocky"]);
+    expect((["uncut-amberleaf", "uncut-diamond", "coal", "iron-ore", "necronium-ore", "sand", "copper-ingot", "glass", "diamond"] as const).map(buyerOf)).toEqual(["rocky", "rocky", "rocky", "rocky", "rocky", "rocky", "rocky", "rocky", "rocky"]);
   });
 });
 

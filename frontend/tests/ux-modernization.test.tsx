@@ -126,7 +126,7 @@ describe("SHELL-4: the stats and Peachies", () => {
     await screen.findByRole("heading", { name: "Todos" });
     await openPlace(/Off the Hook/);
     await userEvent.click(await screen.findByRole("button", { name: "Sell to Gill" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Trout, 1" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Trout, 1, Common" }));
     await userEvent.click(await screen.findByRole("button", { name: /Sell 1/ }));
     await waitFor(() => expect(within(screen.getByRole("contentinfo")).getByTestId("hud-gold")).toHaveAccessibleName("51 gold"));
   });

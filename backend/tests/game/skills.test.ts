@@ -15,11 +15,11 @@ const dice = (...values: number[]) => {
   return () => values[i++ % values.length]!;
 };
 
-describe("SKILL-1, SKILL-4: six skills, level 1, 0 XP, 55%", () => {
+describe("SKILL-1, SKILL-4: six skills, level 1, 0 XP, 40%", () => {
   it("lists them and starts them at level 1", () => {
     expect(SKILL_IDS).toEqual(["fishing", "mining", "foraging", "farming", "ranching", "combat"]);
-    expect(skillView("mining", 0)).toEqual({ skill: "mining", level: 1, xp: 0, xpToNext: 100, chance: 55 });
-    expect(BASE_CHANCE).toBe(54);
+    expect(skillView("mining", 0)).toEqual({ skill: "mining", level: 1, xp: 0, xpToNext: 100, chance: 40 });
+    expect(BASE_CHANCE).toBe(39);
     expect(isSkillId("ranching")).toBe(true);
     expect(isSkillId("cooking")).toBe(false);
   });
@@ -39,28 +39,28 @@ describe("SKILL-3, SKILL-4: levels and chance", () => {
     }
   });
 
-  it("the chance is 54 + level, at most 100", () => {
-    expect([1, 2, 10, 41, 80].map((l) => chanceOf(l))).toEqual([55, 56, 64, 95, 100]);
-    expect([1, 2, 41].map((l) => successFrom(l))).toEqual([46, 45, 6]);
+  it("the chance is 39 + level, at most 100", () => {
+    expect([1, 2, 10, 41, 80].map((l) => chanceOf(l))).toEqual([40, 41, 49, 80, 100]);
+    expect([1, 2, 41].map((l) => successFrom(l))).toEqual([61, 60, 21]);
   });
 
   it("shows XP into the level, and says when an action levels up", () => {
-    expect(skillView("fishing", 120)).toEqual({ skill: "fishing", level: 2, xp: 20, xpToNext: 200, chance: 56 });
-    expect(skillGain("fishing", 90, 100)).toEqual({ skill: "fishing", level: 2, xp: 0, xpToNext: 200, chance: 56, leveledUp: true });
+    expect(skillView("fishing", 120)).toEqual({ skill: "fishing", level: 2, xp: 20, xpToNext: 200, chance: 41 });
+    expect(skillGain("fishing", 90, 100)).toEqual({ skill: "fishing", level: 2, xp: 0, xpToNext: 200, chance: 41, leveledUp: true });
     expect(skillGain("fishing", 100, 110).leveledUp).toBe(false);
   });
 });
 
 describe("SKILL-4: the gathers, Ranching and Run use the skill", () => {
-  it("SKILL-10: with a Wooden tool level 2 finds on a d100 of 45; level 1 doesn't", () => {
+  it("SKILL-10: with a Wooden tool level 2 finds on a d100 of 60; level 1 doesn't", () => {
     const go = (gather: "fishing" | "mining" | "foraging", level: number) =>
-      gather === "fishing" ? (rollCast(dice(44), { month: 12, season: "sprong", level, pole: bestTool("fishing-pole", ["fishing-pole"])! }).caught ? 1 : 0) : rollGo(dice(44), { gather, at: { world: 1, stage: 1 }, harder: 0, month: 12, level, tool: bestTool("axe", ["axe"])! }).finds.length;
+      gather === "fishing" ? (rollCast(dice(59), { month: 12, season: "sprong", level, pole: bestTool("fishing-pole", ["fishing-pole"])! }).caught ? 1 : 0) : rollGo(dice(59), { gather, at: { world: 1, stage: 1 }, harder: 0, month: 12, level, tool: bestTool("axe", ["axe"])! }).finds.length;
     for (const gather of ["fishing", "mining", "foraging"] as const) expect([go(gather, 2), go(gather, 1)]).toEqual([1, 0]);
   });
 
-  it("a fed animal at Ranching level 2 gives on 45; unfed never", () => {
-    expect(milkRoll(dice(44), true, 2)).toEqual({ d100: 45, milk: true });
-    expect(milkRoll(dice(44), true)).toEqual({ d100: 45, milk: false });
+  it("a fed animal at Ranching level 2 gives on 60; unfed never", () => {
+    expect(milkRoll(dice(59), true, 2)).toEqual({ d100: 60, milk: true });
+    expect(milkRoll(dice(59), true)).toEqual({ d100: 60, milk: false });
     expect(milkRoll(dice(99), false, 80).milk).toBe(false);
   });
 
@@ -70,10 +70,10 @@ describe("SKILL-4: the gathers, Ranching and Run use the skill", () => {
 });
 
 describe("SKILL-5: blessings add up", () => {
-  it("March fishing at level 3 is 67% (from 34)", () => {
-    expect(findFrom("fishing", 3, 3)).toBe(34);
-    expect(findFrom("fishing", 4, 3)).toBe(44);
-    expect(findFrom("mining", 5)).toBe(36);
+  it("March fishing at level 3 is 52% (from 49)", () => {
+    expect(findFrom("fishing", 3, 3)).toBe(49);
+    expect(findFrom("fishing", 4, 3)).toBe(59);
+    expect(findFrom("mining", 5)).toBe(51);
     expect(findFrom("mining", 5, 60)).toBe(1); // never above 100%
   });
 });

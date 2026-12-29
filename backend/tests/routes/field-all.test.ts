@@ -50,7 +50,7 @@ describe("FARM-8, FARM-10: Water all brings the fruit", () => {
     await grow(farmId, [4], 3, 4); // sprouted today: no roll
     await grow(farmId, [5], 9, 3); // missed yesterday: no roll
     // Slot by slot: a fruit, a miss, a fruit; a fruit, a miss.
-    const b = await body(await all(cookie, "water", createApp(() => NOW, picks(99, 0, 99, 45, 44))));
+    const b = await body(await all(cookie, "water", createApp(() => NOW, picks(99, 0, 99, 60, 59))));
     expect(b).toMatchObject({ slots: 7, crops: 3, fruit: [{ itemId: "strawberry", quantity: 2 }, { itemId: "thistle", quantity: 1 }] });
     expect([await qty(farmId, "strawberry"), await qty(farmId, "thistle")]).toEqual([5, 1]);
     expect(b.plots.flatMap((p) => p.slots).filter((s) => (s as { fruited?: boolean }).fruited)).toHaveLength(3);

@@ -1,13 +1,15 @@
 import { peachies } from "@shared/money";
 import { balance } from "@shared/balance";
-import { type InventoryItem, itemName, nameFor } from "@shared/items";
+import { type InventoryItem, itemName, nameFor, medalOf } from "@shared/items";
 import { type OwnedTool, toolInfo } from "@shared/tools";
+import FullScreen, { FullScreenButton } from "./FullScreen";
 import Tabs from "./Tabs";
+import Tank from "./Tank";
 import type { GuildProfile, GuildView, GuildsResponse } from "@shared/types";
 import { type ReactNode, useEffect, useState } from "react";
 import { type GuildAnswer, createGuild, getGuild, getGuildProfile, getGuilds, joinGuild, leaveGuild, moveChest, newGuildCode, removeMember } from "../api";
 import { BUDDY } from "../guilds";
-import { farmIcon, itemIcon, personIcon } from "../icons";
+import { farmIcon, itemIcon, menuIcon, personIcon } from "../icons";
 import { type Thing, isOneOf, nameOf, thingKey } from "../enchanted";
 import { useMyTools } from "../myTools";
 import { SKILL_NAME, skillIcon } from "../skills";
@@ -189,8 +191,8 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
   }, [guildId]);
 
   const myTools = useMyTools(bag);
-  // GUILD-9: Wooden tools can't go in, nor what's being worn (AVATAR-28).
-  const mine = useSpare(bag ?? []).filter((i) => toolInfo(i.itemId)?.tier !== "wooden");
+  // GUILD-9, GUILD-11: Trusty tools and Medals can't go in, nor what's being worn (AVATAR-28).
+  const mine = useSpare(bag ?? []).filter((i) => !toolInfo(i.itemId)?.lasting && !medalOf(i.itemId));
   if (!guild) return <Waiting>Knocking on the clubhouse door…</Waiting>;
 
   /** Runs one action; a refusal shows the server's words and reads the guild again. */
@@ -422,7 +424,7 @@ export function GuildScreen({ guildId, bag, openTab, onMember, onLeft, onItems, 
 }
 
 /** GUILDUI-6: a member's profile: card, skills, farm and Bag, to look at; and a gift for them (GUILDUI-9). */
-export function GuildMemberScreen({ guildId, memberId, bag, onLeft, onItems, onToast, onOffline }: Common & { guildId: string; memberId: string; bag: InventoryItem[] | null; onLeft: () => void }) {
+export function GuildMemberScreen({ guildId, memberId, bag, openTab, onAquarium, onLeft, onItems, onToast, onOffline }: Common & { guildId: string; memberId: string; bag: InventoryItem[] | null; /** Farm, coming back from their aquarium. */ openTab?: string; onAquarium?: (tank: MemberTank) => void; onLeft: () => void }) {
   const [them, setThem] = useState<GuildProfile | null>(null);
   useEffect(() => {
     getGuildProfile(guildId, memberId)
@@ -434,48 +436,98 @@ export function GuildMemberScreen({ guildId, memberId, bag, onLeft, onItems, onT
   const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm">
-        <AvatarHead avatar={them.avatar} armor={them.armor} className="h-24 w-24 rounded-2xl" />
-        <div className="min-w-0">
-          <p className="font-rounded text-xl font-bold">{them.userName}</p>
-          <p className="text-bark/80">Level {them.level}</p>
-        </div>
+      {/* GUILDUI-6 */}
+      <Tabs
+        label={them.userName}
+        start={openTab}
+        tabs={[
+          {
+            name: "Farmer",
+            content: (
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm">
+                  <AvatarHead avatar={them.avatar} armor={them.armor} className="h-24 w-24 rounded-2xl" />
+                  <div className="min-w-0">
+                    <p className="font-rounded text-xl font-bold">{them.userName}</p>
+                    <p className="text-bark/80">Level {them.level}</p>
+                  </div>
+                </div>
+                {!them.you && <GiftSheet guildId={guildId} memberId={memberId} name={them.userName} bag={bag} onItems={onItems} onToast={onToast} onOffline={onOffline} />}
+                <section aria-labelledby="their-skills" className={card}>
+                  <h2 id="their-skills" className={heading}>
+                    Skills
+                  </h2>
+                  <ul className="grid grid-cols-2 gap-2">
+                    {them.skills.map((s) => (
+                      <li key={s.skill} className="flex items-center gap-2 text-sm">
+                        <img src={skillIcon(s.skill)} alt="" width={32} height={32} className="h-8 w-8 rounded-lg bg-peach-100" />
+                        <span>
+                          <span className="font-semibold">{SKILL_NAME[s.skill]}</span> · {s.level}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <section aria-labelledby="their-bag" className={card}>
+                  <h2 id="their-bag" className={heading}>
+                    Bag
+                  </h2>
+                  {them.items.length === 0 ? <p className="text-bark/70">Nothing in it.</p> : <Inventory label="Their Bag" items={them.items} card={(item, closed) => <ItemCard item={item} onClosed={closed} />} />}
+                </section>
+              </div>
+            ),
+          },
+          {
+            name: "Farm",
+            content: (
+              <div className="flex flex-col gap-4">
+                <section aria-labelledby="their-farm" className={card}>
+                  <h2 id="their-farm" className={`${heading} flex items-center gap-2`}>
+                    {them.farm && <img src={farmIcon(them.farm.iconId)} alt="" width={40} height={40} className="h-10 w-10 rounded-xl bg-peach-100" />}
+                    {them.farm?.name ?? "No farm yet"}
+                  </h2>
+                  <ul className="text-sm">
+                    <li>Day {them.dayCount + 1} on the farm</li>
+                    <li>{count(them.plots, "plot")}</li>
+                    <li>{count(them.barns, "barn")} · {count(them.cows, "cow")}</li>
+                    <li>{count(them.coops, "coop")} · {count(them.chickens, "chicken")}</li>
+                    <li>{count(them.dogs, "dog")}</li>
+                  </ul>
+                </section>
+                {them.aquarium && (
+                  <button type="button" onClick={() => onAquarium?.({ name: them.userName, ...them.aquarium! })} className={`${primary} flex items-center justify-center gap-2`}>
+                    <img src={menuIcon("aquarium")} alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
+                    Visit aquarium
+                  </button>
+                )}
+              </div>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+export type MemberTank = { name: string } & NonNullable<GuildProfile["aquarium"]>;
+/** GUILDUI-10: a guildmate's tank, only to look at. */
+export function GuildAquariumScreen({ tank: { name, fish, capacity } }: { tank: MemberTank }) {
+  const [full, setFull] = useState(false);
+  const whose = `${name}${name.endsWith("s") ? "'" : "'s"}`;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <p className="text-center font-semibold tabular-nums text-bark/80">
+        {fish.length} of {capacity} fish
+      </p>
+      <div className="relative min-h-40 flex-1">
+        <Tank fish={fish} whose={whose} paused={full} />
+        <FullScreenButton onClick={() => setFull(true)} />
       </div>
-      {!them.you && <GiftSheet guildId={guildId} memberId={memberId} name={them.userName} bag={bag} onItems={onItems} onToast={onToast} onOffline={onOffline} />}
-      <section aria-labelledby="their-farm" className={card}>
-        <h2 id="their-farm" className={`${heading} flex items-center gap-2`}>
-          {them.farm && <img src={farmIcon(them.farm.iconId)} alt="" width={40} height={40} className="h-10 w-10 rounded-xl bg-peach-100" />}
-          {them.farm?.name ?? "No farm yet"}
-        </h2>
-        <ul className="text-sm">
-          <li>Day {them.dayCount + 1} on the farm</li>
-          <li>{count(them.plots, "plot")}</li>
-          <li>{count(them.barns, "barn")} · {count(them.cows, "cow")}</li>
-          <li>{count(them.coops, "coop")} · {count(them.chickens, "chicken")}</li>
-          <li>{count(them.dogs, "dog")}</li>
-        </ul>
-      </section>
-      <section aria-labelledby="their-skills" className={card}>
-        <h2 id="their-skills" className={heading}>
-          Skills
-        </h2>
-        <ul className="grid grid-cols-2 gap-2">
-          {them.skills.map((s) => (
-            <li key={s.skill} className="flex items-center gap-2 text-sm">
-              <img src={skillIcon(s.skill)} alt="" width={32} height={32} className="h-8 w-8 rounded-lg bg-peach-100" />
-              <span>
-                <span className="font-semibold">{SKILL_NAME[s.skill]}</span> · {s.level}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section aria-labelledby="their-bag" className={card}>
-        <h2 id="their-bag" className={heading}>
-          Bag
-        </h2>
-        {them.items.length === 0 ? <p className="text-bark/70">Nothing in it.</p> : <Inventory label="Their Bag" items={them.items} card={(item, closed) => <ItemCard item={item} onClosed={closed} />} />}
-      </section>
+      {full && (
+        <FullScreen label={`${whose} aquarium, full screen`} onClose={() => setFull(false)}>
+          <Tank fish={fish} whose={whose} full />
+        </FullScreen>
+      )}
     </div>
   );
 }

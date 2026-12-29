@@ -1,20 +1,17 @@
-import { balance } from "@shared/balance";
 import { FISH_SET_IDS, FISHE_DEX, type FishId, type FishSet, numberText, rarityOf, setOf } from "@shared/fish";
 import { itemName } from "@shared/items";
-import { peachies } from "@shared/money";
 import { MONTH_NAMES } from "@shared/months";
 import { type CSSProperties, useEffect, useState, useSyncExternalStore } from "react";
 import { getFish } from "../api";
 import { itemIcon } from "../icons";
 import { known, onKnown, remember } from "../known";
 import { RARITY_COLOR, RARITY_NAME } from "../rarity";
-import { lineFor } from "../wiki/lines";
+import { type FishFact, FishFacts, FishLine, Rarity, factsOf, setName } from "./FishFacts";
 import Sheet from "./Sheet";
 
 // The Fishe-dex, docs/ux/fishe-dex.md: every fish, filled in as they're found.
 
 type Season = Exclude<FishSet, "core">;
-const setName = (set: FishSet) => (set === "core" ? "Core" : MONTH_NAMES[set]);
 const SECTIONS = FISH_SET_IDS.map((set) => ({ set, fish: FISHE_DEX.filter((f) => setOf(f) === set) as FishId[] }));
 const SHOWING = ["All", "Missing", "In the pond now"] as const;
 type Showing = (typeof SHOWING)[number];
@@ -24,27 +21,11 @@ function Picture({ fish, had, size }: { fish: FishId; had: boolean; size: string
   return <img src={itemIcon(fish)} alt="" draggable={false} className={`${size} [image-rendering:pixelated] ${had ? "" : "dex-shape"}`} />;
 }
 
-function Rarity({ fish }: { fish: FishId }) {
-  const rarity = rarityOf(fish)!;
-  return (
-    <span className="inline-flex items-center gap-1.5 font-semibold">
-      <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: RARITY_COLOR[rarity] }} />
-      {RARITY_NAME[rarity]}
-    </span>
-  );
-}
-
-const Line = ({ fish }: { fish: FishId }) => <p className="flex min-h-12 items-center justify-center italic">{lineFor(`item:${fish}`)}</p>;
-
 /** DEX-5: one fish, with the way to the ones beside it on the page. */
 function Entry({ fish, had, order, onTurn, onClosed }: { fish: FishId; had: boolean; order: readonly FishId[]; onTurn: (to: FishId) => void; onClosed: () => void }) {
   const at = order.indexOf(fish);
   const set = setOf(fish)!;
-  const facts: [string, React.ReactNode][] = [
-    ["Rarity", <Rarity key="rarity" fish={fish} />],
-    had ? ["Set", setName(set)] : ["In the pond", set === "core" ? "All year" : `Only in ${setName(set)}`],
-    ...(had ? ([["Gill pays", peachies(balance.shops.buys.gill[fish])]] as [string, React.ReactNode][]) : []),
-  ];
+  const facts: FishFact[] = had ? factsOf(fish) : [["Rarity", <Rarity key="rarity" fish={fish} />], ["In the pond", set === "core" ? "All year" : `Only in ${setName(set)}`]];
   const arrow = (label: string, sign: string, to: FishId | undefined) => (
     <button type="button" aria-label={label} disabled={!to} onClick={() => to && onTurn(to)} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-peach-100 text-2xl font-bold text-peach-600 active:opacity-70 disabled:opacity-40">
       <span aria-hidden="true">{sign}</span>
@@ -64,16 +45,9 @@ function Entry({ fish, had, order, onTurn, onClosed }: { fish: FishId; had: bool
           <div aria-live="polite">
             <p className="mt-3 text-sm font-semibold tabular-nums text-bark/70">No. {numberText(fish)}</p>
             <h2 id="dex-entry" className="font-rounded text-xl font-bold">{had ? itemName(fish) : "???"}</h2>
-            {had ? <Line fish={fish} /> : <p className="flex min-h-12 items-center justify-center">You haven't found this one yet.</p>}
+            {had ? <FishLine fish={fish} /> : <p className="flex min-h-12 items-center justify-center">You haven't found this one yet.</p>}
           </div>
-          <dl className="mt-2 flex min-h-24 flex-col gap-1 text-left">
-            {facts.map(([what, value]) => (
-              <div key={what} className="flex justify-between gap-3 border-t border-bark/10 pt-1">
-                <dt className="text-bark/70">{what}</dt>
-                <dd className="font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <FishFacts facts={facts} />
           <button type="button" onClick={close} autoFocus className="mt-4 min-h-11 w-full rounded-xl border-2 border-peach-600 bg-white px-6 font-semibold text-peach-600">
             Close
           </button>
@@ -99,7 +73,7 @@ export function FirstFish({ fish, onClosed }: { fish: FishId; onClosed: () => vo
             <h2 id="first-fish" className="font-rounded text-2xl font-bold">{itemName(fish)}</h2>
             <p className="font-semibold text-orchard">Added to your Fishe-dex!</p>
             <Rarity fish={fish} />
-            <Line fish={fish} />
+            <FishLine fish={fish} />
           </div>
           <button type="button" onClick={close} className="mt-3 min-h-11 w-full rounded-xl bg-peach-600 px-6 font-semibold text-white active:bg-peach-500">
             Close

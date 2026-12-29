@@ -49,7 +49,7 @@ fights and shops in their place, and the townspeople are made from the same piec
   the player owns, a picture of a farmer wearing it and its name; one is enough to wear it. Shirts, pants and shoes are always worn, the rest can be None. The
   server refuses what they don't own (409 `not_owned`), and the tab says so.
 - **AVATAR-28** Clothes are in the Bag too, under a Clothes chip. They can be mailed, put in a guild chest or thrown away (ITEM-7), but not the last one of
-  something being worn (409 `being_worn`): it isn't offered, and its card says "You're wearing it". An admin can't take it off either. Nobody buys them.
+  something being worn (409 `being_worn`): it isn't offered, and its card says "You're wearing it". An admin can't take it off either. Taylor buys them back (TOWN-10).
   *Why:* giving away the pants they have on would leave a farmer with none.
 - **AVATAR-19** Headwear is one thing at a time: the Straw, Rain and Wizard Hats, the Aviator and Captain's Caps, Goggles or the Jack-o'-lantern. A hat sits on the hair: its near brim in front, its far brim behind the head, a shadow under it, and no hair
   above it. Goggles lie on the hair and hide nothing. A mask, the Jack-o'-lantern, replaces the head: no hair, face, beard, glasses, eyes or blink.

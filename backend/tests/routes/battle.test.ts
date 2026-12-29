@@ -348,13 +348,14 @@ describe("COMBAT-16: armor", () => {
   it("breaks on its last use, together with a Sword on its last", async () => {
     const app = arena(99, 1, 0, 3);
     const { cookie, farmId } = await fighter(app);
-    await wearing(farmId, "armor");
+    await wearing(farmId, "stone-armor");
+    await env.DB.prepare("update inventory set item_id = 'stone-sword' where farm_id = ? and item_id = 'sword'").bind(farmId).run();
     const b = await putInBattle(farmId);
     await turn(app, cookie, b, "attack"); // both have rows now
     await env.DB.prepare("update tools set uses_left = 1 where farm_id = ?").bind(farmId).run();
     const last = (await (await turn(app, cookie, { id: b.id, turn: 1 }, "attack")).json()) as Turn & { broke?: string; brokeToo?: string };
-    expect([last.broke, last.brokeToo]).toEqual(["sword", "armor"]);
-    expect(await env.DB.prepare("select 1 from inventory where farm_id = ? and item_id in ('sword', 'armor')").bind(farmId).first()).toBeNull();
+    expect([last.broke, last.brokeToo]).toEqual(["stone-sword", "stone-armor"]);
+    expect(await env.DB.prepare("select 1 from inventory where farm_id = ? and item_id in ('stone-sword', 'stone-armor')").bind(farmId).first()).toBeNull();
   });
 });
 

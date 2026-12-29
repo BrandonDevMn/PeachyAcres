@@ -1,11 +1,11 @@
 import { peachies } from "@shared/money";
 import { type BagItemId, type InventoryItem, itemName } from "@shared/items";
 import { enchanted } from "@shared/magic";
-import type { OwnedTool } from "@shared/tools";
+import { type OwnedTool, toolInfo } from "@shared/tools";
 import type { ReactNode } from "react";
 import { itemIcon } from "../icons";
-import { buyerOf } from "../itemInfo";
-import { compare, doesOf, gradeOf, kindName, placeOf, priceOf, usedIn } from "../inventory";
+import { buyerOf, priceOf } from "@shared/selling";
+import { compare, doesOf, gradeOf, kindName, placeOf, usedIn } from "../inventory";
 import { type Thing, isOneOf, nameOf } from "../enchanted";
 import { ownInfo } from "../myTools";
 import { RARITY_COLOR } from "../rarity";
@@ -20,7 +20,9 @@ import Tabs, { type Tab } from "./Tabs";
 /** "Gill pays 15 Peachies each", or null when nobody buys it. */
 export function priceLine(id: BagItemId): string | null {
   const price = priceOf(id);
-  return price === null ? null : `${firstName(buyerOf(id)!)} pays ${peachies(price)} each`;
+  if (price === null) return null;
+  const tool = toolInfo(id);
+  return `${firstName(buyerOf(id)!)} pays ${peachies(price)} ${tool ? "for a new one, less for a worn one, and nothing more for a rune" : "each"}`;
 }
 
 /** "Fish · Uncommon" on a soft patch; a rarity has its own color too (DS-18: the word says it). */
@@ -61,7 +63,7 @@ export default function ItemCard({ item, count = true, inUse, yours, bag, onClos
   const about = (
     <div className="flex flex-col gap-1.5">
       {does && <p data-testid="item-does" className="font-semibold">{does}</p>}
-      {id !== "gold" && <p data-testid="item-origin">{placeOf(id)}</p>}
+      <p data-testid="item-origin">{id === "gold" ? "Spend them in town and on your farm. You can send them to a guildmate or put them in a guild's chest" : placeOf(id)}</p>
       {price && <p data-testid="item-price">{price}</p>}
     </div>
   );

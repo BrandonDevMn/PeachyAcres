@@ -62,11 +62,11 @@ describe("FISH-2, FISH-4: a cast's rolls", () => {
   };
 
   it("bites or not, then the rarity, then the fish; a miss rolls only once", () => {
-    const hit = rolls(46, 80000, 2);
-    expect(rollCast(hit, { month: 12, season: "sprong", level: 1, pole: WOODEN })).toEqual({ d100: 46, caught: { fish: "buttermilk-catfish", rarity: "uncommon" } });
+    const hit = rolls(61, 80000, 2);
+    expect(rollCast(hit, { month: 12, season: "sprong", level: 1, pole: WOODEN })).toEqual({ d100: 61, caught: { fish: "buttermilk-catfish", rarity: "uncommon" } });
     expect(hit.sides).toEqual([100, RARITY_SIDES, 10]); // 5 of Core's and 5 of Spring's
-    const miss = rolls(45);
-    expect(rollCast(miss, { month: 12, season: "sprong", level: 1, pole: WOODEN })).toEqual({ d100: 45, caught: null });
+    const miss = rolls(60);
+    expect(rollCast(miss, { month: 12, season: "sprong", level: 1, pole: WOODEN })).toEqual({ d100: 60, caught: null });
     expect(miss.sides).toEqual([100]);
   });
 
@@ -79,7 +79,7 @@ describe("FISH-2, FISH-4: a cast's rolls", () => {
     const seen = Object.fromEntries(RARITIES.map((r) => [r, 0])) as Record<string, number>;
     for (let roll = 1; roll <= RARITY_SIDES; roll++) seen[rarityAt(roll, 1.25)]!++;
     expect(seen).toEqual({ common: 46575, uncommon: 35000, rare: 16250, epic: 1875, legendary: 250, mythic: 50 });
-    const cast = (rune: "fortune-3" | null) => rollCast(rolls(100, 99930, 1), { month: 12, season: "sprong", level: 1, pole: enchanted("fishing-pole", rune)! }).caught!.rarity;
+    const cast = (rune: "fortune-3" | null) => rollCast(rolls(100, 99930, 1), { month: 12, season: "sprong", level: 1, pole: enchanted("stone-fishing-pole", rune)! }).caught!.rarity;
     expect([cast(null), cast("fortune-3")]).toEqual(["legendary", "mythic"]);
   });
 
@@ -109,7 +109,7 @@ describe("FISH-6: the sets", () => {
   it("Gill pays the same for every fish of a rarity", () => {
     const pay = RARITIES.map((r) => [...new Set(FISH_BY_RARITY[r].map((id) => balance.shops.buys.gill[id]))]);
     expect(pay).toEqual([[10], [30], [80], [200], [1000], [5000]]);
-    expect(Object.keys(balance.shops.buys.gill).sort()).toEqual([...FISH].sort());
+    expect(Object.keys(balance.shops.buys.gill)).toEqual(expect.arrayContaining([...FISH]));
   });
 
   it("each season's own old fish and Aurora Ray are in their seasons", () => {

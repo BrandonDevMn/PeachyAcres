@@ -2,16 +2,17 @@ import { canThrowAway } from "@shared/discards";
 import { foodInfo, isDrink, noUse } from "@shared/food";
 import { type InventoryItem, type ItemId, itemName, nameFor } from "@shared/items";
 import { peachies } from "@shared/money";
+import { type BuyerId, buyerOf, priceOf } from "@shared/selling";
 import { type OwnedTool, toolInfo } from "@shared/tools";
 import type { PlayerStats } from "@shared/types";
 import { useEffect, useState } from "react";
 import { eatItem, getInventory, pickTool, sellTo, takeInventory, throwAway } from "../api";
 import { itemIcon, personIcon } from "../icons";
-import { buyerOf, categoryOf, gainText } from "../itemInfo";
-import { priceOf } from "../inventory";
+import { gainText } from "../itemInfo";
+import { worthOf } from "../inventory";
 import { type Thing, isOneOf, nameOf, thingKey } from "../enchanted";
 import { inUse, useMyTools } from "../myTools";
-import { SHOPKEEPERS, type ShopId } from "../shopkeepers";
+import { BUYERS, firstName } from "../shopkeepers";
 import { useSpare } from "./AvatarScenes";
 import ConfirmDialog from "./ConfirmDialog";
 import HowMany from "./HowMany";
@@ -42,7 +43,7 @@ export default function BagScreen({
   onOffline: () => void;
   onItems?: (items: InventoryItem[]) => void;
   /** BAG-11: opened from this shop, so only what it buys. */
-  buyer?: ShopId;
+  buyer?: BuyerId;
   /** BAG-8: for eating. */
   stats?: PlayerStats;
   inBattle?: boolean;
@@ -54,6 +55,8 @@ export default function BagScreen({
   /** The server's words, for the item they were about. */
   const [refusal, setRefusal] = useState<{ itemId: string; text: string } | null>(null);
   const [tossing, setTossing] = useState<string | null>(null);
+  /** BAG-12: a tool about to be sold. */
+  const [selling, setSelling] = useState<OwnedTool | null>(null);
   const [asking, setAsking] = useState<{ item: InventoryItem; n: number; tool?: OwnedTool } | null>(null);
   const myTools = useMyTools(items);
   const spare = useSpare(items ?? []);
@@ -83,9 +86,9 @@ export default function BagScreen({
       </ul>
     );
   }
-  // BAG-2: Peachies show in the footer, not as a tile.
-  const things = items.filter((i) => (buyer ? buyerOf(i.itemId) === buyer : categoryOf(i.itemId) !== null));
-  if (things.length === 0) return <p className="pt-5 text-center text-stone-600">{buyer ? SHOPKEEPERS[buyer].empty : "Your backpack is empty."}</p>;
+  // BAG-2, BAG-11.
+  const things = buyer ? items.filter((i) => buyerOf(i.itemId) === buyer) : items;
+  if (things.length === 0) return <p className="pt-5 text-center text-stone-600">{buyer ? BUYERS[buyer].empty : "Your backpack is empty."}</p>;
 
   const run = async (itemId: string, action: () => Promise<string | null>) => {
     if (busy) return;
@@ -145,23 +148,23 @@ export default function BagScreen({
     );
   };
   /** BAG-10: sold from here, at the shop's price. */
-  const sell = (item: InventoryItem, buyer: ShopId, n: number) =>
+  const sell = (item: { itemId: string }, buyer: BuyerId, n: number, tool?: OwnedTool) =>
     run(item.itemId, async () => {
-      const answer = await sellTo(buyer, { itemId: item.itemId as ItemId, quantity: n });
+      const answer = await sellTo(buyer, { itemId: item.itemId as ItemId, quantity: n, ...(tool && { toolId: tool.id }) });
       if (answer.kind !== "sold") {
         setItems(await getInventory()); // it changed elsewhere: show what's really there
-        return "You don't have that many.";
+        return answer.message;
       }
       setItems(answer.sale.items);
-      onToast?.({ icon: personIcon(SHOPKEEPERS[buyer].portrait), text: `+${peachies(answer.sale.goldEarned)}`, says: SHOPKEEPERS[buyer].catchphrase });
+      onToast?.({ icon: personIcon(BUYERS[buyer].portrait), text: `+${peachies(answer.sale.goldEarned)}`, says: BUYERS[buyer].catchphrase });
       return null;
     });
-  const sellButton = (item: InventoryItem) => {
+  const sellButton = (item: InventoryItem, loose: number) => {
     const to = buyerOf(item.itemId);
-    if (!to) return null;
+    if (!to || loose < 1) return null; // AVATAR-28
     return (
       // What's left starts at 1 again.
-      <HowMany key={item.quantity} max={item.quantity} name={itemName(item.itemId)}>
+      <HowMany key={loose} max={loose} name={itemName(item.itemId)}>
         {(n) => (
           <button type="button" disabled={busy || n === null} onClick={() => void sell(item, to, n!)} className={foodInfo(item.itemId) ? secondary : primary}>
             Sell{n === null ? "" : ` ${n.toLocaleString("en-US")} for ${peachies(n * priceOf(item.itemId)!)}`}
@@ -179,6 +182,18 @@ export default function BagScreen({
         Use
       </button>
     );
+  /** BAG-12: a tool sells for the uses it has left. */
+  const sellTool = (t: OwnedTool) => {
+    const price = worthOf(t);
+    return (
+      price !== null &&
+      !inBattle && (
+        <button type="button" disabled={busy} onClick={() => setSelling(t)} className={secondary}>
+          Sell for {peachies(price)}
+        </button>
+      )
+    );
+  };
   const tossTool = (item: InventoryItem, t: OwnedTool) =>
     canThrowAway(item.itemId) &&
     !inBattle && (
@@ -210,6 +225,7 @@ export default function BagScreen({
                 several && (
                   <>
                     {useButton(t, secondary)}
+                    {sellTool(t)}
                     {tossTool(item, t)}
                   </>
                 )
@@ -227,10 +243,11 @@ export default function BagScreen({
             {tool ? (
               <>
                 {only?.inUse && <p className="text-sm font-semibold text-orchard">In use</p>}
-                {several && <p className="text-sm text-bark/80">Use or throw one away under Yours.</p>}
+                {several && <p className="text-sm text-bark/80">Use, sell or throw one away under Yours.</p>}
                 {only && (
                   <div className="flex gap-2">
                     {useButton(only, primary)}
+                    {sellTool(only)}
                     {tossTool(item, only)}
                   </div>
                 )}
@@ -239,7 +256,7 @@ export default function BagScreen({
               <>
                 {loose < item.quantity && <p className="text-sm font-semibold text-orchard">You're wearing it</p>}
                 {eatButton(item)}
-                {sellButton(item)}
+                {tossing !== item.itemId && sellButton(item, loose)}
                 {canThrowAway(item.itemId) &&
                   loose > 0 &&
                   !inBattle &&
@@ -267,7 +284,20 @@ export default function BagScreen({
 
   return (
     <>
-      <Inventory label={buyer ? SHOPKEEPERS[buyer].listLabel : "Your items"} items={things} selling={!buyer} buyer={buyer} tools={myTools} card={card} />
+      <Inventory label={buyer ? BUYERS[buyer].listLabel : "Your items"} items={things} selling={!buyer} buyer={buyer} tools={myTools} card={card} />
+      {selling && (
+        <ConfirmDialog
+          title={`Sell your ${nameOf(selling)} for ${peachies(worthOf(selling)!)}?`}
+          text={`${usesText(selling)}. ${selling.rune ? `Its rune goes with it, and ${firstName(buyerOf(selling.itemId)!)} pays nothing more for one. ` : ""}You can't get it back.`}
+          confirmLabel="Sell"
+          cancelLabel="Keep"
+          onConfirm={() => {
+            setSelling(null);
+            void sell(selling, buyerOf(selling.itemId)!, 1, selling);
+          }}
+          onCancel={() => setSelling(null)}
+        />
+      )}
       {/* BAG-9: asks again, in red. */}
       {asking && (
         <ConfirmDialog

@@ -33,7 +33,7 @@ export const inUse = (kind: ToolKind, tools: readonly OwnedTool[] | null): Owned
 export const ownsAny = (kind: ToolKind, tools: readonly OwnedTool[] | null): boolean | null => (tools ? ofKind(kind, tools).length > 0 : null);
 /** What a tool of theirs is, with its enchantment (MAGIC-4). */
 export const ownInfo = (tool: OwnedTool): Tool => enchanted(tool.itemId, tool.rune)!;
-/** SKILL-16: energy for one use of the tool in use; the Wooden one's with none. */
+/** SKILL-16: energy for one use of the tool in use; the Trusty one's with none. */
 export const energyFor = (kind: ToolKind, tools: readonly OwnedTool[] | null): number => {
   const tool = inUse(kind, tools);
   return (tool ? ownInfo(tool) : toolsOf(kind)[0]!).energyPerGo;

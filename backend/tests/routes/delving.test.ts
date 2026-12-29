@@ -63,13 +63,13 @@ describe("DELVE-2 to DELVE-4: down the dungeon", () => {
 describe("COMBAT-15: who goes first", () => {
   it("the monster attacks at once when it wins the roll: health, armor and the answer say so", async () => {
     const p = await delver(cave(2, 0, 19, 1, 0, 3)); // a weak hit for 4
-    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'armor', 1)").bind(p.farmId).run();
+    await env.DB.prepare("insert into inventory (farm_id, item_id, quantity) values (?, 'stone-armor', 1)").bind(p.farmId).run();
     const body = (await (await p.delve()).json()) as DelveFightResponse;
-    expect(body.events).toEqual([{ type: "initiative", you: 2, enemy: 20, first: "enemy" }, { type: "enemy_hit", amount: 3, move: "big-swat" }]);
+    expect(body.events).toEqual([{ type: "initiative", you: 2, enemy: 20, first: "enemy" }, { type: "enemy_hit", amount: 2, move: "big-swat" }]);
     expect(body.battle).toMatchObject({ turn: 0, status: "active" });
-    expect(body.stats).toMatchObject({ energy: { current: 990 }, health: { current: 7 } });
-    expect(body.tools!.find((t) => t.itemId === "armor")).toMatchObject({ usesLeft: 99 });
-    expect(await p.stats()).toEqual({ energy: 990, health: 7 });
+    expect(body.stats).toMatchObject({ energy: { current: 990 }, health: { current: 8 } });
+    expect(body.tools!.find((t) => t.itemId === "stone-armor")).toMatchObject({ usesLeft: 149 });
+    expect(await p.stats()).toEqual({ energy: 990, health: 8 });
   });
 
   it("COMBAT-10: it can be over at once", async () => {

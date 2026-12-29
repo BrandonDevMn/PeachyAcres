@@ -55,9 +55,9 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       rarity: "common", // FISH-3
       first: true, // FISH-10
       stats: { energy: { current: 940, max: 1000 }, health: { current: 10, max: 10 } },
-      skill: { skill: "fishing", level: 1, xp: 10, xpToNext: 100, chance: 55, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "fishing", level: 1, xp: 10, xpToNext: 100, chance: 40, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
-      tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // docs/design/skills.md
+      tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 100, count: 1, inUse: true }], // docs/design/skills.md
     });
     expect(await state(farmId)).toEqual({ energy: 940, trout: 1, dayCount: 0 });
   });
@@ -71,15 +71,15 @@ describe("GATHER-3, GATHER-6: a cast takes its energy and adds a trout on a catc
       catch: null,
       finds: [],
       stats: { energy: { current: 940, max: 1000 }, health: { current: 10, max: 10 } },
-      skill: { skill: "fishing", level: 1, xp: 10, xpToNext: 100, chance: 55, leveledUp: false }, // docs/design/skills.md
+      skill: { skill: "fishing", level: 1, xp: 10, xpToNext: 100, chance: 40, leveledUp: false }, // docs/design/skills.md
       characterLevel: { level: 1, leveledUp: false }, // docs/design/player.md
-      tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 99, count: 1, inUse: true }], // a miss wears it too
+      tools: [{ itemId: "fishing-pole", id: expect.any(String), usesLeft: 100, count: 1, inUse: true }], // SKILL-20
     });
     expect(await state(farmId)).toEqual({ energy: 940, trout: 0, dayCount: 0 });
   });
 
   it("fish add up", async () => {
-    const app = rolling(46, 1, 1, 100, 1, 1, 3);
+    const app = rolling(61, 1, 1, 100, 1, 1, 3);
     const { cookie, farmId } = await angler(app);
     for (let i = 0; i < 3; i++) await call(app, "POST", CASTS, cookie, CAST);
     expect(await state(farmId)).toEqual({ energy: 820, trout: 2, dayCount: 0 });
@@ -176,7 +176,7 @@ describe("FISH-1: no stages", () => {
   const stages = async (app: ReturnType<typeof createApp>, cookie: string) => ((await (await call(app, "GET", "/api/v1/me/stages", cookie)).json()) as { stages: unknown[] }).stages[0];
 
   it("a farm that had climbed to 100 bites on the same roll as a new one, and its old stage stays where it was", async () => {
-    const app = rolling(46, 1, 1);
+    const app = rolling(61, 1, 1);
     const { cookie, farmId } = await angler(app);
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'fishing', 0, 993)").bind(farmId).run();
     const before = await stages(app, cookie);
@@ -187,7 +187,7 @@ describe("FISH-1: no stages", () => {
   });
 
   it.each([{ world: 1, stage: 1 }, { world: 9, stage: 9 }, "nonsense"])("BE-7: a stage an old page sends (%j) is ignored", async (stage) => {
-    const app = rolling(46, 1, 1);
+    const app = rolling(61, 1, 1);
     const { cookie } = await angler(app);
     expect((await call(app, "POST", CASTS, cookie, { ...CAST, stage })).status).toBe(200);
   });

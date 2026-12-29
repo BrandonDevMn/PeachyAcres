@@ -150,8 +150,10 @@ export interface PurchaseResponse extends ToolsAfter {
 
 export interface SaleRequest {
   itemId: import("./items").ItemId;
-  /** How many to sell: 1 or more. */
+  /** How many to sell: 1 or more; a tool is always 1. */
   quantity: number;
+  /** TOWN-11: which worn tool; left out or null for a new one. */
+  toolId?: string | null;
 }
 
 export interface SaleResponse {
@@ -160,6 +162,8 @@ export interface SaleResponse {
   goldEarned: number;
   /** The backpack after the sale. */
   items: import("./items").InventoryItem[];
+  /** After selling a tool: all of them (SKILL-13). */
+  tools?: import("./tools").OwnedTool[];
 }
 
 /** Any town buyer's prices: Gill (docs/design/town.md) and Rocky (docs/design/town.md). */
@@ -575,7 +579,8 @@ export type ErrorCode =
   | "not_host"
   // docs/design/skills.md and guilds.md.
   | "no_tool_picked"
-  | "no_wooden_tools";
+  | "no_wooden_tools"
+  | "no_medals";
 
 export interface ApiErrorBody {
   error: {
@@ -1198,6 +1203,8 @@ export interface GuildProfile extends Looks {
   chickens: number;
   dogs: number;
   items: import("./items").InventoryItem[];
+  /** GUILD-8: their aquarium, to look at; null with none built. */
+  aquarium?: Pick<AquariumResponse, "fish" | "capacity"> | null;
 }
 
 // The News Board's jobs and the town's hearts, docs/design/news-board.md.
@@ -1347,12 +1354,14 @@ export interface AquariumResponse {
   /** Longest in the tank first. */
   fish: AquariumFish[];
 }
-/** POST /api/v1/me/aquarium: Walter builds it. POST .../fish and .../removals { itemId }: 1 fish in, or back to the Bag. */
+/** POST /api/v1/me/aquarium: Walter builds it. POST .../fish { itemId, quantity } and .../removals { itemId }: fish in, or 1 back to the Bag. */
 export interface AquariumChangeResponse extends AquariumResponse {
   items: import("./items").InventoryItem[];
 }
 export interface AquariumFishRequest {
   itemId: import("./fish").FishId;
+  /** AQUA-4: how many to put in; 1 when left out. Only for .../fish. */
+  quantity?: number;
 }
 
 // The bonfire, docs/design/bonfire.md.

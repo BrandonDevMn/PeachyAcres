@@ -61,7 +61,7 @@ import MiniGameScreen from "./components/miniGames/MiniGame";
 import SolitaireScreen from "./components/SolitaireScreen";
 import { forgetPlaces, openedPlace, recentPlaces, renamePlaces } from "./recentPlaces";
 import { renameSavedGame, saveGame } from "./solitaire";
-import { GuildMemberScreen, GuildScreen, GuildsScreen } from "./components/GuildScreens";
+import { GuildAquariumScreen, GuildMemberScreen, GuildScreen, GuildsScreen, type MemberTank } from "./components/GuildScreens";
 import { LibraryContext } from "./components/LibraryIcon";
 import { GAME_PAGES, LIBRARY_PAGE, libraryFor } from "./libraryPages";
 import { splitPart } from "./library";
@@ -80,7 +80,8 @@ import { startSound } from "./sound";
 import { isOn, setOn, useSwitch } from "./switches";
 import { type OfflinePlace, isOfflinePlace, lastFarmer, rememberFarmer } from "./offline";
 import { keepForOffline } from "./pwa/offlineFiles";
-import { SHOPKEEPERS, type ShopId, firstName } from "./shopkeepers";
+import type { BuyerId } from "@shared/selling";
+import { SHOPKEEPERS, firstName } from "./shopkeepers";
 import Toasts, { type Toast } from "./components/Toasts";
 import { Morning, Night } from "./components/SleepNight";
 import { dateFromDayCount, hudDate } from "./calendar";
@@ -191,6 +192,8 @@ function Game() {
   // docs/design/guilds.md: the guild and the member that are open.
   const [guildPick, setGuildPick] = useState<{ id: string; name: string } | null>(null);
   const [memberPick, setMemberPick] = useState<{ id: string; name: string } | null>(null);
+  /** GUILDUI-10: the guildmate's tank being looked at. */
+  const [memberTank, setMemberTank] = useState<MemberTank | null>(null);
   // docs/design/player.md: the farm's editor, from the banner.
   // docs/design/account.md: other farmers to go back to from a new one's setup.
   const [canGoBack, setCanGoBack] = useState(false);
@@ -207,7 +210,7 @@ function Game() {
   const [gold, setGold] = useState<number | null>(null);
   // The Bag as last read (bug 2026-12-19: pages open with it at once, then refresh).
   /** BAG-11: whose Sell page is open. */
-  const [shop, setShop] = useState<ShopId>("gill");
+  const [shop, setShop] = useState<BuyerId>("gill");
   const [bag, setBag] = useState<InventoryItem[] | null>(null);
   const showItems = useCallback((items: InventoryItem[]) => {
     setGold(goldOf(items));
@@ -480,7 +483,7 @@ function Game() {
     go(cameFrom ?? "library");
   };
   /** BAG-11: a shop's Sell button. */
-  const openSell = (to: ShopId) => {
+  const openSell = (to: BuyerId) => {
     setShop(to);
     go("sell");
   };
@@ -759,6 +762,8 @@ function Game() {
         ? { ...PAGES.guild, name: guildPick.name }
       : page === "guild-member" && memberPick
         ? { ...PAGES["guild-member"], name: memberPick.name }
+      : page === "guild-aquarium" && memberTank
+        ? { ...PAGES["guild-aquarium"], name: `${memberTank.name}${memberTank.name.endsWith("s") ? "'" : "'s"} aquarium` }
       : page === "admin-player" && adminPick
         ? { ...PAGES["admin-player"], name: adminPick.userName ?? "Player" }
       : page === "sell"
@@ -773,7 +778,7 @@ function Game() {
               ? { ...PAGES.battle, name: battlePlace(battle) }
               : PAGES[page];
   // BATTLEUI-1: a boss is fought in the mine.
-  const banner = banners[page === "battle" && bossOf(battle?.enemy) ? "tunnel" : page === "sell" ? shop : page];
+  const banner = banners[page === "battle" && bossOf(battle?.enemy) ? "tunnel" : page === "sell" ? shop : page === "guild-aquarium" ? "aquarium" : page];
   // AVATAR-23, AVATAR-24: the avatars at work and in the shops, inside the page's picture.
   const stage = STAGE_OF[page];
   const keeper = KEEPER_OF[page];
@@ -813,9 +818,9 @@ function Game() {
         name: config.name,
         bannerSrc: page === "solitaire" ? undefined : (banner ?? (config.iconSrc || APP_ICON)), // SOLI-2
         bannerFit: banner ? "cover" : "contain",
-        curved: page === "aquarium" || page === "bonfire", // SHELL-21
+        curved: page === "aquarium" || page === "guild-aquarium" || page === "bonfire", // SHELL-21
         solidBar: page === "solitaire" || page === "hay-there",
-        still: page === "aquarium" || page === "bonfire" || page === "solitaire", // SHELL-22
+        still: page === "aquarium" || page === "guild-aquarium" || page === "bonfire" || page === "solitaire", // SHELL-22
         bannerAlt: banner ? "" : config.name,
         player,
         gold,
@@ -1274,6 +1279,7 @@ function Game() {
               openTab={memberPick ? "Members" : undefined}
               onMember={(m) => {
                 setMemberPick(m);
+                setMemberTank(null);
                 go("guild-member");
               }}
               onLeft={() => go("guilds")}
@@ -1282,7 +1288,9 @@ function Game() {
               onToast={showToast}
             />
           ) : page === "guild-member" && guildPick && memberPick ? (
-            <GuildMemberScreen key={memberPick.id} guildId={guildPick.id} memberId={memberPick.id} bag={bag} onItems={showItems} onToast={showToast} onLeft={() => go("guilds")} onOffline={goOffline} />
+            <GuildMemberScreen key={memberPick.id} guildId={guildPick.id} memberId={memberPick.id} bag={bag} openTab={memberTank ? "Farm" : undefined} onAquarium={(tank) => { setMemberTank(tank); go("guild-aquarium"); }} onItems={showItems} onToast={showToast} onLeft={() => go("guilds")} onOffline={goOffline} />
+          ) : page === "guild-aquarium" && memberTank ? (
+            <GuildAquariumScreen tank={memberTank} />
           ) : page === "dogs" ? (
             <DogsScreen
               items={bag}
@@ -1314,9 +1322,9 @@ function Game() {
           ) : page === "walter" ? (
             <CarpenterScreen onSell={() => openSell("walter")} onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "brewce" ? (
-            <BrewceScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+            <BrewceScreen onSell={() => openSell("brewce")} onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "taylor" ? (
-            <TaylorScreen onItems={showItems} onOffline={goOffline} onToast={showToast} />
+            <TaylorScreen onSell={() => openSell("taylor")} onItems={showItems} onOffline={goOffline} onToast={showToast} />
           ) : page === "aquarium" ? (
             <AquariumScreen items={bag} onItems={showItems} onOffline={goOffline} onToast={showToast} onWalter={() => go("walter")} />
           ) : page === "bonfire" ? (

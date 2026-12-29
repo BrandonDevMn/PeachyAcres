@@ -48,9 +48,9 @@ describe("COMBAT-14, COMBAT-16: damage", () => {
   it("the die and the bonus, less the armor, and never under 1", () => {
     expect([hit(4, 2, 0), hit(4, 2, 3), hit(1, 0, 10)]).toEqual([6, 3, 1]);
   });
-  it("COMBAT-11: a Sword's two bonuses are its own numbers, 5 a tier to hit and 1 to damage; armor blocks 1 to 10", () => {
+  it("COMBAT-11: a Sword's two bonuses are its own numbers, 5 a tier to hit and 1 to damage; armor blocks 2 to 10", () => {
     expect(["sword", "stone-sword", "necronium-sword"].map((id) => [toolInfo(id)!.attackBonus, toolInfo(id)!.damageBonus])).toEqual([[0, 0], [5, 1], [45, 9]]);
-    expect(["armor", "stone-armor", "necronium-armor", "sword"].map((id) => toolInfo(id)!.armor)).toEqual([1, 2, 10, 0]);
+    expect(["stone-armor", "necronium-armor", "sword"].map((id) => toolInfo(id)!.armor)).toEqual([2, 10, 0]);
   });
 });
 

@@ -116,6 +116,41 @@ export async function pickIfFirst(c: Context<AuthEnv>, farmId: string, itemId: I
     .run();
 }
 
+/**
+ * One tool leaves the Bag for good, thrown away (ITEM-7) or sold (TOWN-11), and is no longer in use. `pays` says what the shop gives for it. A
+ * null id is a new one. False when it isn't there: every statement checks it before its row goes, so it can't go twice.
+ */
+export async function dropTool(c: Context<AuthEnv>, farmId: string, tool: Tool, toolId: string | null, pays?: (owned: OwnedTool) => number): Promise<boolean> {
+  const these = (await toolsNow(c, farmId)).filter((t) => t.itemId === tool.itemId && t.id === toolId);
+  if (!these[0]) return false;
+  // Of several new ones, another just like it stays in use.
+  const lastInUse = these.some((t) => t.inUse) && these.reduce((sum, t) => sum + t.count, 0) === 1;
+  // This very tool is still there or, for a new one, a new one is.
+  const there = toolId
+    ? "exists (select 1 from tools where id = ?3 and farm_id = ?1 and item_id = ?2)"
+    : "?3 is null and (select sum(quantity) from inventory where farm_id = ?1 and item_id = ?2) > (select count(*) from tools where farm_id = ?1 and item_id = ?2)";
+  const step = (sql: string) => c.env.DB.prepare(sql).bind(farmId, tool.itemId, toolId);
+  const first = [
+    ...(pays
+      ? [step(`insert into inventory (farm_id, item_id, quantity) select ?1, 'gold', ${pays(these[0])} where ${there} on conflict (farm_id, item_id) do update set quantity = quantity + excluded.quantity`)]
+      : []),
+    ...(lastInUse
+      ? [
+          step(`insert into tool_picks (farm_id, kind, item_id, tool_id) select ?1, '${tool.kind}', null, null where ${there}
+                on conflict (farm_id, kind) do update set item_id = null, tool_id = null`),
+        ]
+      : []),
+  ];
+  const results = await c.env.DB.batch([
+    ...first,
+    // One statement for the stack's last one and one for the rest: only one of them can match (deleted before subtracting).
+    step(`delete from inventory where farm_id = ?1 and item_id = ?2 and quantity = 1 and ${there}`),
+    step(`update inventory set quantity = quantity - 1 where farm_id = ?1 and item_id = ?2 and quantity > 1 and ${there}`),
+    step("delete from tools where id = ?3 and farm_id = ?1 and item_id = ?2"),
+  ]);
+  return results[first.length]!.meta.changes + results[first.length + 1]!.meta.changes > 0;
+}
+
 export function toolRoutes() {
   const routes = new Hono<AuthEnv>();
 
