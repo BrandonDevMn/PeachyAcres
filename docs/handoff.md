@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-28 (after change 211). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-28 (after change 212). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -297,8 +297,14 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
   sells for half of its materials (TOWN-10, TOWN-11), to Taylor and Brewce too, who **have no words for buying yet**; Peachies in the Bag; rarity dots on fish; Medals can't be given away (GUILD-11).
   That a tool's sale asks first (BAG-12) is Claude's pick, as are Sand 2, Honey 10 and runes 50, 100 and 200. 211: bigger fish that can be tapped (AQUAUI-10), the Bag's view for Add fish, and a guildmate's page
   in two tabs with their aquarium (GUILDUI-6, GUILDUI-10).
+- Change 212 shipped: Garden Snakes (SNAKE), an endless game for up to 8 in rooms that friends drop into, from the user's recording and 15 pictures. New for later games too: a game that takes the whole screen in either layout
+  (LAYOUT-10), a stick and a button that appear under one's thumbs (THUMB), and dropping into a game under way (ROOM-30 to ROOM-32). The user chose the host's phone to judge every crash, over Claude's advice. All numbers in
+  `balance.snakes` but `goneSeconds` and `hostSeconds` are Claude's picks. No API change or migration.
 
 ## Waiting on the user
+
+- **From change 212**, on the phone: five minutes of Garden Snakes against 7 villagers, upright and sideways (SNAKE-22, THUMB-8), with a screenshot of each: is it smooth, is anything under the island, does holding near the edge ever
+  go back a page? Is turning too slow or quick, and the field too empty or full? With a second phone: cut each other off a few times, does any crash feel unfair (SNAKE-12)? Drop out and back in, and lock the host's phone for ten seconds.
 
 - **From changes 208 to 211**, on the phone: Mining's button and its list of stages at the furthest one; Attack in a fight; Rocky's Buy tab with and without the Trusty Pickaxe; the Bag with fish and Peachies, and a worn
   tool's card with Sell; a full tank (AQUAUI-7: do ten 96-point fish swim smoothly, is a moving one easy to tap?); a guildmate's Farmer and Farm tabs. Ask how the climb feels at 40%, and how fast Coal comes. Taylor's and

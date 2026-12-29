@@ -73,5 +73,7 @@ export interface TogetherGame<Play = unknown> extends GameBase<Play> {
     /** What time does, asked of the host's phone every second and after each report. The same play when nothing. */
     tick(play: Play, now: number, heard: ReadonlyMap<string, Heard>, villagers: ReadonlyMap<string, VillagerId>): Play;
     over(play: Play): boolean;
+    /** ROOM-30: friends can come in while it goes on, and it goes on with one player left. */
+    dropIn?: boolean;
   };
 }

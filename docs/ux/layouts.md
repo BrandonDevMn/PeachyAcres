@@ -24,7 +24,9 @@ needs nothing for it. *Why:* the user's goals (2026-12-28): vertical comes first
   The Crossroads slides up over it. A page with no scene of its own shows its tile's picture. Before there's a farmer it's only the page, 440 points wide. A picture shows only a part of itself: its middle, or
   where `BANNER_FOCUS` (`icons.ts`) says. That number is optional. A fight's history and Hay There's sky are smaller there (`.beside`), so they're played without scrolling.
 - **LAYOUT-6** What fills the screen (full-screen games, the Life Counter's tables, the aquarium's and the bonfire's full screen) is always the
-  vertical layout, with the farm around it, and its pop-ups are drawn in it. On an upright phone it fills the screen, whatever the setting.
+  vertical layout, with the farm around it, and its pop-ups are drawn in it. Only a game that asks for the whole screen isn't (LAYOUT-10). On an upright phone it fills the screen, whatever the setting.
+- **LAYOUT-10** A game can ask for the whole screen (`FullScreen` with `whole`). It's then drawn edge to edge at the screen's own shape, whatever Settings says, with no farm around it. What's tapped or read stays clear of the
+  island and the home indicator. Turning the screen reshapes it, and the game goes on.
 - **LAYOUT-7** A finger's way is measured in the game's own points: a dragged card stays under the finger, and a golf shot's drag is as long on every screen.
 - **LAYOUT-8** Every place on The Crossroads opens in the horizontal layout. *Why a test for it:* so nobody has to look.
 - **LAYOUT-9** (device) An iPhone or iPad turned with the game open changes layout by itself, in the installed app too, with nothing under the
@@ -34,7 +36,7 @@ needs nothing for it. *Why:* the user's goals (2026-12-28): vertical comes first
 
 - Never size anything by the screen. Inside the frame `fixed inset-0` is the frame, since it's transformed. For the insets write
   `var(--safe-top,env(safe-area-inset-top))` (and `--safe-bottom`); for a part of the height `calc(55*var(--vh,1vh))`; for the strip's width `max-w-[var(--strip,440px)]`.
-- Draw what goes over the page with `createPortal(…, useHost())`, never `document.body`. `useHost(true)` with `InTall` is for what fills the screen; `Sheet` and `FullScreen` do it already.
+- Draw what goes over the page with `createPortal(…, useHost())`, never `document.body`. `useHost(true)` with `InHost` is for what fills the screen; `Sheet` and `FullScreen` do it already.
 - Divide what `clientX` and `getBoundingClientRect` say by `scaleOf(element)` before moving something by it, and multiply a canvas's sharpness by it.
 - Tests are on an upright iPhone (`tests/setup.ts`); set `window.innerWidth` and `innerHeight` to turn it.
 

@@ -3,7 +3,7 @@ import type { At, TogetherGame } from "../src/rooms/game";
 import { Room, savedRoom } from "../src/rooms/room";
 import { COUNT, Network, ROOMS, Server, depsFor, person, seconds } from "./helpers/pretendPhones";
 
-// Covers docs/design/rooms.md ROOM-28 and ROOM-29: a game where everyone plays at once, on pretend phones.
+// Covers docs/design/rooms.md ROOM-28 to ROOM-32: a game where everyone plays at once, on pretend phones.
 
 interface Dash {
   order: string[];
@@ -23,6 +23,11 @@ const DASH: TogetherGame<Dash> = {
     over: (p) => p.over,
   },
 };
+/** The same, that goes on until the host says so, and friends can come into (ROOM-30). */
+const OPEN: TogetherGame<Dash> = {
+  ...DASH, id: "open", name: "Open",
+  together: { ...DASH.together, dropIn: true, report: (p, seat, word) => (word === "end" && seat === p.order[0] ? { ...p, over: true } : null), tick: (p) => p },
+};
 
 let server: Server;
 let network: Network;
@@ -38,7 +43,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 const keep = (r: Room) => (open.push(r), r);
-const deps = (name: string) => ({ ...depsFor(name, server, network), games: { count: COUNT, dash: DASH } });
+const deps = (name: string) => ({ ...depsFor(name, server, network), games: { count: COUNT, dash: DASH, open: OPEN } });
 async function together(...friends: string[]) {
   const h = keep(Room.create(deps("Hana"), person("Hana")));
   await h.showCode();
@@ -203,5 +208,95 @@ describe("ROOM-29: losing each other", () => {
     a.leave();
     await seconds(0.1);
     expect(h.get().state).toMatchObject({ stage: "room", play: null });
+  });
+});
+
+describe("ROOM-30 to ROOM-32: a game friends can drop into", () => {
+  async function going(...villagers: ("lola" | "gill" | "rocky" | "marnie" | "daisy" | "taylor" | "paige")[]) {
+    const h = keep(Room.create(deps("Hana"), person("Hana")));
+    await h.showCode();
+    for (const v of villagers) h.addVillager(v);
+    h.pickGame("open");
+    h.pick("a");
+    h.start();
+    return h;
+  }
+  async function drops(name: string) {
+    const joining = Room.join(deps(name), person(name), "abc234");
+    await seconds(8);
+    const r = keep(await joining);
+    await seconds(1);
+    return r;
+  }
+  it("ROOM-8, ROOM-15, ROOM-30: the code still works after Start; who comes picks what's left, once, and plays", async () => {
+    const h = await going("lola");
+    expect(h.get().open).toBe(true);
+    const a = await drops("Ana");
+    expect(a.get().state).toMatchObject({ stage: "playing", game: "open" });
+    expect(a.get().state.playing).toContain(me(a));
+    expect(a.get().state.picks[me(a)]).toBeUndefined();
+    a.pick("a"); // the host's
+    await seconds(0.1);
+    expect(a.get().state.picks[me(a)]).toBeUndefined();
+    a.pick("h");
+    await seconds(0.1);
+    a.pick("g");
+    await seconds(0.1);
+    expect(h.get().state.picks[me(a)]).toBe("h");
+    a.here({ [me(a)]: [5] });
+    await seconds(0.3);
+    expect(at(h, a)).toEqual([5]);
+  });
+  it("ROOM-13, ROOM-30: in a full room the villager who came last makes room", async () => {
+    const h = await going("lola", "gill", "rocky", "marnie", "daisy", "taylor", "paige");
+    const a = await drops("Ana");
+    const seats = h.get().state.seats.map((s) => s.id);
+    expect(seats).toHaveLength(ROOMS.maxPlayers);
+    expect(seats).not.toContain("villager-paige");
+    expect(seats).toContain("villager-taylor");
+    expect(h.get().state.playing).toEqual(expect.arrayContaining([me(a)]));
+    expect(h.get().state.playing).toHaveLength(8);
+  });
+  it("ROOM-30: it goes on with one player left, and a game nobody can drop into still turns people away", async () => {
+    const h = await going("lola");
+    h.kick("villager-lola");
+    expect(h.get().state.stage).toBe("playing");
+    h.report("end");
+    h.addVillager("lola");
+    h.pickGame("dash");
+    h.start();
+    expect(h.get().open).toBe(false);
+    expect(server.open).toBe(false);
+  });
+  it("ROOM-31: the host ends it for everyone, back to the room; a friend can stop waiting for a host who's gone", async () => {
+    const h = await going("lola");
+    const a = await drops("Ana");
+    a.report("end");
+    await seconds(0.1);
+    expect(h.get().state.stage).toBe("playing");
+    h.giveUp({}); // only for friends
+    expect(h.get().state.stage).toBe("playing");
+    a.giveUp({ order: [], done: {}, over: true });
+    expect(a.get().state).toMatchObject({ stage: "room", play: null, last: { over: true } });
+    h.report("end");
+    await seconds(0.1);
+    for (const r of [h, a]) expect(r.get().state).toMatchObject({ stage: "room", play: null });
+    expect(h.get().over).toBeNull();
+  });
+  it("ROOM-32: a game's own words arrive in order, from the host to everyone or to one, and from a friend to the host", async () => {
+    const h = await going("lola");
+    const [a, b] = [await drops("Ana"), await drops("Ben")];
+    const said: Record<string, unknown[]> = { h: [], a: [], b: [] };
+    const stops = [h.onWord((w, from) => said.h!.push([w, from])), a.onWord((w) => said.a!.push(w)), b.onWord((w) => said.b!.push(w))];
+    h.word(1);
+    h.word(2, me(b));
+    h.word(3);
+    a.word("hi");
+    await seconds(0.1);
+    expect(said).toEqual({ h: [["hi", me(a)]], a: [1, 3], b: [1, 2, 3] });
+    stops[1]!();
+    h.word(4);
+    await seconds(0.1);
+    expect(said.a).toEqual([1, 3]);
   });
 });

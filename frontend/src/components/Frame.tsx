@@ -35,6 +35,7 @@ export default function Frame({ children }: { children: ReactNode }) {
   const probe = useRef<HTMLDivElement>(null);
   const pops = useCallback((el: HTMLDivElement | null) => setHost("pops", el), []);
   const tall = useCallback((el: HTMLDivElement | null) => setHost("tall", el), []);
+  const whole = useCallback((el: HTMLDivElement | null) => setHost("whole", el), []);
 
   useLayoutEffect(() => {
     const el = probe.current!;
@@ -76,6 +77,8 @@ export default function Frame({ children }: { children: ReactNode }) {
           <div ref={tall} data-tall-host className="contents" />
         </Stage>
       </div>
+      {/* LAYOUT-10: no frame and no farm, over all of it. */}
+      <div ref={whole} data-testid="whole" className="whole-layer" />
     </>
   );
 }

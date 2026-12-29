@@ -1123,16 +1123,16 @@ export const GUIDES: readonly WikiPage[] = [
         lines: [
           "Rooms are in [[place:lola]], on the Rooms tab. They're free and just for fun: nothing is spent, and nothing is won.",
           `Create a room and you're its host. Add people from town, ask friends in, or both: a room holds ${B.rooms.maxPlayers}. The host picks the game, and can kick anyone.`,
-          "The games are [[how:golf]], [[how:chess]], [[how:carrom]], [[how:poker]], [[how:mexican-train]], [[how:peachy-cart]] and [[how:peachy-dash]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
+          "The games are [[how:golf]], [[how:chess]], [[how:carrom]], [[how:poker]], [[how:mexican-train]], [[how:peachy-cart]], [[how:peachy-dash]] and [[how:garden-snakes]]. When a game takes fewer than are in the room, the host picks who plays, and the rest watch.",
           "You can be in one room at a time. When the host leaves, it closes for everyone.",
         ],
       },
       {
         title: "With friends",
         lines: [
-          `The host taps Show code, and friends type it on their Rooms tab. It lets people in for ${B.rooms.inviteMinutes} minutes, or until the game starts. Everyone needs the same version of Peachy Acres.`,
+          `The host taps Show code, and friends type it on their Rooms tab. It lets people in for ${B.rooms.inviteMinutes} minutes, or until the game starts. In [[how:garden-snakes]] it goes on working while you play. Everyone needs the same version of Peachy Acres.`,
           "Your phones talk straight to each other. Some networks don't allow that: the same Wi-Fi works best.",
-          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly, but in chess you get the whole time, in Peachy Cart your cart stands still, and in Peachy Dash you go on from your last checkpoint. A room lasts up to ${B.rooms.roomHours} hours.`,
+          `If your game closes, open the Rooms tab and tap Go back. Until then your turns pass quickly, but in chess you get the whole time, in Peachy Cart your cart stands still, in Peachy Dash you go on from your last checkpoint, and in Garden Snakes your snake turns into crops. A room lasts up to ${B.rooms.roomHours} hours.`,
         ],
       },
     ],
@@ -1408,6 +1408,48 @@ export const GUIDES: readonly WikiPage[] = [
         ],
       },
       { title: "Villagers", lines: ["[[person:lola]] is the fastest of them. Everyone slips now and then."] },
+    ],
+    { facts: [{ label: "Where", value: "[[place:lola]]" }] },
+  ),
+  guide(
+    "garden-snakes",
+    GAMES,
+    "Garden Snakes",
+    "Eat crops, grow long, and don't crash",
+    menuIcon("garden-snakes"),
+    [
+      {
+        lines: [
+          `Garden Snakes is played in a [[how:rooms|room]], by ${B.rooms.minPlayers} to ${B.rooms.maxPlayers}, all at once in one field. It has no end: play for as long as you like. It's over when the host ends it.`,
+          `You start ${B.snakes.startLength} long, and every crop you eat brings 1 more, whatever it is. The board shows the three longest, and you.`,
+          "Friends can come in at any time with the room's code. When the room is full, someone from town makes room.",
+        ],
+      },
+      {
+        title: "Moving",
+        lines: [
+          "Put a finger down on the left and a stick appears under it. Your snake goes where you point, and straight on when you let go.",
+          "Put a finger down on the right, or a second finger anywhere, and hold it to boost.",
+          `Boosting makes you ${B.snakes.boost} times as fast and costs ${B.snakes.boostCost} length a second, left behind you as crops. You can't boost at ${B.snakes.startLength} or less.`,
+          "On a computer, use the arrow keys or the mouse, and Space or the mouse button to boost.",
+        ],
+      },
+      {
+        title: "Crashing",
+        lines: [
+          "You crash when your head touches another snake or the hedge. Your own body never hurts you. When two heads meet, you both crash.",
+          `${B.snakes.dropped * 100}% of a crashed snake's length is left as crops, for anyone who gets there.`,
+          `You start again at ${B.snakes.startLength}, and for ${B.snakes.safeSeconds} seconds you blink and nothing can happen to you.`,
+        ],
+      },
+      { title: "Villagers", lines: ["[[person:lola]] looks the farthest ahead and hardly ever slips. The others get caught out more."] },
+      {
+        title: "If a phone goes away",
+        lines: [
+          `After ${B.snakes.goneSeconds} seconds your snake turns into crops. Come back to the room and play again.`,
+          `When it's the host's, everyone stops and waits. If it isn't back in ${B.snakes.hostSeconds} seconds, the game ends.`,
+        ],
+      },
     ],
     { facts: [{ label: "Where", value: "[[place:lola]]" }] },
   ),

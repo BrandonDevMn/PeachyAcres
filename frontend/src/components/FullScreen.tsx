@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { InTall, useHost } from "../frame";
+import { InHost, useNamedHost } from "../frame";
 
 // One picture filling the whole screen, with a round button to open it and one to close it: the aquarium (AQUAUI-9)
 // and the bonfire (FIREUI-4). Drawn at the end of the document, as pop-ups are (DS-10).
@@ -22,9 +22,9 @@ export function FullScreenButton({ onClick }: { onClick: () => void }) {
 }
 
 /** The close button, or Escape, goes back. */
-export default function FullScreen({ label, onClose, closer: corner = true, children }: { label: string; onClose: () => void; /** False when what fills it has its own way out (GOLF-17). */ closer?: boolean; children: ReactNode }) {
+export default function FullScreen({ label, onClose, closer: corner = true, whole = false, children }: { label: string; onClose: () => void; /** False when what fills it has its own way out (GOLF-17). */ closer?: boolean; /** LAYOUT-10: edge to edge, at the screen's own shape. */ whole?: boolean; children: ReactNode }) {
   const closer = useRef<HTMLButtonElement>(null);
-  const host = useHost(true); // LAYOUT-6
+  const host = useNamedHost(whole ? "whole" : "tall"); // LAYOUT-6, LAYOUT-10
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     closer.current?.focus({ preventScroll: true });
@@ -37,8 +37,8 @@ export default function FullScreen({ label, onClose, closer: corner = true, chil
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for as long as it's open
   }, []);
   return createPortal(
-    <InTall.Provider value>
-    <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 mx-auto max-w-[var(--strip,440px)]">
+    <InHost.Provider value={whole ? "whole" : "tall"}>
+    <div role="dialog" aria-modal="true" aria-label={label} className={`fixed inset-0 z-50 mx-auto ${whole ? "" : "max-w-[var(--strip,440px)]"}`}>
       {children}
       {corner && (
         <button ref={closer} type="button" aria-label="Close" onClick={onClose} className={`${round} right-4 top-[calc(var(--safe-top,env(safe-area-inset-top))+0.75rem)]`}>
@@ -46,7 +46,7 @@ export default function FullScreen({ label, onClose, closer: corner = true, chil
         </button>
       )}
     </div>
-    </InTall.Provider>,
+    </InHost.Provider>,
     host,
   );
 }

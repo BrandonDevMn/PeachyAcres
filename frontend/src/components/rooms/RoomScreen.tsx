@@ -57,7 +57,7 @@ function Code({ room, view }: { room: Room; view: RoomView }) {
           <p aria-label="Room code" className="rounded-xl bg-peach-100 py-2 text-center font-rounded text-3xl font-bold tracking-[0.3em] select-text">
             {view.code}
           </p>
-          <p className="text-sm">Friends open The Lucky Peach, tap Rooms and type this code. It works for {balance.rooms.inviteMinutes} minutes, or until you start.</p>
+          <p className="text-sm">Friends open The Lucky Peach, tap Rooms and type this code. It works for {balance.rooms.inviteMinutes} minutes{room.game?.together?.dropIn ? ", also after you start" : ", or until you start"}.</p>
         </>
       ) : (
         <>

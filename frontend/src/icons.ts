@@ -66,6 +66,7 @@ export const MENU_ICONS = [
   "poker", // docs/design/poker.md
   "mexican-train", // docs/design/mexican-train.md
   "peachy-dash", // docs/design/peachy-dash.md
+  "garden-snakes", // docs/design/garden-snakes.md
   "peachy-cart", // docs/design/peachy-cart.md
   "rooms", // docs/design/rooms.md
   // docs/design/dogs.md.
@@ -412,6 +413,19 @@ export const DASH_PICTURES = {
   faces: fruitPictures("dash/face"),
   things: { beetle: table("dash/beetle"), crow: table("dash/crow"), hay: table("dash/hay"), thorns: table("dash/thorns"), crate: table("dash/crate"), platform: table("dash/platform"), finish: table("dash/finish"), flagDown: table("dash/flag-down"), flagUp: table("dash/flag-up"), grass: table("dash/grass"), dirt: table("dash/dirt"), far: table("dash/far"), near: table("dash/near") },
 };
+
+/** Garden Snakes (docs/design/garden-snakes.md), written by scripts/make-garden-snakes.py: each snake's head, eating, dizzy, two body pieces and tail in a row. */
+const snakePictures = (path: string) => {
+  const at = (snake: string) => table(`${path}${snake}`);
+  return { red: at("red"), orange: at("orange"), yellow: at("yellow"), green: at("green"), white: at("white"), blue: at("blue"), purple: at("purple"), pink: at("pink") };
+};
+export const SNAKE_PICTURES = {
+  snakes: snakePictures("snakes/"),
+  faces: snakePictures("snakes/face-"),
+  field: { ground: table("snakes/ground"), edge: table("snakes/edge"), corner: table("snakes/corner") },
+};
+/** The controls under one's thumbs (docs/ux/thumbs.md), by the same script. */
+export const CONTROL_PICTURES = { ring: table("controls/ring"), knob: table("controls/knob"), boost: table("controls/boost") } as const;
 
 /** The aquarium's tank, its full-screen one and a bubble (docs/ux/aquarium.md), written by scripts/make-aquarium.py. */
 export const AQUARIUM_PICTURES = { tank: "/aquarium/tank.webp", tall: "/aquarium/tank-tall.webp", bubble: "/aquarium/bubble.webp" } as const;

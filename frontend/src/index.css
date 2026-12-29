@@ -669,6 +669,9 @@ html.calm {
 /* LAYOUT-6: the layer for what fills the screen covers the page, farm and all, only while something is in it. */
 .tall-layer { position: fixed; inset: 0; z-index: 60; background: var(--color-cream); }
 .tall-layer:not(:has([data-tall-host] > *)) { display: none; }
+/* LAYOUT-10: a game that takes the whole screen, over everything. */
+.whole-layer { position: fixed; inset: 0; z-index: 61; }
+.whole-layer:empty { display: none; }
 /* LAYOUT-5: the stats over the scene, in a narrower room than the footer's. */
 .scene-hud > span { min-width: 0; }
 .scene-hud > span > span:first-child { gap: 2px; font-size: 11px; }

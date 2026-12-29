@@ -11,6 +11,8 @@ import { GOLF } from "../golf/game";
 import { POKER } from "../poker/game";
 import { DASH } from "../dash/game";
 import DashScreen from "../components/dash/DashScreen";
+import { GARDEN_SNAKES } from "../snakes/game";
+import SnakesScreen from "../components/snakes/SnakesScreen";
 import { TRAIN } from "../train/game";
 import TrainScreen from "../components/train/TrainScreen";
 import type { AnyGame, Room, RoomView } from "./room";
@@ -32,4 +34,5 @@ export const GAMES: Readonly<Record<string, { rules: AnyGame; Screen: ComponentT
   "mexican-train": { rules: TRAIN, Screen: TrainScreen },
   "peachy-cart": { rules: CART, Screen: CartScreen },
   "peachy-dash": { rules: DASH, Screen: DashScreen },
+  "garden-snakes": { rules: GARDEN_SNAKES, Screen: SnakesScreen },
 };

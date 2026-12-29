@@ -69,7 +69,7 @@ docs/art/                the artist brief, sheets and reference pictures
   `routes/overnight.ts` and `components/MachinesScreen.tsx`, and what a townsperson builds or sells for the farm is `components/Builds.tsx`.
 - **A live game** between phones is one entry in `frontend/src/rooms/games.ts`: its rules as a `LiveGame` and its screen (ROOM-22). Copy `src/golf/game.ts`, or
   `src/poker/game.ts` when something is hidden or dealt. Screens share `components/rooms/gameUi.tsx`.
-  One where everyone plays at once is a `TogetherGame` (ROOM-28): copy `src/cart/`; a race shares `rooms/race.ts` and `components/rooms/RaceResults.tsx`. One played with buttons goes on the Peachy Boy (`components/peachyBoy/`, PBOY).
+  One where everyone plays at once is a `TogetherGame` (ROOM-28): copy `src/cart/`; a race shares `rooms/race.ts` and `components/rooms/RaceResults.tsx`. One played with buttons goes on the Peachy Boy (`components/peachyBoy/`, PBOY). One people drop into, with a busy field that the host's phone decides: `src/snakes/`, on Thumbs (`components/thumbs/`, THUMB).
   `tests/helpers/pretendPhones.ts` has a pretend network and server to play a whole room in a test.
 - **Fights** start in `routes/fights.ts` (energy, who goes first, the battle, one write), for Delving and the mine's bosses; the
   turns are `routes/battle.ts`. An enemy's stats come from `monsterStats` in `shared/combat.ts`.

@@ -86,19 +86,21 @@ export function setRoom(next: Room | null): void {
 const now = (): View => (view ??= viewFor(room ?? { width: window.innerWidth, height: window.innerHeight, safe: NO_SAFE }, layoutChoice()));
 export const useView = (): View => useSyncExternalStore(listen, now);
 
-/** Where things over the page are drawn: pop-ups, or what fills the screen. */
-export type Host = "pops" | "tall";
+/** Where things over the page are drawn: pop-ups, what fills the screen, or a game that takes the whole of it (LAYOUT-10). */
+export type Host = "pops" | "tall" | "whole";
 export function setHost(which: Host, el: HTMLElement | null): void {
   if (el) hosts[which] = el;
   else delete hosts[which];
   tellAll();
 }
 /** Inside something that fills the screen, so its own pop-ups are drawn over it. */
-export const InTall = createContext(false);
+export const InHost = createContext<Host>("pops");
 /** For createPortal: the end of the frame, or of the document when there's no frame. */
 export function useHost(tall = false): HTMLElement {
-  const inside = useContext(InTall);
-  const which: Host = tall || inside ? "tall" : "pops";
+  const inside = useContext(InHost);
+  return useNamedHost(tall && inside === "pops" ? "tall" : inside);
+}
+export function useNamedHost(which: Host): HTMLElement {
   return useSyncExternalStore(listen, () => hosts[which] ?? document.body);
 }
 

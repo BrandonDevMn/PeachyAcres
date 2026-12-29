@@ -856,6 +856,42 @@ export const balance = {
     /** ROOM-28. Claude's pick. */
     sends: 15,
   },
+  /** docs/design/garden-snakes.md. Distances are in the field's own units. Claude's picks (2026-12-28), to tune once the user has played, unless they say otherwise. */
+  snakes: {
+    /** The field's side, and how much of it the screen's shorter side shows. */
+    field: 1600,
+    view: 400,
+    /** A second's way, how far it can turn in one (degrees), and what boosting does to the first. */
+    speed: 130,
+    turn: 220,
+    boost: 1.7,
+    /** Length a second. */
+    boostCost: 3,
+    startLength: 10,
+    /** How long a snake is drawn: this, and so much more for each length. */
+    bodyStart: 70,
+    bodyPer: 4,
+    /** Half as wide as a new snake, how many times as wide one gets, and how much longer it is by then. */
+    radius: 11,
+    thickest: 2,
+    thickAt: 300,
+    /** Never fewer crops than this, and how near one is eaten, from the snake's rim. */
+    crops: 150,
+    cropReach: 7,
+    /** What of a crashed snake's length turns into crops. */
+    dropped: 0.6,
+    safeSeconds: 2,
+    villagerWait: 3,
+    /** SNAKE-17, SNAKE-23: a phone nobody hears, and how long a game waits for its host's. The user's (2026-12-28). */
+    goneSeconds: 3,
+    hostSeconds: 60,
+    /** Before it goes on again. */
+    countSeconds: 3,
+    /** SNAKE-18: how far ahead they look, how often one stops looking for a moment (of 100 looks, 8 a second), and how often one goes for somebody (the same). Who is which is golf's. */
+    villagers: { best: { sees: 220, slips: 0.05, bold: 0.6 }, fair: { sees: 150, slips: 0.6, bold: 0.8 }, easy: { sees: 105, slips: 1.8, bold: 0.8 } },
+    /** ROOM-28. */
+    sends: 15,
+  },
   /** docs/design/chess.md. */
   chess: {
     /** For each move. The user's (2026-12-26). */

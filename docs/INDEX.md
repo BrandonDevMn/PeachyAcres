@@ -35,6 +35,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/chess.md](design/chess.md) | CHESS | Chess in a room: a minute a move, how it ends, villagers, its screen |
 | [design/peachy-cart.md](design/peachy-cart.md) | CART | Peachy Cart in a room: the race, driving, villagers, how it ends, how it's drawn |
 | [design/peachy-dash.md](design/peachy-dash.md) | DASH | Peachy Dash in a room: the level, running and jumping, dangers, checkpoints, villagers, ghosts |
+| [design/garden-snakes.md](design/garden-snakes.md) | SNAKE | Garden Snakes in a room: an endless field, eating and boosting, crashing, dropping in and out, a host who's gone, villagers, how phones agree |
 | [design/carrom.md](design/carrom.md) | CARROM | Carrom in a room: teams and colors, covering the queen, fouls, how it's won, the shot, its screen |
 | [design/poker.md](design/poker.md) | POKER | Texas Hold'em in a room: blinds, betting, side pots, what's hidden, villagers, its screen |
 | [design/mexican-train.md](design/mexican-train.md) | TRAIN | Mexican Train dominoes in a room: trains, a turn, covering doubles, how it ends, what's hidden, villagers, its screen |
@@ -87,6 +88,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [ux/battle.md](ux/battle.md) | BATTLEUI | The battle screen: layout, messages, buttons, the end card |
 | [ux/sleep.md](ux/sleep.md) | SLEEPUI | The sleep page, the night, the morning |
 | [ux/peachy-boy.md](ux/peachy-boy.md) | PBOY | The Peachy Boy: a handheld on the screen for games played with buttons, its menu, and how to put a game on it |
+| [ux/thumbs.md](ux/thumbs.md) | THUMB | A stick and a button that appear under one's thumbs, for games that fill the whole screen |
 | [ux/art.md](ux/art.md) | ART | Art folders, asking the user for art, importing a zip |
 
 ## Tech: how it's built

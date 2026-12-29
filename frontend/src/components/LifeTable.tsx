@@ -1,7 +1,7 @@
 import { balance } from "@shared/balance";
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { InTall, useHost } from "../frame";
+import { InHost, useHost } from "../frame";
 import { readPhone, writePhone } from "../phoneStore";
 import Sheet from "./Sheet";
 
@@ -112,7 +112,7 @@ export default function LifeTable({ players, onExit }: { players: Players; onExi
 
   const middle = "min-h-11 min-w-20 rounded-full px-4 font-semibold";
   return createPortal(
-    <InTall.Provider value>
+    <InHost.Provider value="tall">
     // As high as a pop-up and drawn before it, so Reset's pop-up is on top.
     <div
       role="dialog"
@@ -147,7 +147,7 @@ export default function LifeTable({ players, onExit }: { players: Players; onExi
         />
       )}
     </div>
-    </InTall.Provider>,
+    </InHost.Provider>,
     host,
   );
 }

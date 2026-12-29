@@ -20,7 +20,7 @@ export const shortName = (seat: Seat, me: string): string => (seat.id === me ? "
 
 export const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="absolute inset-0 z-[600] flex items-center justify-center bg-black/35 px-5">
-    <section aria-label={title} className="max-h-[80%] w-full overflow-y-auto rounded-2xl bg-card p-5 text-center text-bark shadow-lg">
+    <section aria-label={title} className="max-h-[85%] w-full max-w-[400px] overflow-y-auto rounded-2xl bg-card p-5 text-center text-bark shadow-lg">
       <h2 className="font-rounded text-2xl font-bold text-peach-600">{title}</h2>
       {children}
     </section>
