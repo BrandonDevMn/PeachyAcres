@@ -28,7 +28,7 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
   it("starts with three jobs, and asking again the same day changes nothing", async () => {
     const p = await player();
     const first = await p.board();
-    expect(items(first)).toEqual(["oak-wood", "stone", "oak-wood"]);
+    expect(items(first)).toEqual(["wood-planks", "stone", "wood-planks"]);
     expect(first.jobs[1]).toMatchObject({ person: "gill", quantity: 10, pay: 22, daysLeft: 7 });
     expect(Object.keys(first.jobs[0]!).sort()).toEqual(["daysLeft", "id", "itemId", "pay", "person", "quantity"]);
     expect(await p.board()).toEqual(first);
@@ -39,17 +39,17 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
   it("two first calls at once fill it once", async () => {
     const p = await player();
     await Promise.all([p.board(), p.board(), p.board()]);
-    expect(items(await p.board())).toEqual(["oak-wood", "stone", "oak-wood"]);
+    expect(items(await p.board())).toEqual(["wood-planks", "stone", "wood-planks"]);
   });
 
   it("a finished job is replaced the next day, the item's turn going on", async () => {
     const p = await player({ bag: { stone: 10 } });
     const [, stone] = (await p.board()).jobs;
     expect((await p.give(stone!.id)).status).toBe(200);
-    expect(items(await p.board())).toEqual(["oak-wood", "oak-wood"]);
+    expect(items(await p.board())).toEqual(["wood-planks", "wood-planks"]);
     expect((await call(app, "POST", "/api/v1/me/sleep", p.cookie)).status).toBe(200);
     const next = await p.board();
-    expect(items(next)).toEqual(["oak-wood", "oak-wood", "stone"]);
+    expect(items(next)).toEqual(["wood-planks", "wood-planks", "stone"]);
     expect(next.jobs.map((j) => j.daysLeft)).toEqual([6, 6, 7]);
   });
 
@@ -59,10 +59,10 @@ describe("NEWS-2, NEWS-3, NEWS-4: the board", () => {
     await p.give(first.jobs[1]!.id);
     await p.setDay(11);
     const last = await p.board();
-    expect(last.jobs.map((j) => [j.itemId, j.daysLeft])).toEqual([["oak-wood", 1], ["oak-wood", 1], ["stone", 7]]);
+    expect(last.jobs.map((j) => [j.itemId, j.daysLeft])).toEqual([["wood-planks", 1], ["wood-planks", 1], ["stone", 7]]);
     await p.setDay(12);
     const after = await p.board();
-    expect(after.jobs.map((j) => [j.itemId, j.daysLeft])).toEqual([["stone", 6], ["oak-wood", 7], ["stone", 7]]);
+    expect(after.jobs.map((j) => [j.itemId, j.daysLeft])).toEqual([["stone", 6], ["wood-planks", 7], ["stone", 7]]);
     expect(after.hearts[0]).toEqual({ person: "gill", hearts: 0.25 });
   });
 
@@ -109,7 +109,7 @@ describe("NEWS-5: finishing a job", () => {
   });
 
   it("the last ones leave no empty stack; the first Peachies makes one", async () => {
-    const p = await player({ bag: { "oak-wood": 10 } });
+    const p = await player({ bag: { "wood-planks": 10 } });
     await p.give((await p.board()).jobs[0]!.id);
     expect(await p.bagNow()).toEqual({ gold: 22 });
   });
@@ -161,7 +161,7 @@ describe("NEWS-6: hearts", () => {
   });
 
   it("four jobs make a whole one, on top of what was earned before", async () => {
-    const p = await player({ bag: { "oak-wood": 100, stone: 100 } });
+    const p = await player({ bag: { "wood-planks": 100, stone: 100 } });
     await env.DB.prepare("insert into town_hearts (farm_id, person, hearts) values (?, 'gill', 3)").bind(p.farmId).run();
     const seen: number[] = [];
     for (const day of [0, 1]) {

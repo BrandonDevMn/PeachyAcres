@@ -5,7 +5,6 @@ import { createApp } from "../../src/index";
 import { balance } from "../../src/shared/balance";
 import { NOW, call, signedInFarm } from "../helpers/session";
 
-import { rollGo } from "../../src/game/gather";
 import { xpForLevel } from "../../src/game/skills";
 import { ELEMENTS, RUNES, enchanted, runeFits, runeKind, runeOf } from "../../src/shared/magic";
 import { type RuneNumbers, TOOL_KINDS, type ToolKind, runeNumbers, toolInfo, toolsOf } from "../../src/shared/tools";
@@ -44,13 +43,13 @@ async function mage(items: Record<string, number>, stats?: { energy?: number }) 
 const used = (farmId: string, id: string, uses: number, rune: string | null = null) => env.DB.prepare("insert into tools (id, farm_id, item_id, uses_left, rune) values (?, ?, 'iron-axe', ?, ?)").bind(id, farmId, uses, rune).run();
 
 describe("MAGIC-1: the wizard sells one magic table", () => {
-  it("for Oak Wood, Paper and Peachies, once", async () => {
-    expect(M.cost).toEqual({ "oak-wood": 25, paper: 5, gold: 500 });
-    const { cookie, farmId } = await farmer({ "oak-wood": 50, paper: 10, gold: 1000 });
-    expect(await json(await call(app, "GET", TABLE, cookie))).toEqual({ built: false, cost: M.cost, recipes: [{ itemId: "firebolt-scroll", needs: { paper: 1, coal: 1 }, energy: 100 }] });
+  it("for Wood Planks, Paper and Peachies, once", async () => {
+    expect(M.cost).toEqual({ "wood-planks": 25, paper: 5, gold: 500 });
+    const { cookie, farmId } = await farmer({ "wood-planks": 50, paper: 10, gold: 1000 });
+    expect(await json(await call(app, "GET", TABLE, cookie))).toEqual({ built: false, cost: M.cost, recipes: expect.arrayContaining([{ itemId: "firebolt-scroll", needs: { paper: 1, coal: 1 }, energy: 100 }]) });
     const answers = await Promise.all([0, 1].map(() => call(app, "POST", TABLE, cookie)));
     expect(answers.map((r) => r.status).sort()).toEqual([201, 409]);
-    expect(await bag(farmId)).toEqual({ "oak-wood": 25, paper: 5, gold: 500 });
+    expect(await bag(farmId)).toEqual({ "wood-planks": 25, paper: 5, gold: 500 });
   });
 });
 
@@ -66,11 +65,11 @@ describe("MAGIC-2: a Firebolt scroll", () => {
 });
 
 describe("MAGIC-3, MAGIC-4: enchanting", () => {
-  it("27 runes, in nine kinds", () => {
+  it("24 runes, in eight kinds", () => {
     const of = (kind: string, key: keyof RuneNumbers) => RUNES.filter((r) => runeKind(r) === kind).map((r) => runeNumbers(r)[key]);
-    expect(RUNES).toHaveLength(27);
+    expect(RUNES).toHaveLength(24);
     expect([of("efficiency", "energyOff"), of("luck", "luck"), of("unbreaking", "wearOff")]).toEqual([[25, 35, 50], [5, 10, 15], [25, 50, 75]]);
-    expect([of("wisdom", "xpTimes"), of("fortune", "fortune"), of("fortune", "rareTimes")]).toEqual([[2, 3, 4], [5, 10, 15], [1.25, 1.5, 2]]);
+    expect(of("wisdom", "xpTimes")).toEqual([2, 3, 4]);
     for (const e of ELEMENTS) expect([of(e, "element"), of(e, "damage"), of(e, "block")]).toEqual([[e, e, e], [1, 2, 3], [2, 4, 6]]);
     expect([runeOf("efficiency-1"), runeOf("coal")]).toEqual(["efficiency-1", null]);
   });
@@ -93,11 +92,10 @@ describe("MAGIC-3, MAGIC-4: enchanting", () => {
   });
 
   it("which rune goes on what, whatever the tier, and none on a Trusty tool", () => {
-    const gather = ["efficiency", "luck", "unbreaking", "wisdom", "fortune"];
-    const animal = ["efficiency", "luck", "unbreaking", "wisdom"];
+    const any = ["efficiency", "luck", "unbreaking", "wisdom"];
     const takes: Record<ToolKind, string[]> = {
-      "fishing-pole": gather, pickaxe: gather, axe: gather, "watering-can": animal, "milk-pail": animal,
-      sword: [...animal, ...ELEMENTS], armor: ["unbreaking", "wisdom", ...ELEMENTS],
+      "fishing-pole": any, pickaxe: any, axe: any, "watering-can": any, "milk-pail": any,
+      sword: [...any, ...ELEMENTS], armor: ["unbreaking", "wisdom", ...ELEMENTS],
     };
     for (const rune of RUNES) for (const kind of TOOL_KINDS) for (const t of toolsOf(kind)) expect(runeFits(rune, t.itemId)).toBe(!t.lasting && takes[kind].includes(runeKind(rune)));
     expect([runeFits("luck-1", "coal"), runeFits("luck-1", 5)]).toEqual([false, false]);
@@ -195,11 +193,63 @@ describe("MAGIC-5: when it breaks", () => {
   });
 });
 
-describe("MAGIC-6: where runes come from", () => {
-  it("nothing in the game gives, sells or makes one; Brewce only buys them", () => {
-    const { runes: _runes, ...magic } = balance.magic;
-    const { brewce: _brewce, ...buys } = balance.shops.buys;
-    for (const rune of RUNES) expect(JSON.stringify({ ...balance, magic, shops: { ...balance.shops, buys } })).not.toContain(rune);
+describe("MAGIC-6, MAGIC-11: making runes", () => {
+  const WOOD = ["maple-wood", "willow-wood", "cherry-wood"];
+  const OTHER: Record<string, [string, number]> = { efficiency: ["honey", 10], luck: ["four-leaf-clover", 10], unbreaking: ["walnut", 10], wisdom: ["owl-feather", 10], earth: ["stone", 20], fire: ["coal", 10], wind: ["egg", 10], water: ["trout", 10] };
+  const make = (cookie: string, itemId: string, pick?: unknown) => call(app, "POST", `${TABLE}/crafts`, cookie, { itemId, ...(pick !== undefined && { with: pick }) });
+
+  it("every one: 10 of its tier's wood and 10 of its kind's thing, 20 for Stone", () => {
+    for (const rune of RUNES) {
+      const [kind, tier] = rune.split("-") as [string, string];
+      expect(M.recipes[rune], rune).toEqual({ [WOOD[Number(tier) - 1]!]: 10, [OTHER[kind]![0]]: OTHER[kind]![1] });
+    }
+  });
+
+  it("takes them and 100 energy, always works, and can go on a tool", async () => {
+    const { cookie, farmId } = await mage({ "maple-wood": 12, honey: 10, "iron-axe": 1 }, { energy: 200 });
+    const made = await json(await make(cookie, "efficiency-1"));
+    expect(made.stats.energy.current).toBe(100);
+    expect(await bag(farmId)).toEqual({ "maple-wood": 2, "efficiency-1": 1, "iron-axe": 1 });
+    expect((await enchant(cookie)).status).toBe(200);
+    expect((await json(await make(cookie, "efficiency-1"))).error).toEqual({ code: "not_enough", message: "You need 8 more Maple Wood, 10 more Honey." });
+  });
+
+  it("a Water rune takes any Common fish, mixed as the player has them, or 10 Trout for an older page", async () => {
+    const { cookie, farmId } = await mage({ "maple-wood": 20, trout: 16, "puddle-perch": 4, "thunder-pike": 9 });
+    expect((await json(await make(cookie, "water-1", { trout: 6, "puddle-perch": 4 }))).itemId).toBe("water-1");
+    expect((await make(cookie, "water-1")).status).toBe(200);
+    expect(await bag(farmId)).toEqual({ "thunder-pike": 9, "water-1": 2 });
+  });
+
+  it("refused: a fish that isn't Common, the wrong number, more than there is, and a mix in another recipe", async () => {
+    const items = { "maple-wood": 20, trout: 20, "thunder-pike": 9, honey: 20 };
+    const { cookie, farmId } = await mage(items);
+    for (const pick of [{ trout: 1, "thunder-pike": 9 }, { trout: 9 }, { trout: 11 }, { trout: 11, "puddle-perch": -1 }, {}, [], null, "thunder-pike"]) expect((await make(cookie, "water-1", pick)).status, JSON.stringify(pick)).toBe(400);
+    expect((await make(cookie, "efficiency-1", { honey: 10 })).status).toBe(400);
+    expect((await json(await make(cookie, "water-1", { trout: 5, "puddle-perch": 5 }))).error.code).toBe("not_enough");
+    expect(await bag(farmId)).toEqual(items);
+  });
+});
+
+describe("MAGIC-4: migration 0051, no more Fortune", () => {
+  it("the runes go from everywhere, and tools that had one stay, plain; nothing else is touched", async () => {
+    const { farmId } = await farmer({ "fortune-1": 2, "luck-1": 1, "iron-axe": 2 });
+    await used(farmId, `${farmId}-a`, 30, "fortune-3");
+    await used(farmId, `${farmId}-b`, 40, "luck-2");
+    await env.DB.prepare("insert into guilds (id, name, code, master_farm_id, created_at) values (?1, 'G', ?1, ?1, 0)").bind(farmId).run();
+    for (const item of ["fortune-2", "stone"]) await env.DB.prepare("insert into guild_chest values (?, ?, 1)").bind(farmId, item).run();
+    await env.DB.prepare("insert into guild_chest_tools (id, guild_id, item_id, uses_left, rune) values (?1, ?1, 'iron-axe', 3, 'fortune-1')").bind(farmId).run();
+    for (const [id, item] of [["a", "fortune-3"], ["b", "iron-axe"]]) await env.DB.prepare("insert into gifts (id, farm_id, from_name, item_id, quantity, created_at) values (?, ?, 'Pal', ?, 1, 0)").bind(`${farmId}-${id}`, farmId, item).run();
+    await env.DB.prepare("insert into gift_tools (id, gift_id, item_id, uses_left, rune) values (?1, ?1, 'iron-axe', 3, 'fortune-1')").bind(`${farmId}-b`).run();
+
+    const migration = (env as unknown as { TEST_MIGRATIONS: { name: string; queries: string[] }[] }).TEST_MIGRATIONS.find((m) => m.name.startsWith("0051"))!;
+    await env.DB.batch(migration.queries.map((q) => env.DB.prepare(q)));
+
+    expect(await bag(farmId)).toEqual({ "luck-1": 1, "iron-axe": 2 });
+    const col = async (what: string, table: string, column: string) => (await env.DB.prepare(`select ${what} as v from ${table} where ${column} like ? order by id`).bind(`${farmId}%`).all<{ v: unknown }>()).results.map((r) => r.v);
+    expect([await col("rune", "tools", "farm_id"), await col("uses_left", "tools", "farm_id")]).toEqual([[null, "luck-2"], [30, 40]]);
+    expect([await col("rune", "guild_chest_tools", "guild_id"), await col("item_id", "gifts", "farm_id"), await col("rune", "gift_tools", "gift_id")]).toEqual([[null], ["iron-axe"], [null]]);
+    expect((await env.DB.prepare("select item_id as i from guild_chest where guild_id = ?").bind(farmId).all()).results).toEqual([{ i: "stone" }]);
   });
 });
 
@@ -292,15 +342,5 @@ describe("SKILL-2: a monster that goes first and hits your armor", () => {
     expect([res.status, body.events.at(-1).type, body.skill?.xp, await gained(farmId, "combat")]).toEqual([201, "enemy_hit", 20, 20]);
     expect((await call(first, "POST", "/api/v1/me/delving/fights", cookie, {})).status).toBe(409);
     expect(await gained(farmId, "combat")).toBe(20);
-  });
-});
-
-describe("GATHER-5, MAGIC-4: Fortune in the mine", () => {
-  const swing = (rune: "fortune-3" | null, roll: number) => {
-    const rolls = [99, roll - 1];
-    return rollGo(() => rolls.shift()!, { gather: "mining", at: { world: 1, stage: 5 }, harder: 0, month: 12, level: 1, tool: enchanted("stone-pickaxe", rune)! }).finds.map((f) => f.itemId);
-  };
-  it("moves its points from Stone to Coal: Coal on 76+ with Fortune 3, not 91+", () => {
-    expect([swing(null, 90), swing(null, 91), swing("fortune-3", 75), swing("fortune-3", 76)]).toEqual([["stone"], ["coal"], ["stone"], ["coal"]]);
   });
 });

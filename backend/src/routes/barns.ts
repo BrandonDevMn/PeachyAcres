@@ -230,9 +230,9 @@ export function buildingRoutes(k: Kind) {
     const [added] = await c.env.DB.batch([
       c.env.DB.prepare(
         `update characters set ${k.countCol} = ?3, ${k.markCol} = ?2 where farm_id = ?1 and ${k.countCol} = ?3 - 1
-           and ${has("oak-wood")} and ${has("stone")} and ${has("gold")}`,
+           and ${has("wood-planks")} and ${has("stone")} and ${has("gold")}`,
       ).bind(farmId, mark, n, each),
-      ...(["oak-wood", "stone", "gold"] as const).flatMap((item) => take(c, farmId, mark, item, each, built)),
+      ...(["wood-planks", "stone", "gold"] as const).flatMap((item) => take(c, farmId, mark, item, each, built)),
     ]);
     if (!added!.meta.changes) {
       const now = (await farmOf(c, farmId, k))!;

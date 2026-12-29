@@ -1,7 +1,7 @@
 import { balance } from "@shared/balance";
 import { chanceOf, findBonus, findsAt, harderBy, ranchingBonus } from "@shared/chance";
 import { MONSTER_MOVES, MOVE_NAMES, hitChance, monsterStats } from "@shared/combat";
-import { RARITIES, rarityOdds } from "@shared/fish";
+import { RARITIES } from "@shared/fish";
 import { itemName } from "@shared/items";
 import { type Element, isWeakTo } from "@shared/magic";
 import { stageName, stageNumber } from "@shared/stages";
@@ -94,32 +94,23 @@ export function costSum({ title, per, tool, kind, xp }: { title: string; per: st
   };
 }
 
-/** GATHER-5: the stage's pool, with Fortune. */
-function findsSum(gather: DiceSkill, at: StageAt, tool: Using | null): Sum {
-  const plain = findsAt(gather, at).filter((f) => f.open);
-  const fortune = tool?.now.fortune ?? 0;
-  const now = findsAt(gather, at, fortune);
-  const changed = plain.length > 1 && fortune > 0;
+/** GATHER-5: the stage's pool. */
+function findsSum(gather: DiceSkill, at: StageAt): Sum {
   return {
     title: "When you find something",
-    lines: plain.map((f): Line => {
-      const share = now.find((x) => x.itemId === f.itemId)!.percent;
-      return [itemName(f.itemId), share === f.percent ? `${f.percent}%` : `${f.percent}% → ${share}%`];
-    }),
-    note: `You find one of these.${changed ? ` Your ${tool!.rune} moves points from ${itemName(plain[0]!.itemId)} to the others.` : ""}`,
+    lines: findsAt(gather, at)
+      .filter((f) => f.open)
+      .map((f): Line => [itemName(f.itemId), `${f.percent}%`]),
+    note: "You find one of these.",
   };
 }
 
 /** FISH-3, FISH-4. */
-function raritySum(tool: Using | null): Sum {
-  const plain = rarityOdds();
-  const now = rarityOdds(tool?.now.rareTimes ?? 1);
-  return {
-    title: "When something bites",
-    lines: RARITIES.map((r): Line => [RARITY_NAME[r], now[r] === plain[r] ? `${plain[r]}%` : `${plain[r]}% → ${now[r]}%`]),
-    note: tool && tool.now.rareTimes !== 1 ? `Your ${tool.rune} makes Rare and better ${tool.now.rareTimes} times as likely.` : "The same for everyone, but for a Fortune rune.",
-  };
-}
+const raritySum = (): Sum => ({
+  title: "When something bites",
+  lines: RARITIES.map((r): Line => [RARITY_NAME[r], `${balance.fishing.rarityOdds[r]}%`]),
+  note: "The same for everyone, always.",
+});
 
 export interface GatherMath {
   skill: StageSkill;
@@ -135,7 +126,7 @@ export function gatherMath({ skill, level, month, at, tools }: GatherMath): Sum[
   const tool = using(kind, tools);
   return [
     chanceSum({ title: skill === "fishing" ? "A bite" : "Finding something", total: "Your chance", skill, level, tool, kind, month, at }),
-    ...(skill === "fishing" ? [raritySum(tool)] : at ? [findsSum(skill, at, tool)] : []),
+    ...(skill === "fishing" ? [raritySum()] : at ? [findsSum(skill, at)] : []),
     costSum({ title: `Each ${go}`, per: `a ${go}`, tool, kind, xp: B.skills.xpPerTry }),
   ];
 }

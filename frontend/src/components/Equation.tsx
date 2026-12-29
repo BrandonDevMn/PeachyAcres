@@ -10,19 +10,22 @@ export default function Equation({
   makes,
   have,
   energyNow,
+  nameOf = itemName,
 }: {
   needs: readonly (readonly [ItemId, number])[];
   energy: number;
   makes: ItemId;
   have: (id: ItemId) => number;
   energyNow: number;
+  /** What a thing it takes is called, when more than that one will do. */
+  nameOf?: (id: ItemId) => string;
 }) {
   const parts = [
-    ...needs.map(([id, n]) => ({ key: id as string, icon: itemIcon(id), n, short: have(id) < n, words: `${n} ${itemName(id)}` })),
-    { key: "energy", icon: statIcon("energy"), n: energy, short: energyNow < energy, words: `${energy} energy` },
+    ...needs.map(([id, n]) => ({ key: id as string, icon: itemIcon(id), n, short: have(id) < n, words: `${n} ${nameOf(id)}` })),
+    ...(energy === 0 ? [] : [{ key: "energy", icon: statIcon("energy"), n: energy, short: energyNow < energy, words: `${energy} energy` }]), // CRAFT-9
   ];
-  // ALCHUI-2: three things to put in only fit a pop-up when everything is a little smaller.
-  const small = needs.length > 2;
+  // ALCHUI-2: three things to put in only fit a pop-up when everything is a little smaller, and so do a rune's long numbers.
+  const small = needs.length > 2 || parts.map((p) => p.n).join("").length > 6;
   return (
     <span role="img" aria-label={`${parts.map((p) => p.words).join(" + ")} = ${itemName(makes)}`} className={`flex items-center font-rounded font-bold tabular-nums ${small ? "gap-1 text-base" : "gap-1.5 text-lg"}`}>
       {parts.map((p, i) => (

@@ -20,7 +20,7 @@ vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () =>
 afterEach(() => vi.unstubAllGlobals());
 
 const STATS = { energy: { current: 500, max: 1000 }, health: { current: 10, max: 10 } };
-const COST = (n: number) => ({ "oak-wood": 100 * 2 ** (n - 1), stone: 100 * 2 ** (n - 1), gold: 100 * 2 ** (n - 1) });
+const COST = (n: number) => ({ "wood-planks": 100 * 2 ** (n - 1), stone: 100 * 2 ** (n - 1), gold: 100 * 2 ** (n - 1) });
 const hen = (id: string, name: string, more: Partial<Chicken> = {}): Chicken => ({ id, name, fed: false, gatheredToday: false, ...more });
 const coop = (n: number, nests: (Chicken | null)[], trough = 0): CoopView => ({ coop: n, nests: [...nests, null, null, null, null].slice(0, 4), trough });
 
@@ -47,12 +47,12 @@ function server({ coops = [] as CoopView[], barns = 0, items = [] as { itemId: s
     if (url === "/api/v1/me/barns") return Response.json({ barns: Array.from({ length: barns }, (_, i) => ({ barn: i + 1, stalls: [null, null, null, null], trough: 0 })), nextCost: COST(barns + 1) });
     if (url === "/api/v1/me/coops") return Response.json({ coops: list, nextCost: COST(list.length + 1) });
     if (url === "/api/v1/me/walter") return Response.json({ prices: [], stock: [] });
-    if (url === "/api/v1/me/workbench") return Response.json({ built: true, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] });
-    if (url === "/api/v1/me/kitchen") return Response.json({ built: true, cost: { "oak-wood": 50, stone: 50, gold: 50 }, recipes: [] });
-    if (url === "/api/v1/me/aquarium") return Response.json({ built: false, cost: { "oak-wood": 5, glass: 5, gold: 500 }, capacity: 10, fish: [] });
-    if (url === "/api/v1/me/bonfire") return Response.json({ built: false, cost: { "oak-wood": 25, gold: 25 } });
+    if (url === "/api/v1/me/workbench") return Response.json({ built: true, cost: { "wood-planks": 25, stone: 25, gold: 25 }, recipes: [] });
+    if (url === "/api/v1/me/kitchen") return Response.json({ built: true, cost: { "wood-planks": 50, stone: 50, gold: 50 }, recipes: [] });
+    if (url === "/api/v1/me/aquarium") return Response.json({ built: false, cost: { "wood-planks": 5, glass: 5, gold: 500 }, capacity: 10, fish: [] });
+    if (url === "/api/v1/me/bonfire") return Response.json({ built: false, cost: { "wood-planks": 25, gold: 25 } });
     if (url === "/api/v1/me/smelters") return Response.json({ smelters: [], nextCost: { stone: 50, gold: 50 } });
-    if (url === "/api/v1/me/creameries") return Response.json({ creameries: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } });
+    if (url === "/api/v1/me/creameries") return Response.json({ creameries: [], nextCost: { "wood-planks": 50, stone: 50, gold: 50 } });
     if (url === "/api/v1/me/dogs") return Response.json(fakeKennels([])); // docs/design/dogs.md
     throw new Error(`unexpected ${key}`);
   });
@@ -65,20 +65,20 @@ describe("ANIMAL-1: Walter builds coops", () => {
     const toast = vi.fn();
     const posts = server({
       barns: 2,
-      items: [{ itemId: "oak-wood", quantity: 150 }, { itemId: "stone", quantity: 150 }, { itemId: "gold", quantity: 150 }],
+      items: [{ itemId: "wood-planks", quantity: 150 }, { itemId: "stone", quantity: 150 }, { itemId: "gold", quantity: 150 }],
       answers: { "POST /api/v1/me/coops": () => Response.json({ coops: [coop(1, [])], nextCost: COST(2), items: [{ itemId: "gold", quantity: 50 }] }, { status: 201 }) },
     });
     render(<CarpenterScreen onOffline={() => {}} onToast={toast} random={() => 0} />);
     expect(await screen.findByRole("heading", { name: "Build Barn 3" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Build Barn 3" })).toBeDisabled(); // 400 each
     expect(within(screen.getByRole("list", { name: "Coop cost" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "100 Oak WoodYou have 150",
+      "100 Wood PlanksYou have 150",
       "100 StoneYou have 150",
       "100 PeachiesYou have 150",
     ]);
     await userEvent.click(screen.getByRole("button", { name: "Build Coop 1" }));
     const sheet = screen.getByRole("dialog", { name: "Build Coop 1?" });
-    expect(sheet).toHaveTextContent("Build Coop 1 for 100 Oak Wood, 100 Stone and 100 Peachies?");
+    expect(sheet).toHaveTextContent("Build Coop 1 for 100 Wood Planks, 100 Stone and 100 Peachies?");
     await userEvent.click(within(sheet).getByRole("button", { name: "Build" }));
     expect(await screen.findByText(WALTER_SAYS.built)).toBeInTheDocument();
     expect(posts).toEqual([{ url: "/api/v1/me/coops", body: { coop: 1 } }]);

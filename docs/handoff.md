@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-28 (after change 212). Keep this to one screen: what's next and what's waiting on the user.
+Last updated: 2026-12-28 (after change 213). Keep this to one screen: what's next and what's waiting on the user.
 In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/deploy.md`.
 
 ## Now
@@ -300,8 +300,14 @@ In-flight work is whatever is in `docs/changes/`; how to release is `docs/tech/d
 - Change 212 shipped: Garden Snakes (SNAKE), an endless game for up to 8 in rooms that friends drop into, from the user's recording and 15 pictures. New for later games too: a game that takes the whole screen in either layout
   (LAYOUT-10), a stick and a button that appear under one's thumbs (THUMB), and dropping into a game under way (ROOM-30 to ROOM-32). The user chose the host's phone to judge every crash, over Claude's advice. All numbers in
   `balance.snakes` but `goneSeconds` and `hostSeconds` are Claude's picks. No API change or migration.
+- Change 213 shipped: one rule of tickets for every find of the mine and the woods (GATHER-5), so Coal no longer holds and Honey fades; six new finds in the woods; any wood sawn into Wood Planks,
+  which everything but the workbench takes (CRAFT-9, CRAFT-10); all 24 runes can be made (MAGIC-11); Fortune is gone. Migration 0051 changes data only. The user's 7 pictures are in. Claude's picks: the six
+  finds' prices (as the ore that opens on the same stage), planks at 2, mixing the fish of a Water rune. Runes sell for 70 to 625 now (TOWN-10). Not in Updates yet (NEWS-9).
 
 ## Waiting on the user
+
+- **From change 213**, on the phone: sawing planks from the workbench; the Runes on the Magic Table, a Water rune with several kinds of fish; Mining's list of stages. Ask how fast Coal and a new ore
+  come: the first ten stages of an ore bring about 9 of it where they brought 17, and the ten after about 32 to 48 where they brought 20. Coal comes to about 70 on the whole way down.
 
 - **From change 212**, on the phone: five minutes of Garden Snakes against 7 villagers, upright and sideways (SNAKE-22, THUMB-8), with a screenshot of each: is it smooth, is anything under the island, does holding near the edge ever
   go back a page? Is turning too slow or quick, and the field too empty or full? With a second phone: cut each other off a few times, does any crash feel unfair (SNAKE-12)? Drop out and back in, and lock the host's phone for ten seconds.

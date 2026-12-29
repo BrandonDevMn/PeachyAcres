@@ -13,8 +13,8 @@ characters.
 ## Buildings
 
 - **ANIMAL-1** Walter builds barns and coops, counted separately. Barn 1 costs
-  `balance.animals.firstBarnCost` and Coop 1 `firstCoopCost` Oak Wood, Stone and Peachies; each next one
-  of its kind doubles all three; no limit. A confirm sheet first ("Build Barn N for {wood} Oak Wood, {stone} Stone and
+  `balance.animals.firstBarnCost` and Coop 1 `firstCoopCost` Wood Planks, Stone and Peachies; each next one
+  of its kind doubles all three; no limit. A confirm sheet first ("Build Barn N for {wood} Wood Planks, {stone} Stone and
   {gold} Peachies?"). Short of anything, the button is greyed out with what's missing ("You need {n} more
   Stone").
 - **ANIMAL-2** Building takes the wood, stone and Peachies and adds the building in one write; the

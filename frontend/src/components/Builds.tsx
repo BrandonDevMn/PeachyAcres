@@ -9,9 +9,9 @@ import type { Toast } from "./Toasts";
 // What a townsperson builds or sells for the farm: Walter's buildings (CRAFT-1, SMELT-1 and so on) and Brewce's stands and table
 // (ALCH-1, MAGIC-1). The next of each with what it costs and what you have; the button asks first. The server decides everything.
 
-type CostItem = "oak-wood" | "stone" | "glass" | "paper" | "gold";
+type CostItem = "oak-wood" | "wood-planks" | "stone" | "glass" | "paper" | "gold";
 type Cost = Partial<Record<CostItem, number>>;
-const COST_ORDER: readonly CostItem[] = ["oak-wood", "stone", "glass", "paper", "gold"];
+const COST_ORDER: readonly CostItem[] = ["oak-wood", "wood-planks", "stone", "glass", "paper", "gold"];
 
 /** What a cost asks for, in that order. */
 const idsOf = (cost: Cost) => COST_ORDER.filter((id) => cost[id]);

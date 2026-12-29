@@ -6,12 +6,12 @@ import { balance } from "../shared/balance";
 export const STALLS = balance.animals.perBuilding;
 
 /** What a barn costs, by the item ids the Bag uses. */
-export type BarnCost = { "oak-wood": number; stone: number; gold: number };
+export type BarnCost = { "wood-planks": number; stone: number; gold: number };
 
 /** Building N of a kind: the first's cost in all three, each after doubling them. */
 export function buildingCost(first: number, n: number): BarnCost {
   const each = first * 2 ** (Math.max(1, n) - 1);
-  return { "oak-wood": each, stone: each, gold: each };
+  return { "wood-planks": each, stone: each, gold: each };
 }
 /** ANIMAL-1: barns and coops, each on its own count. */
 export const barnCost = (barn: number) => buildingCost(balance.animals.firstBarnCost, barn);

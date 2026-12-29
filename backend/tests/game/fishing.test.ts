@@ -9,8 +9,8 @@ import {
   rollCast,
 } from "../../src/game/fishing";
 import { balance } from "../../src/shared/balance";
-import { FISH, FISH_BY_RARITY, FISH_SETS, FISH_SET_IDS, RARITIES, fishBiting, rarityOf, setOf, rarityOdds } from "../../src/shared/fish";
-import { enchanted } from "../../src/shared/magic";
+import { FISH, FISH_BY_RARITY, FISH_SETS, FISH_SET_IDS, RARITIES, fishBiting, rarityOf, setOf } from "../../src/shared/fish";
+import { RUNES, enchanted, runeFits } from "../../src/shared/magic";
 import { POND, PONDS } from "../../src/shared/ponds";
 import { ITEMS } from "../../src/shared/items";
 import { bestTool } from "../../src/shared/tools";
@@ -70,17 +70,14 @@ describe("FISH-2, FISH-4: a cast's rolls", () => {
     expect(miss.sides).toEqual([100]);
   });
 
-  it("a Fortune rune makes Rare and better likelier, out of Common; it adds up to 100", () => {
-    expect([1.25, 1.5, 2].map((t) => rarityOdds(t))).toEqual([
-      { common: 46.575, uncommon: 35, rare: 16.25, epic: 1.875, legendary: 0.25, mythic: 0.05 },
-      { common: 42.89, uncommon: 35, rare: 19.5, epic: 2.25, legendary: 0.3, mythic: 0.06 },
-      { common: 35.52, uncommon: 35, rare: 26, epic: 3, legendary: 0.4, mythic: 0.08 },
-    ]);
+  it("the odds come to 100, and a roll lands on each as often as they say", () => {
     const seen = Object.fromEntries(RARITIES.map((r) => [r, 0])) as Record<string, number>;
-    for (let roll = 1; roll <= RARITY_SIDES; roll++) seen[rarityAt(roll, 1.25)]!++;
-    expect(seen).toEqual({ common: 46575, uncommon: 35000, rare: 16250, epic: 1875, legendary: 250, mythic: 50 });
-    const cast = (rune: "fortune-3" | null) => rollCast(rolls(100, 99930, 1), { month: 12, season: "sprong", level: 1, pole: enchanted("stone-fishing-pole", rune)! }).caught!.rarity;
-    expect([cast(null), cast("fortune-3")]).toEqual(["legendary", "mythic"]);
+    for (let roll = 1; roll <= RARITY_SIDES; roll++) seen[rarityAt(roll)]!++;
+    expect(seen).toEqual({ common: 50260, uncommon: 35000, rare: 13000, epic: 1500, legendary: 200, mythic: 40 });
+  });
+
+  it("no rune changes them", () => {
+    for (const rune of RUNES.filter((r) => runeFits(r, "stone-fishing-pole"))) expect(rollCast(rolls(100, 99930, 1), { month: 12, season: "sprong", level: 1, pole: enchanted("stone-fishing-pole", rune)! }).caught!.rarity).toBe("legendary");
   });
 
   it("level, tier and blessing make a bite likelier, and never change the rarity", () => {

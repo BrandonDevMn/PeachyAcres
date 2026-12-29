@@ -34,8 +34,8 @@ describe("COMM-1, COMM-2: the loop: wood, stone; 50% more each loop, rounded up"
   });
 
   it("goals and tiers", () => {
-    expect(GOAL_ITEMS).toEqual(["oak-wood", "stone"]);
-    expect(goalOf(FIRST_PLAN)).toEqual({ itemId: "oak-wood", goal: 20, tier: 1 });
+    expect(GOAL_ITEMS).toEqual(["wood-planks", "stone"]);
+    expect(goalOf(FIRST_PLAN)).toEqual({ itemId: "wood-planks", goal: 20, tier: 1 });
     expect(goalOf({ loop: 2, step: 1 })).toEqual({ itemId: "stone", goal: 30, tier: 2 });
   });
 

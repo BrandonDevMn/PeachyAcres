@@ -1,3 +1,4 @@
+import { WOODS } from "@shared/swaps";
 import { balance } from "@shared/balance";
 import { BOSSES } from "@shared/bosses";
 import { chanceOf, harderBy } from "@shared/chance";
@@ -74,11 +75,11 @@ describe("LIB-5, LIB-6: a page for everything", () => {
 
 describe("LIB-7: an item's page", () => {
   it("a Diamond Pickaxe goes one step at a time: the Diamond, the uncut one, the mine", () => {
-    expect(rows("item:diamond-pickaxe", "How it's made")).toEqual(["item:oak-wood", "item:diamond"]);
+    expect(rows("item:diamond-pickaxe", "How it's made")).toEqual(["item:wood-planks", "item:diamond"]);
     expect(words("item:diamond-pickaxe")).toContain("Diamond ×3");
     expect(words("item:diamond-pickaxe")).not.toContain("Uncut");
     expect(rows("item:diamond", "How it's made")).toEqual(["item:uncut-diamond"]);
-    expect(words("item:uncut-diamond")).toContain("Mining in Pebblepick Tunnel, from stage 41: 10% of finds there, and at most 30%, at stage 49.");
+    expect(words("item:uncut-diamond")).toContain("Mining in Pebblepick Tunnel, from stage 41: 3% of finds there, and at most 57%, at stage 56. There's none from stage 72 on.");
     expect(linksOf("item:uncut-diamond")).toContain("place:tunnel");
   });
 
@@ -88,7 +89,8 @@ describe("LIB-7: an item's page", () => {
       expect(made.rows!.map((x) => [x.id, x.note]), r.makes).toEqual(Object.entries(r.needs).map(([id, n]) => [`item:${id}`, `×${n}`]));
       for (const id of Object.keys(r.needs)) expect(rows(`item:${id}`, "Makes"), id).toContain(`item:${r.makes}`);
     }
-    for (const id of FISH_SETS.winturr.common) expect(rows(`item:${id}`, "Makes")).toEqual(["item:cooked-fish", "item:health-potion"]); // COOK-2, ALCH-3
+    for (const id of FISH_SETS.winturr.common) expect(rows(`item:${id}`, "Makes")).toEqual(["item:cooked-fish", "item:health-potion", "item:water-1", "item:water-2", "item:water-3"]); // COOK-2, ALCH-3, MAGIC-11
+    for (const id of WOODS) expect(rows(`item:${id}`, "Makes")).toContain("item:wood-planks"); // CRAFT-9
     expect(rows("item:glass", "Builds")).toEqual(["place:alchemy", "place:aquarium"]);
   });
 
@@ -134,11 +136,11 @@ describe("LIB-8: people, places and monsters", () => {
   });
 
   it("a building's page has its cost, and what the next ones cost", () => {
-    expect(words("place:barns")).toContain("The first costs: 150 Oak Wood, 150 Stone and 150 Peachies");
+    expect(words("place:barns")).toContain("The first costs: 150 Wood Planks, 150 Stone and 150 Peachies");
     expect(words("place:barns")).toContain("No. 3 600 600 600"); // ANIMAL-1
-    expect(words("place:aquarium")).toContain("Costs: 5 Oak Wood, 5 Glass and 500 Peachies"); // AQUA-1
+    expect(words("place:aquarium")).toContain("Costs: 5 Wood Planks, 5 Glass and 500 Peachies"); // AQUA-1
     expect(words("place:aquarium")).toContain("It holds 10 fish"); // AQUA-2
-    expect(words("place:bonfire")).toContain("Costs: 25 Oak Wood and 25 Peachies"); // FIRE-1, FIRE-2
+    expect(words("place:bonfire")).toContain("Costs: 25 Wood Planks and 25 Peachies"); // FIRE-1, FIRE-2
     expect(words("place:smelters")).toContain("The first costs: 50 Stone and 50 Peachies");
   });
 
@@ -259,9 +261,9 @@ describe("LIB-9: How to play", () => {
     expect(words("how:tug-of-war")).toContain("A round is 5 fish"); // MINI-3
     expect(words("how:dig-site")).toContain("6 by 6 tiles of rock, and you get 15 swings"); // MINI-9
     expect(words("how:chop-chop")).toContain("10 for each chop, 50 for each beehive"); // MINI-16
-    expect(words("how:mining")).toContain("Coal 05 10% 22%, stage 11");
-    expect(words("how:mining")).toContain("Necronium Ore 81 10% 40%, stage 99");
-    expect(words("how:foraging")).toContain("Honey 11 10% 35%, stage 21");
+    expect(words("how:mining")).toContain("Coal 05 17% 37%, stage 11 36");
+    expect(words("how:mining")).toContain("Necronium Ore 81 4% 100%, stage 102 Never");
+    expect(words("how:foraging")).toContain("Honey 11 8% 57%, stage 26 42");
     expect(words("how:fishing")).toContain("Legendary 0.2% 1,000 Peachies");
     expect(words("how:fish-rarity")).toContain("Common 50.26% 12 4.188%, 1 in 24");
     expect(words("how:tools")).toContain("Iron 50 +15% 250");

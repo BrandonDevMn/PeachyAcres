@@ -17,10 +17,10 @@ import { openPlace, openTab } from "./helpers/nav";
 vi.mock("../src/pwa/register", () => ({ registerServiceWorker: vi.fn(async () => undefined) }));
 
 const job = (id: string, person: string, itemId: string, pay: number, daysLeft: number) => ({ id, person, itemId, quantity: 10, pay, daysLeft });
-const JOBS = [job("a", "lola", "oak-wood", 22, 1), job("b", "gill", "trout", 55, 7), job("c", "gill", "stone", 22, 6)];
+const JOBS = [job("a", "lola", "wood-planks", 22, 1), job("b", "gill", "trout", 55, 7), job("c", "gill", "stone", 22, 6)];
 
 function server({ jobs = JOBS, trout = 13, hearts = {} as Record<string, number>, answer = "done" as "done" | "gone" | "down", jobsDown = false } = {}) {
-  const s = { jobs, items: [{ itemId: "gold", quantity: 5 }, { itemId: "trout", quantity: trout }, { itemId: "oak-wood", quantity: 4 }], posts: [] as unknown[], hold: null as Promise<void> | null };
+  const s = { jobs, items: [{ itemId: "gold", quantity: 5 }, { itemId: "trout", quantity: trout }, { itemId: "wood-planks", quantity: 4 }], posts: [] as unknown[], hold: null as Promise<void> | null };
   const view = () => ({ jobs: s.jobs, hearts: TOWNSPEOPLE.map((person) => ({ person, hearts: hearts[person] ?? 0 })) });
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const at = url.replace("/api/v1", "").replace(/\?.*/, "");
@@ -90,9 +90,9 @@ describe("NEWS-2, NEWS-4, NEWS-5: the Jobs tab", () => {
     server();
     render(<NewsBoardScreen onOffline={() => {}} />);
     const [lola, gill, stone] = await rows();
-    expect(lola).toHaveTextContent("Lola StakesNeeds 10 Oak WoodLast day22 Peachies¼ heart");
+    expect(lola).toHaveTextContent("Lola StakesNeeds 10 Wood PlanksLast day22 Peachies¼ heart");
     expect(lola!.querySelector("img")!.getAttribute("src")).toBe("/icons/person-lola.png");
-    expect(within(lola!).getByRole("button", { name: "You have 4 of 10 Oak Wood" })).toBeDisabled();
+    expect(within(lola!).getByRole("button", { name: "You have 4 of 10 Wood Planks" })).toBeDisabled();
     expect(gill).toHaveTextContent("Gill NetterNeeds 10 Trout7 days left55 Peachies¼ heart");
     expect(within(gill!).getByRole("button", { name: "Give Gill Netter 10 Trout" })).toBeEnabled();
     expect(within(stone!).getByRole("button", { name: "You have 0 of 10 Stone" })).toBeDisabled();

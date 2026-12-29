@@ -1,4 +1,5 @@
-import { type FishId, RARITIES, type Rarity, fishBiting, rarityOdds } from "../shared/fish";
+import { balance } from "../shared/balance";
+import { type FishId, RARITIES, type Rarity, fishBiting } from "../shared/fish";
 import { POND, PONDS, type Pond, type PondId } from "../shared/ponds";
 import type { Tool } from "../shared/tools";
 import type { Month, RealMonth } from "../shared/types";
@@ -34,13 +35,13 @@ export function castRefusal({
   return null;
 }
 
-/** The odds have three decimals at most, so a roll of 1 to 100,000 is exact. */
+/** The odds have two decimals at most, so a roll of 1 to 100,000 is exact. */
 const ROLL = 1000;
 export const RARITY_SIDES = 100 * ROLL;
 
-/** FISH-3: the rarity a roll of 1 to RARITY_SIDES lands on, Common lowest; FISH-4: `rareTimes` is the pole's Fortune. */
-export function rarityAt(roll: number, rareTimes = 1): Rarity {
-  const odds = rarityOdds(rareTimes);
+/** FISH-3: the rarity a roll of 1 to RARITY_SIDES lands on, Common lowest. */
+export function rarityAt(roll: number): Rarity {
+  const odds = balance.fishing.rarityOdds;
   let top = 0;
   for (const rarity of RARITIES) {
     top += Math.round(odds[rarity] * ROLL);
@@ -49,11 +50,11 @@ export function rarityAt(roll: number, rareTimes = 1): Rarity {
   return "common"; // past the end: only if the odds came to less than 100, which a test forbids
 }
 
-/** FISH-2, FISH-4, FISH-5, FISH-9: something bites or not, then the rarity, then which fish of the season. The first depends on the player, the second only on Fortune. */
+/** FISH-2, FISH-4, FISH-5, FISH-9: something bites or not, then the rarity, then which fish of the season. Only the first depends on the player. */
 export function rollCast(randomInt: RandomInt, { month, season, level, pole }: { month: RealMonth; season: Month; level: number; pole: Tool }): { d100: number; caught: { fish: FishId; rarity: Rarity } | null } {
   const d100 = rollD100(randomInt);
   if (d100 < findFrom("fishing", month, level, pole.bonus)) return { d100, caught: null };
-  const rarity = rarityAt(randomInt(RARITY_SIDES) + 1, pole.rareTimes);
+  const rarity = rarityAt(randomInt(RARITY_SIDES) + 1);
   const fish = fishBiting(rarity, season);
   return { d100, caught: { fish: fish[randomInt(fish.length)]!, rarity } };
 }

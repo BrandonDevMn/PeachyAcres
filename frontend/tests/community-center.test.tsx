@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 const NOW = Date.UTC(2027, 1, 3, 12); // Wednesday
-const WEEK = { startsAt: Date.UTC(2027, 1, 1), endsAt: Date.UTC(2027, 1, 8), itemId: "oak-wood", goal: 20, total: 11, reached: false, tier: 1, afterMiss: false };
+const WEEK = { startsAt: Date.UTC(2027, 1, 1), endsAt: Date.UTC(2027, 1, 8), itemId: "wood-planks", goal: 20, total: 11, reached: false, tier: 1, afterMiss: false };
 const LETTER = { id: "l1", place: 1, tier: 2, itemId: "gold-medal-2", quantity: 1, weekStart: 0 };
 
 type Fake = {
@@ -60,7 +60,7 @@ function server(fake: Fake = {}) {
         week: { ...WEEK, ...fake.week, total: 11 + quantity, reached: 11 + quantity >= 20 },
         leaders: [{ place: 1, userName: "SunnyPeach42", iconId: "fox", given: quantity }],
         you: { place: 1, given: quantity },
-        items: [{ itemId: "oak-wood", quantity: 12 - quantity }],
+        items: [{ itemId: "wood-planks", quantity: 12 - quantity }],
       });
     }
     if (url === "/api/v1/me/mail") return Response.json({ letters, gifts });
@@ -85,7 +85,7 @@ function server(fake: Fake = {}) {
 
 describe("TOWN-1, COMM-10: Bonnie Fyde in Town", () => {
   it("is after Marnie, before the News Board; her page, bio and art", async () => {
-    server({ items: [{ itemId: "oak-wood", quantity: 12 }] });
+    server({ items: [{ itemId: "wood-planks", quantity: 12 }] });
     render(<App />);
     await screen.findByRole("heading", { name: "Todos" });
     const rows = await townTiles();
@@ -111,13 +111,13 @@ describe("COMM-6, COMM-9, COMM-10: the Community Center page", () => {
   };
 
   it("her line, the goal and bar, Give, the board and the countdown", async () => {
-    show({ items: [{ itemId: "oak-wood", quantity: 12 }], leaders: [{ place: 1, userName: "BrightBee7", iconId: "frog", given: 11 }] });
+    show({ items: [{ itemId: "wood-planks", quantity: 12 }], leaders: [{ place: 1, userName: "BrightBee7", iconId: "frog", given: 11 }] });
     expect(screen.getByRole("status")).toHaveTextContent("Bonnie is finding her clipboard…");
     expect(await screen.findByTestId("bonnie-says")).toHaveTextContent(BONNIE.greetings[0]);
-    expect(screen.getByText("11 of 20 Oak Wood")).toBeInTheDocument();
+    expect(screen.getByText("11 of 20 Wood Planks")).toBeInTheDocument();
     expect(screen.getByText("Medals this week: Tier 1")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Oak Wood given" })).toHaveAttribute("aria-valuenow", "11");
-    expect(screen.getByText("You have 12 Oak Wood.")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Wood Planks given" })).toHaveAttribute("aria-valuenow", "11");
+    expect(screen.getByText("You have 12 Wood Planks.")).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Top givers" })).getByText("BrightBee7")).toBeInTheDocument();
     expect(screen.getByTestId("your-place")).toHaveTextContent("You haven't given this week.");
     expect(screen.getByTestId("ends")).toHaveTextContent("Ends Sunday");
@@ -126,22 +126,22 @@ describe("COMM-6, COMM-9, COMM-10: the Community Center page", () => {
   it("giving: − / + picks the amount; Bonnie thanks you; the board and toast follow", async () => {
     const toast = vi.fn();
     const items = vi.fn();
-    const fetch = server({ items: [{ itemId: "oak-wood", quantity: 12 }] });
+    const fetch = server({ items: [{ itemId: "wood-planks", quantity: 12 }] });
     render(<CommunityScreen onOffline={() => {}} onToast={toast} onItems={items} now={() => NOW} random={() => 0} />);
-    await userEvent.click(await screen.findByRole("button", { name: "More Oak Wood" }));
-    await userEvent.click(screen.getByRole("button", { name: "More Oak Wood" }));
+    await userEvent.click(await screen.findByRole("button", { name: "More Wood Planks" }));
+    await userEvent.click(screen.getByRole("button", { name: "More Wood Planks" }));
     await userEvent.click(screen.getByRole("button", { name: "Give 3" }));
     expect(await screen.findByText(BONNIE.thanks)).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledWith("/api/v1/me/community/gifts", expect.objectContaining({ body: JSON.stringify({ quantity: 3 }) }));
-    expect(screen.getByText("14 of 20 Oak Wood")).toBeInTheDocument();
+    expect(screen.getByText("14 of 20 Wood Planks")).toBeInTheDocument();
     expect(screen.getByTestId("your-place")).toHaveTextContent("You: 1st place, 3 given");
-    expect(toast).toHaveBeenCalledWith({ icon: itemIcon("oak-wood"), text: "−3 Oak Wood" });
-    expect(items).toHaveBeenLastCalledWith([{ itemId: "oak-wood", quantity: 9 }]);
+    expect(toast).toHaveBeenCalledWith({ icon: itemIcon("wood-planks"), text: "−3 Wood Planks" });
+    expect(items).toHaveBeenLastCalledWith([{ itemId: "wood-planks", quantity: 9 }]);
     expect(screen.getByRole("button", { name: "Give 1" })).toBeInTheDocument();
   });
 
   it("goal reached: her confetti line, a full green bar, giving stays open", async () => {
-    show({ week: { total: 23, reached: true }, items: [{ itemId: "oak-wood", quantity: 2 }] });
+    show({ week: { total: 23, reached: true }, items: [{ itemId: "wood-planks", quantity: 2 }] });
     expect(await screen.findByTestId("bonnie-says")).toHaveTextContent(BONNIE.reached);
     expect(screen.getByText("Goal reached! You can still give to climb the board.")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "20");
@@ -155,7 +155,7 @@ describe("COMM-6, COMM-9, COMM-10: the Community Center page", () => {
 
   it("with none of the item: no Give; with nobody yet: an empty board", async () => {
     show({ items: [{ itemId: "stone", quantity: 5 }] });
-    expect(await screen.findByText("You don't have any Oak Wood. Bring some back and Bonnie will tick it off!")).toBeInTheDocument();
+    expect(await screen.findByText("You don't have any Wood Planks. Bring some back and Bonnie will tick it off!")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Give/ })).not.toBeInTheDocument();
     expect(screen.getByText("Nobody has given yet this week. Be the first!")).toBeInTheDocument();
   });
@@ -170,14 +170,14 @@ describe("COMM-6, COMM-9, COMM-10: the Community Center page", () => {
   });
 
   it("a refused gift re-reads; a failed one goes offline; so does a failed load", async () => {
-    server({ items: [{ itemId: "oak-wood", quantity: 12 }], gift: "409" });
+    server({ items: [{ itemId: "wood-planks", quantity: 12 }], gift: "409" });
     const first = render(<CommunityScreen onOffline={() => {}} now={() => NOW} />);
     await userEvent.click(await first.findByRole("button", { name: "Give 1" }));
     await waitFor(() => expect(first.getByRole("button", { name: "Give 1" })).toBeEnabled());
     first.unmount();
 
     const offline = vi.fn();
-    server({ items: [{ itemId: "oak-wood", quantity: 12 }], gift: "fail" });
+    server({ items: [{ itemId: "wood-planks", quantity: 12 }], gift: "fail" });
     const second = render(<CommunityScreen onOffline={offline} now={() => NOW} />);
     await userEvent.click(await second.findByRole("button", { name: "Give 1" }));
     await waitFor(() => expect(offline).toHaveBeenCalled());

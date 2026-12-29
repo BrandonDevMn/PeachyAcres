@@ -15,13 +15,14 @@ import { TUNNELS } from "@shared/tunnels";
 import { type Tool, type ToolKind, tierWord, toolInfo } from "@shared/tools";
 import type { DiceSkill, Month } from "@shared/types";
 import { runeOf, spellInfo } from "@shared/magic";
+import { isWood, swapOf } from "@shared/swaps";
 import { WOODLANDS } from "@shared/woodlands";
 import { itemIcon } from "../icons";
 import { CATEGORY_NAME, categoryOf, gainText, months, runeLine } from "../itemInfo";
 import { RARITY_NAME, oddsText } from "../rarity";
 import { type BuyerId, buyerOf, priceOf } from "@shared/selling";
 import type { ShopId } from "../shopkeepers";
-import { BUILDINGS, recipeFor, takesAnyFish, usedIn } from "./recipes";
+import { BUILDINGS, recipeFor, swapLine, usedIn } from "./recipes";
 import { type Fact, type Line, type Part, type WikiPage, num, upTo } from "./text";
 
 // A page for every item, docs/design/library.md (LIB-6, LIB-7), made from the shared lists.
@@ -57,11 +58,18 @@ export const oneIn = (percent: number): string => `1 in ${num(Math.round(100 / p
 export const shareOf = (skill: DiceSkill, id: ItemId): { least: number; most: number; at: number } => {
   const share = (n: number) => findsAt(skill, stageAt(n)).find((f) => f.itemId === id)!.percent;
   const { from } = findsOf(skill).find((f) => f.itemId === id)!;
-  const last = B.gathering.pools[skill].at(-1)!.stage;
+  const last = findsOf(skill).at(-1)!.from + 2 * B.gathering.climb; // nothing changes after that
   let at = from;
   for (let n = from; n <= last; n++) if (share(n) > share(at) && !(skill === "mining" && bossAt(n))) at = n;
   return { least: share(from), most: share(at), at };
 };
+
+/** GATHER-5: the stage a find is gone from, or null for one that stays. */
+export function goneAt(skill: DiceSkill, id: ItemId): number | null {
+  const { from } = findsOf(skill).find((f) => f.itemId === id)!;
+  for (let n = from; n < from + 10 * B.gathering.climb; n++) if (!findsAt(skill, stageAt(n)).find((f) => f.itemId === id)!.open) return n;
+  return null;
+}
 
 const mined = (skill: DiceSkill, id: ItemId): Line[] =>
   findsOf(skill)
@@ -69,7 +77,9 @@ const mined = (skill: DiceSkill, id: ItemId): Line[] =>
     .map(({ from }) => {
       const where = skill === "mining" ? "[[how:mining|Mining]] in [[place:tunnel]]" : "[[how:foraging|Foraging]] in [[place:woodland]]";
       const { least, most, at } = shareOf(skill, id);
-      return least === most ? `${where}: every find at first, and fewer the further you go.` : `${where}, from stage ${stageName(from)}: ${least}% of finds there, and at most ${most}%, at stage ${stageName(at)}.`;
+      const gone = goneAt(skill, id);
+      const until = gone ? ` There's none from stage ${stageName(gone)} on.` : "";
+      return least === most ? `${where}: every find at first, and fewer the further you go.${until}` : `${where}, from stage ${stageName(from)}: ${least}% of finds there, and at most ${most}%, at stage ${stageName(at)}.${until}`;
     });
 
 /** Can't be found for now (GATHER-11, GATHER-12). */
@@ -106,7 +116,6 @@ function sources(id: ItemId): Line[] {
   if (id === "milk") lines.push("From a fed cow, once a day. See [[how:animals]].");
   if (id === "egg") lines.push("From a fed chicken, once a day. See [[how:animals]].");
   if (id === "gold") lines.push("Sell things to [[how:selling|the shops]], finish [[how:jobs|jobs]], or win at [[place:lola]] and [[how:solitaire]].");
-  if (runeOf(id)) lines.push("Can't be found for now.");
   const wearer = clothesOf(id) && RESIDENTS.find((r) => (clothesIn(TOWN_LOOKS[r]) as string[]).includes(id));
   if (clothesOf(id)) lines.push(...((STARTER_CLOTHES as readonly string[]).includes(id) ? ["Every farmer starts with one."] : wearer ? [`[[person:${wearer}]] wears one.`] : []), clothesOf(id)!.set ? `[[person:taylor]] sells it all year for ${peachies(B.shops.clothesPrice)}.` : "Can't be found for now."); // AVATAR-27, TOWN-9
   if (gone(id)) lines.push("Can't be found for now. Keep any you have.");
@@ -142,6 +151,7 @@ const HOW = {
   smelters: `Takes ${B.smelting.loadEnergy} energy to load and ${B.smelting.takeEnergy} to take out. It always works, and it's ready after a night's sleep. See [[how:smelting]].`,
   creamery: `Takes ${B.creamery.loadEnergy} energy to load and ${B.creamery.takeEnergy} to take out. It always works, and it's ready after a night's sleep. See [[how:creamery]].`,
   alchemy: `Takes ${B.alchemy.loadEnergy} energy to load and ${B.alchemy.takeEnergy} to take out. It always works, and it's ready after a night's sleep. See [[how:alchemy]].`,
+  "wood-planks": "Takes no energy, always works, and makes as many as you like at once. See [[how:crafting]].",
   "magic-table": `Takes ${B.magic.energy} energy. It always works, and it's ready at once. See [[how:magic]].`,
 } as const;
 
@@ -162,7 +172,8 @@ function parts(id: ItemId): Part[] {
     ...(id === "feed" ? [`${B.animals.troughFeed} fills a trough, which feeds everyone in that barn, coop or kennel for a day.`] : []),
     ...(id === "gold" ? ["Money. You spend it at the shops, on Walter's buildings and Brewce's magic, on plots and animals, and at the casino."] : []),
     ...(crop ? [`Plant one in a plot with your [[item:watering-can|Watering can]], and it grows [[item:${crop.id}|${crop.name}]]. See [[how:farming]].`] : []),
-    ...(id === "oak-wood" || id === "stone" ? ["Townspeople ask for it in [[how:jobs|jobs]], and it's what [[how:town-goal|the town goal]] collects."] : []),
+    ...(isWood(id) ? [`Saw it into [[item:wood-planks]] at your [[place:workbench]], one plank each.`] : []),
+    ...(id === "wood-planks" || id === "stone" ? ["Townspeople ask for it in [[how:jobs|jobs]], and it's what [[how:town-goal|the town goal]] collects."] : []),
   ];
   return [
     ...(what.length ? [{ title: "What it's for", lines: what }] : []),
@@ -174,10 +185,10 @@ function parts(id: ItemId): Part[] {
             lines: [`Made ${AT[recipe.at]}, from:`],
             rows: Object.entries(recipe.needs).map(([need, n]) => ({ id: `item:${need}`, note: `×${n}` })),
           },
-          { lines: [HOW[recipe.at], ...(takesAnyFish(recipe) ? ["Any Common fish works in place of the Trout."] : [])] },
+          { lines: [HOW[id === "wood-planks" ? id : recipe.at], ...(swapLine(recipe) ? [swapLine(recipe)!] : [])] },
         ]
       : []),
-    ...(uses.length ? [{ title: "Makes", rows: uses.map((r) => ({ id: `item:${r.makes}`, note: r.needs[id] ? `takes ${r.needs[id]}` : "takes 1" })) }] : []),
+    ...(uses.length ? [{ title: "Makes", rows: uses.map((r) => ({ id: `item:${r.makes}`, note: r.needs[id] ? `takes ${r.needs[id]}` : `takes ${r.needs[swapOf(r.makes)!.item]}` })) }] : []),
     ...(built.length ? [{ title: "Builds", rows: built.map((b) => ({ id: `place:${b.id}`, note: `${b.doubles ? "from " : "takes "}${num(b.cost[id]!)}` })) }] : []),
   ];
 }

@@ -3,7 +3,7 @@ import { toolInfo } from "../shared/tools";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { type AuthEnv, randomToken } from "../auth/session";
-import { DISHES, KITCHEN_COST, MAGIC_COST, SCROLLS, RECIPES, WORKBENCH_COST, missingFor, needsWith, partsOf } from "../game/crafting";
+import { DISHES, KITCHEN_COST, MAGIC_COST, SCROLLS, RECIPES, WORKBENCH_COST, missingFor, countOf, needsWith, partsOf } from "../game/crafting";
 import { toStats } from "../game/stats";
 import { apiError } from "../http/errors";
 import type { CraftCost, CraftResponse, ErrorCode, RecipeView, WorkbenchBuildResponse, WorkbenchResponse } from "../shared/types";
@@ -12,7 +12,7 @@ import { statColumns } from "./energy-action";
 import { pickIfFirst, toolsAfter } from "./tools";
 
 // The workbench, docs/design/crafting.md, at /api/v1/me/workbench, and the kitchen, docs/design/kitchen.md,
-// at /api/v1/me/kitchen, and the magic table's scrolls, docs/design/magic.md, at /api/v1/me/magic-table (its enchanting is
+// at /api/v1/me/kitchen, and the magic table's scrolls and runes, docs/design/magic.md, at /api/v1/me/magic-table (its enchanting is
 // routes/magic.ts): one pattern, described three times by PLACES. Each is built once; crafts happen at it.
 // Table names come only from PLACES, never from a request. Each change is one D1 batch whose first statement checks everything and leaves a mark
 // the rest look for, so two taps at once never pay twice or spend what isn't there.
@@ -29,7 +29,7 @@ interface Place {
 }
 export const WORKBENCH: Place = { table: "workbenches", cost: WORKBENCH_COST, recipes: RECIPES, noneCode: "no_workbench", none: "You need a workbench. Walter Wall builds them.", already: "You already have a workbench.", verb: "craft" };
 export const KITCHEN: Place = { table: "kitchens", cost: KITCHEN_COST, recipes: DISHES, noneCode: "no_kitchen", none: "You need a kitchen. Walter Wall builds them.", already: "You already have a kitchen.", verb: "cook" };
-export const MAGIC_TABLE: Place = { table: "magic_tables", cost: MAGIC_COST, recipes: SCROLLS, noneCode: "no_magic_table", none: "You need a magic table. Brewce Charmwell sells them.", already: "You already have a magic table.", verb: "make a scroll" };
+export const MAGIC_TABLE: Place = { table: "magic_tables", cost: MAGIC_COST, recipes: SCROLLS, noneCode: "no_magic_table", none: "You need a magic table. Brewce Charmwell sells them.", already: "You already have a magic table.", verb: "make that" };
 
 export const isBuilt = async (c: Context<AuthEnv>, farmId: string, p: Place) => (await c.env.DB.prepare(`select 1 from ${p.table} where farm_id = ?`).bind(farmId).first()) !== null;
 const characterOf = (c: Context<AuthEnv>, farmId: string) => c.env.DB.prepare("select * from characters where farm_id = ?").bind(farmId).first<Record<string, number>>();
@@ -74,10 +74,12 @@ export function craftingRoutes(p: Place, now: () => number) {
 
   // CRAFT-4 to CRAFT-6, COOK-3: the place takes this craft's mark only with the materials and the energy there.
   routes.post("/crafts", async (c) => {
-    const input = (await c.req.json().catch(() => null)) as { itemId?: unknown; with?: unknown } | null;
+    const input = (await c.req.json().catch(() => null)) as { itemId?: unknown; with?: unknown; quantity?: unknown } | null;
     const recipe = p.recipes.find((r) => r.itemId === input?.itemId);
     if (!recipe) return apiError(c, 400, "bad_request", "No such recipe");
-    const needs = needsWith(recipe, input?.with); // COOK-2
+    const count = countOf(recipe, input?.quantity); // CRAFT-9
+    if (!count) return apiError(c, 400, "bad_request", "You can't make that many at once");
+    const needs = needsWith(recipe, input?.with, count); // COOK-2, MAGIC-11
     if (!needs) return apiError(c, 400, "bad_request", "That can't go in it");
     const farmId = c.get("farmId");
     const mark = randomToken();
@@ -90,9 +92,9 @@ export function craftingRoutes(p: Place, now: () => number) {
       c.env.DB.prepare(`update characters set energy = energy - ?3 where farm_id = ?1 and ${mine} returning *`).bind(farmId, mark, recipe.energy),
       ...takeAll(c, farmId, mark, needs, mine),
       c.env.DB.prepare(
-        `insert into inventory (farm_id, item_id, quantity) select ?1, ?3, 1 where ${mine}
-         on conflict (farm_id, item_id) do update set quantity = quantity + 1`,
-      ).bind(farmId, mark, recipe.itemId),
+        `insert into inventory (farm_id, item_id, quantity) select ?1, ?3, ?4 where ${mine}
+         on conflict (farm_id, item_id) do update set quantity = quantity + ?4`,
+      ).bind(farmId, mark, recipe.itemId, count),
     ]);
     const row = spent!.results[0];
     if (!row) {

@@ -10,7 +10,7 @@ import { potionNeeds, potionOf } from "../shared/alchemy";
 import { balance } from "../shared/balance";
 import { dairyNeeds, dairyOf } from "../shared/creameries";
 import type { InventoryItem, ItemId } from "../shared/items";
-import { type OreId, ingotOf, smeltNeeds } from "../shared/smelting";
+import { type OreId, ingotOf, oreOf, smeltNeeds } from "../shared/smelting";
 import type { AlchemyResponse, CraftCost, CreameriesResponse, CreameryView, SmelterView, SmeltersResponse, StandView } from "../shared/types";
 import { backpack } from "./barns";
 import { statColumns } from "./energy-action";
@@ -63,7 +63,7 @@ const SMELTERS: Machine<SmeltersResponse> = {
   needsOf: (load) => smeltNeeds(load as OreId),
   energy: balance.smelting,
   wrongLoad: "That can't be smelted",
-  view: (rows, nextCost) => ({ smelters: rows.map((r) => ({ smelter: r.number, ore: r.load as SmelterView["ore"], ready: r.ready })), nextCost }),
+  view: (rows, nextCost) => ({ smelters: rows.map((r) => ({ smelter: r.number, ore: oreOf(r.load) as SmelterView["ore"], ready: r.ready })), nextCost }),
 };
 
 const CREAMERIES: Machine<CreameriesResponse> = {

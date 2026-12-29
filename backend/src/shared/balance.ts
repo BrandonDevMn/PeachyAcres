@@ -70,42 +70,19 @@ export const balance = {
   /** docs/design/gathering.md */
   gathering: {
     /**
-     * GATHER-5, GATHER-10: the pool a hit picks its one find from, at some stages: each find's share, 100 in all. Between two of them it goes
-     * evenly from one to the other, and past the last it stays. Claude's picks, approved by the user (2026-12-28); one find a hit, 10% for
-     * a new one, older ones fading and Honey's 35 are the user's.
+     * GATHER-5: every find gains a ticket a stage for this many stages after it opens, and later loses one a stage. Its chance is its tickets out
+     * of everyone's. The one number for all of them, the user's (2026-12-28): no find is special.
      */
-    pools: {
-      mining: [
-        { stage: 1, shares: { stone: 100 } },
-        { stage: 4, shares: { stone: 100 } },
-        { stage: 5, shares: { stone: 90, coal: 10 } },
-        { stage: 10, shares: { stone: 78, coal: 22 } },
-        { stage: 11, shares: { stone: 68, coal: 22, "copper-ore": 10 } },
-        { stage: 14, shares: { stone: 60, coal: 22, "copper-ore": 18 } },
-        { stage: 15, shares: { stone: 50, coal: 22, sand: 10, "copper-ore": 18 } },
-        { stage: 20, shares: { stone: 40, coal: 22, sand: 8, "copper-ore": 30 } },
-        { stage: 21, shares: { stone: 36, coal: 22, sand: 6, "copper-ore": 26, "iron-ore": 10 } },
-        { stage: 30, shares: { stone: 28, coal: 22, sand: 6, "copper-ore": 14, "iron-ore": 30 } },
-        { stage: 31, shares: { stone: 26, coal: 22, sand: 6, "copper-ore": 10, "iron-ore": 26, "gold-ore": 10 } },
-        { stage: 40, shares: { stone: 20, coal: 22, sand: 6, "copper-ore": 6, "iron-ore": 14, "gold-ore": 32 } },
-        { stage: 41, shares: { stone: 19, coal: 22, sand: 6, "copper-ore": 5, "iron-ore": 10, "gold-ore": 28, "uncut-diamond": 10 } },
-        { stage: 50, shares: { stone: 16, coal: 22, sand: 5, "copper-ore": 4, "iron-ore": 6, "gold-ore": 15, "uncut-diamond": 32 } },
-        { stage: 51, shares: { stone: 15, coal: 22, sand: 5, "copper-ore": 4, "iron-ore": 5, "gold-ore": 11, "uncut-diamond": 28, "darksteel-ore": 10 } },
-        { stage: 60, shares: { stone: 13, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 4, "gold-ore": 6, "uncut-diamond": 15, "darksteel-ore": 32 } },
-        { stage: 61, shares: { stone: 12, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 4, "gold-ore": 5, "uncut-diamond": 11, "darksteel-ore": 28, "mythreal-ore": 10 } },
-        { stage: 70, shares: { stone: 10, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 3, "gold-ore": 4, "uncut-diamond": 6, "darksteel-ore": 15, "mythreal-ore": 32 } },
-        { stage: 71, shares: { stone: 10, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 5, "darksteel-ore": 11, "mythreal-ore": 28, "adamantine-ore": 10 } },
-        { stage: 80, shares: { stone: 9, coal: 22, sand: 5, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 4, "darksteel-ore": 6, "mythreal-ore": 13, "adamantine-ore": 32 } },
-        { stage: 81, shares: { stone: 8, coal: 22, sand: 4, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 3, "darksteel-ore": 5, "mythreal-ore": 11, "adamantine-ore": 28, "necronium-ore": 10 } },
-        { stage: 90, shares: { stone: 7, coal: 22, sand: 4, "copper-ore": 3, "iron-ore": 3, "gold-ore": 3, "uncut-diamond": 3, "darksteel-ore": 3, "mythreal-ore": 6, "adamantine-ore": 14, "necronium-ore": 32 } },
-        { stage: 100, shares: { stone: 6, coal: 22, sand: 4, "copper-ore": 2, "iron-ore": 2, "gold-ore": 2, "uncut-diamond": 2, "darksteel-ore": 3, "mythreal-ore": 5, "adamantine-ore": 12, "necronium-ore": 40 } },
-      ],
-      foraging: [
-        { stage: 1, shares: { "oak-wood": 100 } },
-        { stage: 10, shares: { "oak-wood": 100 } },
-        { stage: 11, shares: { "oak-wood": 90, honey: 10 } },
-        { stage: 21, shares: { "oak-wood": 65, honey: 35 } },
-      ],
+    climb: 15,
+    /** GATHER-10: the stage each find opens at, in order. The user's (2026-12-24, the woods' 2026-12-28). */
+    opens: {
+      mining: {
+        stone: 1, coal: 5, "copper-ore": 11, sand: 15, "iron-ore": 21, "gold-ore": 31, "uncut-diamond": 41, "darksteel-ore": 51,
+        "mythreal-ore": 61, "adamantine-ore": 71, "necronium-ore": 81,
+      },
+      foraging: {
+        "oak-wood": 1, honey: 11, "maple-wood": 21, "four-leaf-clover": 31, "willow-wood": 41, walnut: 51, "owl-feather": 61, "cherry-wood": 71,
+      },
     },
   },
   /** docs/design/fishing.md */
@@ -188,6 +165,8 @@ export const balance = {
         // TOWN-10. Honey is Claude's pick, approved by the user.
         "stone-axe": 5, "copper-axe": 21, "iron-axe": 24, "gold-axe": 47, "diamond-axe": 39, "darksteel-axe": 66, "mythreal-axe": 84, "adamantine-axe": 122, "necronium-axe": 159,
         honey: 10,
+        // What the woods find later pays what the ore that opens on the same stage does, and a plank what Oak Wood does: Claude's picks (2026-12-28).
+        "maple-wood": 10, "four-leaf-clover": 25, "willow-wood": 25, walnut: 38, "owl-feather": 50, "cherry-wood": 75, "wood-planks": 2,
       },
       marnie: {
         bone: 15, "serpent-scale": 15, "tuft-of-fur": 15,
@@ -215,18 +194,17 @@ export const balance = {
         "curly-shoes": 125, "riding-boots": 125, "buckled-shoes": 125, "berry-step-loafers": 125, "round-glasses": 125, "honeycomb-frames": 125,
         scarf: 125,
       },
-      // TOWN-10. The runes can't be made or bought, so they're Claude's picks, approved by the user: 50, 100 and 200 by tier.
+      // TOWN-10.
       brewce: {
         "glass-bottle": 3, paper: 1, "health-potion": 11, "firebolt-scroll": 3,
-        "efficiency-1": 50, "efficiency-2": 100, "efficiency-3": 200,
-        "luck-1": 50, "luck-2": 100, "luck-3": 200,
-        "unbreaking-1": 50, "unbreaking-2": 100, "unbreaking-3": 200,
-        "wisdom-1": 50, "wisdom-2": 100, "wisdom-3": 200,
-        "fortune-1": 50, "fortune-2": 100, "fortune-3": 200,
-        "earth-1": 50, "earth-2": 100, "earth-3": 200,
-        "fire-1": 50, "fire-2": 100, "fire-3": 200,
-        "wind-1": 50, "wind-2": 100, "wind-3": 200,
-        "water-1": 50, "water-2": 100, "water-3": 200,
+        "efficiency-1": 100, "efficiency-2": 175, "efficiency-3": 425,
+        "luck-1": 175, "luck-2": 250, "luck-3": 500,
+        "unbreaking-1": 240, "unbreaking-2": 315, "unbreaking-3": 565,
+        "wisdom-1": 300, "wisdom-2": 375, "wisdom-3": 625,
+        "earth-1": 70, "earth-2": 145, "earth-3": 395,
+        "fire-1": 75, "fire-2": 150, "fire-3": 400,
+        "wind-1": 100, "wind-2": 175, "wind-3": 425,
+        "water-1": 100, "water-2": 175, "water-3": 425,
       },
     },
     /**
@@ -249,7 +227,7 @@ export const balance = {
   },
   /** docs/design/animals.md and docs/design/dogs.md */
   animals: {
-    /** What the first of each costs in Oak Wood, Stone and Peachies, each; every next one of its kind doubles all three. */
+    /** What the first of each costs in Wood Planks, Stone and Peachies, each; every next one of its kind doubles all three. */
     firstBarnCost: 150,
     firstCoopCost: 100,
     firstKennelCost: 50,
@@ -265,72 +243,77 @@ export const balance = {
   },
   /** docs/design/crafting.md. The user's, from Claude's suggestions (2026-12-22). */
   crafting: {
-    /** What Walter asks for a workbench. */
+    /** What Walter asks for a workbench: Oak Wood, since planks are sawn at one (CRAFT-1). */
     workbenchCost: { "oak-wood": 25, stone: 25, gold: 25 },
-    /** Energy for every craft. */
+    /** Energy for every craft but planks. */
     energy: 100,
+    /** CRAFT-9: sawing planks takes none: the user's (2026-12-28). The most in one go is Claude's pick. */
+    planksEnergy: 0,
+    mostPlanks: 9999,
     /** What each recipe takes, by what it makes, in the workbench's order. */
     recipes: {
+      // CRAFT-9: any wood, one for one. The user's (2026-12-28).
+      "wood-planks": { "oak-wood": 1 },
       // CRAFT-8: ingredients for alchemy and magic. The user's (2026-12-24).
       "glass-bottle": { glass: 1 },
-      paper: { "oak-wood": 1 },
-      "stone-fishing-pole": { "oak-wood": 4, stone: 1 },
-      "stone-pickaxe": { "oak-wood": 2, stone: 3 },
-      "stone-axe": { "oak-wood": 2, stone: 3 },
-      "stone-watering-can": { "oak-wood": 1, stone: 4 },
-      "stone-sword": { "oak-wood": 1, stone: 2 },
-      "stone-milk-pail": { "oak-wood": 2, stone: 1 },
+      paper: { "wood-planks": 1 },
+      "stone-fishing-pole": { "wood-planks": 4, stone: 1 },
+      "stone-pickaxe": { "wood-planks": 2, stone: 3 },
+      "stone-axe": { "wood-planks": 2, stone: 3 },
+      "stone-watering-can": { "wood-planks": 1, stone: 4 },
+      "stone-sword": { "wood-planks": 1, stone: 2 },
+      "stone-milk-pail": { "wood-planks": 2, stone: 1 },
       // The Stone recipes with ingots, or Diamonds, for the stone (CRAFT-3).
-      "copper-fishing-pole": { "oak-wood": 4, "copper-ingot": 1 },
-      "copper-pickaxe": { "oak-wood": 2, "copper-ingot": 3 },
-      "copper-axe": { "oak-wood": 2, "copper-ingot": 3 },
-      "copper-watering-can": { "oak-wood": 1, "copper-ingot": 4 },
-      "copper-sword": { "oak-wood": 1, "copper-ingot": 2 },
-      "copper-milk-pail": { "oak-wood": 2, "copper-ingot": 1 },
-      "iron-fishing-pole": { "oak-wood": 4, "iron-ingot": 1 },
-      "iron-pickaxe": { "oak-wood": 2, "iron-ingot": 3 },
-      "iron-axe": { "oak-wood": 2, "iron-ingot": 3 },
-      "iron-watering-can": { "oak-wood": 1, "iron-ingot": 4 },
-      "iron-sword": { "oak-wood": 1, "iron-ingot": 2 },
-      "iron-milk-pail": { "oak-wood": 2, "iron-ingot": 1 },
-      "gold-fishing-pole": { "oak-wood": 4, "gold-ingot": 1 },
-      "gold-pickaxe": { "oak-wood": 2, "gold-ingot": 3 },
-      "gold-axe": { "oak-wood": 2, "gold-ingot": 3 },
-      "gold-watering-can": { "oak-wood": 1, "gold-ingot": 4 },
-      "gold-sword": { "oak-wood": 1, "gold-ingot": 2 },
-      "gold-milk-pail": { "oak-wood": 2, "gold-ingot": 1 },
+      "copper-fishing-pole": { "wood-planks": 4, "copper-ingot": 1 },
+      "copper-pickaxe": { "wood-planks": 2, "copper-ingot": 3 },
+      "copper-axe": { "wood-planks": 2, "copper-ingot": 3 },
+      "copper-watering-can": { "wood-planks": 1, "copper-ingot": 4 },
+      "copper-sword": { "wood-planks": 1, "copper-ingot": 2 },
+      "copper-milk-pail": { "wood-planks": 2, "copper-ingot": 1 },
+      "iron-fishing-pole": { "wood-planks": 4, "iron-ingot": 1 },
+      "iron-pickaxe": { "wood-planks": 2, "iron-ingot": 3 },
+      "iron-axe": { "wood-planks": 2, "iron-ingot": 3 },
+      "iron-watering-can": { "wood-planks": 1, "iron-ingot": 4 },
+      "iron-sword": { "wood-planks": 1, "iron-ingot": 2 },
+      "iron-milk-pail": { "wood-planks": 2, "iron-ingot": 1 },
+      "gold-fishing-pole": { "wood-planks": 4, "gold-ingot": 1 },
+      "gold-pickaxe": { "wood-planks": 2, "gold-ingot": 3 },
+      "gold-axe": { "wood-planks": 2, "gold-ingot": 3 },
+      "gold-watering-can": { "wood-planks": 1, "gold-ingot": 4 },
+      "gold-sword": { "wood-planks": 1, "gold-ingot": 2 },
+      "gold-milk-pail": { "wood-planks": 2, "gold-ingot": 1 },
       // Cutting one (CRAFT-7): the user's (2026-12-23).
       diamond: { "uncut-diamond": 1 },
-      "diamond-fishing-pole": { "oak-wood": 4, diamond: 1 },
-      "diamond-pickaxe": { "oak-wood": 2, diamond: 3 },
-      "diamond-axe": { "oak-wood": 2, diamond: 3 },
-      "diamond-watering-can": { "oak-wood": 1, diamond: 4 },
-      "diamond-sword": { "oak-wood": 1, diamond: 2 },
-      "diamond-milk-pail": { "oak-wood": 2, diamond: 1 },
-      "darksteel-fishing-pole": { "oak-wood": 4, "darksteel-ingot": 1 },
-      "darksteel-pickaxe": { "oak-wood": 2, "darksteel-ingot": 3 },
-      "darksteel-axe": { "oak-wood": 2, "darksteel-ingot": 3 },
-      "darksteel-watering-can": { "oak-wood": 1, "darksteel-ingot": 4 },
-      "darksteel-sword": { "oak-wood": 1, "darksteel-ingot": 2 },
-      "darksteel-milk-pail": { "oak-wood": 2, "darksteel-ingot": 1 },
-      "mythreal-fishing-pole": { "oak-wood": 4, "mythreal-ingot": 1 },
-      "mythreal-pickaxe": { "oak-wood": 2, "mythreal-ingot": 3 },
-      "mythreal-axe": { "oak-wood": 2, "mythreal-ingot": 3 },
-      "mythreal-watering-can": { "oak-wood": 1, "mythreal-ingot": 4 },
-      "mythreal-sword": { "oak-wood": 1, "mythreal-ingot": 2 },
-      "mythreal-milk-pail": { "oak-wood": 2, "mythreal-ingot": 1 },
-      "adamantine-fishing-pole": { "oak-wood": 4, "adamantine-ingot": 1 },
-      "adamantine-pickaxe": { "oak-wood": 2, "adamantine-ingot": 3 },
-      "adamantine-axe": { "oak-wood": 2, "adamantine-ingot": 3 },
-      "adamantine-watering-can": { "oak-wood": 1, "adamantine-ingot": 4 },
-      "adamantine-sword": { "oak-wood": 1, "adamantine-ingot": 2 },
-      "adamantine-milk-pail": { "oak-wood": 2, "adamantine-ingot": 1 },
-      "necronium-fishing-pole": { "oak-wood": 4, "necronium-ingot": 1 },
-      "necronium-pickaxe": { "oak-wood": 2, "necronium-ingot": 3 },
-      "necronium-axe": { "oak-wood": 2, "necronium-ingot": 3 },
-      "necronium-watering-can": { "oak-wood": 1, "necronium-ingot": 4 },
-      "necronium-sword": { "oak-wood": 1, "necronium-ingot": 2 },
-      "necronium-milk-pail": { "oak-wood": 2, "necronium-ingot": 1 },
+      "diamond-fishing-pole": { "wood-planks": 4, diamond: 1 },
+      "diamond-pickaxe": { "wood-planks": 2, diamond: 3 },
+      "diamond-axe": { "wood-planks": 2, diamond: 3 },
+      "diamond-watering-can": { "wood-planks": 1, diamond: 4 },
+      "diamond-sword": { "wood-planks": 1, diamond: 2 },
+      "diamond-milk-pail": { "wood-planks": 2, diamond: 1 },
+      "darksteel-fishing-pole": { "wood-planks": 4, "darksteel-ingot": 1 },
+      "darksteel-pickaxe": { "wood-planks": 2, "darksteel-ingot": 3 },
+      "darksteel-axe": { "wood-planks": 2, "darksteel-ingot": 3 },
+      "darksteel-watering-can": { "wood-planks": 1, "darksteel-ingot": 4 },
+      "darksteel-sword": { "wood-planks": 1, "darksteel-ingot": 2 },
+      "darksteel-milk-pail": { "wood-planks": 2, "darksteel-ingot": 1 },
+      "mythreal-fishing-pole": { "wood-planks": 4, "mythreal-ingot": 1 },
+      "mythreal-pickaxe": { "wood-planks": 2, "mythreal-ingot": 3 },
+      "mythreal-axe": { "wood-planks": 2, "mythreal-ingot": 3 },
+      "mythreal-watering-can": { "wood-planks": 1, "mythreal-ingot": 4 },
+      "mythreal-sword": { "wood-planks": 1, "mythreal-ingot": 2 },
+      "mythreal-milk-pail": { "wood-planks": 2, "mythreal-ingot": 1 },
+      "adamantine-fishing-pole": { "wood-planks": 4, "adamantine-ingot": 1 },
+      "adamantine-pickaxe": { "wood-planks": 2, "adamantine-ingot": 3 },
+      "adamantine-axe": { "wood-planks": 2, "adamantine-ingot": 3 },
+      "adamantine-watering-can": { "wood-planks": 1, "adamantine-ingot": 4 },
+      "adamantine-sword": { "wood-planks": 1, "adamantine-ingot": 2 },
+      "adamantine-milk-pail": { "wood-planks": 2, "adamantine-ingot": 1 },
+      "necronium-fishing-pole": { "wood-planks": 4, "necronium-ingot": 1 },
+      "necronium-pickaxe": { "wood-planks": 2, "necronium-ingot": 3 },
+      "necronium-axe": { "wood-planks": 2, "necronium-ingot": 3 },
+      "necronium-watering-can": { "wood-planks": 1, "necronium-ingot": 4 },
+      "necronium-sword": { "wood-planks": 1, "necronium-ingot": 2 },
+      "necronium-milk-pail": { "wood-planks": 2, "necronium-ingot": 1 },
       // Armor takes only its material (the user, 2026-12-23).
       "stone-armor": { stone: 6 },
       "copper-armor": { "copper-ingot": 6 },
@@ -346,7 +329,7 @@ export const balance = {
   /** docs/design/kitchen.md. The user's (2026-12-22). */
   kitchen: {
     /** What Walter asks for a kitchen. */
-    cost: { "oak-wood": 50, stone: 50, gold: 50 },
+    cost: { "wood-planks": 50, stone: 50, gold: 50 },
     /** Energy for every dish. */
     energy: 10,
     /** What each dish takes, by what it makes. */
@@ -386,7 +369,7 @@ export const balance = {
       "necronium-ingot": { "necronium-ore": 1, coal: 1 },
       // The user's (2026-12-23), knowing an aquarium is 5 loads.
       glass: { sand: 1, coal: 1 },
-      coal: { "oak-wood": 2 },
+      coal: { "wood-planks": 2 },
     },
     /** Energy to load one, and to take out what it made. */
     loadEnergy: 10,
@@ -394,7 +377,7 @@ export const balance = {
   },
   /** docs/design/creameries.md. The recipes are the user's, the rest too from Claude's suggestions (2026-12-22). */
   creamery: {
-    /** The first creamery's cost in Oak Wood, Stone and Peachies, each; each one after doubles all three. */
+    /** The first creamery's cost in Wood Planks, Stone and Peachies, each; each one after doubles all three. */
     firstCost: 50,
     /** What loading one takes, by what it makes, in the order the pop-up asks. */
     recipes: {
@@ -421,17 +404,41 @@ export const balance = {
   /** docs/design/magic.md. The user's (2026-12-24). */
   magic: {
     /** What the wizard asks for a magic table. */
-    cost: { "oak-wood": 25, paper: 5, gold: 500 },
-    /** Energy for every scroll and every enchantment. */
+    cost: { "wood-planks": 25, paper: 5, gold: 500 },
+    /** Energy for every scroll, rune and enchantment. */
     energy: 100,
-    /** What each scroll takes, by what it makes. */
+    /** What each scroll and rune takes, by what it makes. */
     recipes: {
       "firebolt-scroll": { paper: 1, coal: 1 },
+      // MAGIC-11: the wood is the tier, the other thing the kind. Any Common fish stand in for the Trout. The user's (2026-12-28).
+      "efficiency-1": { "maple-wood": 10, honey: 10 },
+      "efficiency-2": { "willow-wood": 10, honey: 10 },
+      "efficiency-3": { "cherry-wood": 10, honey: 10 },
+      "luck-1": { "maple-wood": 10, "four-leaf-clover": 10 },
+      "luck-2": { "willow-wood": 10, "four-leaf-clover": 10 },
+      "luck-3": { "cherry-wood": 10, "four-leaf-clover": 10 },
+      "unbreaking-1": { "maple-wood": 10, walnut: 10 },
+      "unbreaking-2": { "willow-wood": 10, walnut: 10 },
+      "unbreaking-3": { "cherry-wood": 10, walnut: 10 },
+      "wisdom-1": { "maple-wood": 10, "owl-feather": 10 },
+      "wisdom-2": { "willow-wood": 10, "owl-feather": 10 },
+      "wisdom-3": { "cherry-wood": 10, "owl-feather": 10 },
+      "earth-1": { "maple-wood": 10, stone: 20 },
+      "earth-2": { "willow-wood": 10, stone: 20 },
+      "earth-3": { "cherry-wood": 10, stone: 20 },
+      "fire-1": { "maple-wood": 10, coal: 10 },
+      "fire-2": { "willow-wood": 10, coal: 10 },
+      "fire-3": { "cherry-wood": 10, coal: 10 },
+      "wind-1": { "maple-wood": 10, egg: 10 },
+      "wind-2": { "willow-wood": 10, egg: 10 },
+      "wind-3": { "cherry-wood": 10, egg: 10 },
+      "water-1": { "maple-wood": 10, trout: 10 },
+      "water-2": { "willow-wood": 10, trout: 10 },
+      "water-3": { "cherry-wood": 10, trout: 10 },
     },
     /**
      * MAGIC-4, MAGIC-10: what each rune does; what one leaves out it doesn't change. `energyOff`: percent less energy a use; `luck`: points
-     * on the tool's chance, or a Sword's to hit; `wearOff`: percent less wear a use; `xpTimes`: times the XP; `fortune`: points moved from the main
-     * find to the others in the pool; `rareTimes`: times as likely, for each rarity from Rare up; `damage`: added to a Sword's, all of it then that element;
+     * on the tool's chance, or a Sword's to hit; `wearOff`: percent less wear a use; `xpTimes`: times the XP; `damage`: added to a Sword's, all of it then that element;
      * `block`: more of that element that armor blocks. The user's (2026-12-25), mostly chosen from Claude's suggestions.
      */
     runes: {
@@ -447,9 +454,6 @@ export const balance = {
       "wisdom-1": { xpTimes: 2 },
       "wisdom-2": { xpTimes: 3 },
       "wisdom-3": { xpTimes: 4 },
-      "fortune-1": { fortune: 5, rareTimes: 1.25 },
-      "fortune-2": { fortune: 10, rareTimes: 1.5 },
-      "fortune-3": { fortune: 15, rareTimes: 2 },
       "earth-1": { element: "earth", damage: 1, block: 2 },
       "earth-2": { element: "earth", damage: 2, block: 4 },
       "earth-3": { element: "earth", damage: 3, block: 6 },
@@ -471,14 +475,14 @@ export const balance = {
   /** docs/design/aquarium.md. The user's (2026-12-23). */
   aquarium: {
     /** What Walter asks for one. */
-    cost: { "oak-wood": 5, glass: 5, gold: 500 },
+    cost: { "wood-planks": 5, glass: 5, gold: 500 },
     /** The most fish in it. */
     capacity: 10,
   },
   /** docs/design/bonfire.md. The user's (2026-12-23). */
   bonfire: {
     /** What Walter asks for one. */
-    cost: { "oak-wood": 25, gold: 25 },
+    cost: { "wood-planks": 25, gold: 25 },
   },
   /** docs/design/casino.md */
   casino: {

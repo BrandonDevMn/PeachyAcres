@@ -621,7 +621,7 @@ export interface CommunityWeek {
   startsAt: number;
   /** The next Monday 00:00 UTC, ms: the week ends just before. */
   endsAt: number;
-  itemId: "oak-wood" | "stone" | "trout";
+  itemId: "wood-planks" | "stone" | "oak-wood" | "trout";
   goal: number;
   /** Everyone's gifts this week; can go over the goal. */
   total: number;
@@ -741,7 +741,7 @@ export interface BarnView {
 export interface BarnsResponse {
   barns: BarnView[];
   /** What the next barn costs. */
-  nextCost: { "oak-wood": number; stone: number; gold: number };
+  nextCost: { "wood-planks": number; stone: number; gold: number };
 }
 
 /** POST /api/v1/me/barns: build the next barn, named so a repeated tap can't build two. */
@@ -891,7 +891,7 @@ export interface CoopView {
 export interface CoopsResponse {
   coops: CoopView[];
   /** What Walter charges for the next coop. */
-  nextCost: { "oak-wood": number; stone: number; gold: number };
+  nextCost: { "wood-planks": number; stone: number; gold: number };
 }
 
 /** POST /api/v1/me/coops: build the next coop (`{ coop }`). */
@@ -1110,7 +1110,7 @@ export interface DogsResponse {
   /** Every spot in every kennel, in order: for pages loaded before kennels (BE-7). */
   beds: { bed: number; dog: Dog | null }[];
   /** What the next kennel costs at Walter's. */
-  nextCost: { "oak-wood": number; stone: number; gold: number };
+  nextCost: { "wood-planks": number; stone: number; gold: number };
 }
 
 /** POST /api/v1/me/dogs/troughs (`{ kennel }`, or `{ dogId }` from older pages): fills that kennel's trough. */
@@ -1212,7 +1212,7 @@ export interface GuildProfile extends Looks {
 export interface TownJob {
   id: string;
   person: import("./townspeople").Townsperson;
-  itemId: "oak-wood" | "trout" | "stone";
+  itemId: "wood-planks" | "stone" | "oak-wood" | "trout";
   quantity: number;
   /** Peachies for finishing it. */
   pay: number;
@@ -1249,7 +1249,9 @@ export interface RecipeView {
   needs: CraftCost;
   energy: number;
   /** COOK-2: `item` in `needs` can be any one of these instead, itself among them; the player picks. */
-  swap?: { item: import("./items").ItemId; for: import("./items").ItemId[] };
+  swap?: import("./swaps").Swap;
+  /** CRAFT-9: how many can be made in one go; 1 when left out. */
+  most?: number;
 }
 
 /** GET /api/v1/me/workbench and /me/kitchen. */
@@ -1269,7 +1271,9 @@ export interface WorkbenchBuildResponse extends WorkbenchResponse {
 export interface CraftRequest {
   itemId: import("./items").ItemId;
   /** COOK-2: which of a recipe's `swap.for` to use; left out (as by old pages), what `needs` says. */
-  with?: import("./items").ItemId;
+  with?: import("./items").ItemId | CraftCost;
+  /** CRAFT-9: how many, 1 when left out. */
+  quantity?: number;
 }
 export interface CraftResponse extends ToolsAfter {
   itemId: import("./items").ItemId;

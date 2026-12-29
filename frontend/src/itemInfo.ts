@@ -11,6 +11,7 @@ import { POND } from "@shared/ponds";
 import { STARTER_CLOTHES, clothesOf } from "@shared/avatar";
 import { balance } from "@shared/balance";
 import { findsOf } from "@shared/chance";
+import { isWood } from "@shared/swaps";
 import { type RuneId, type Spell, enchanted, runeKind, runeOf, spellInfo } from "@shared/magic";
 import { potionOf } from "@shared/alchemy";
 import { type Tool, type ToolKind, runeNumbers, toolInfo } from "@shared/tools";
@@ -77,12 +78,11 @@ export const spellLine = (s: Spell): string => `${1 + s.damageBonus} to ${s.dama
 export const runeName = (rune: RuneId): string => itemName(rune).replace(/ Rune$/, "");
 /** MAGIC-4: what a rune does on any tool: "25% less energy a use". */
 export const runeLine = (rune: RuneId): string => {
-  const { energyOff, luck, wearOff, xpTimes, fortune, rareTimes, element, damage, block } = runeNumbers(rune);
+  const { energyOff, luck, wearOff, xpTimes, element, damage, block } = runeNumbers(rune);
   const kind = runeKind(rune);
   if (kind === "efficiency") return `${energyOff}% less energy a use`;
   if (kind === "luck") return `+${luck}% chance, or to hit with a Sword`;
   if (kind === "wisdom") return `${xpTimes} times the XP`;
-  if (kind === "fortune") return `Up to ${fortune}% fewer finds are Stone or Oak Wood, and more are the rest. Or rare fish ${rareTimes} times as likely`;
   if (element) return `Sword: +${damage} damage, all of it ${element}. Armor: blocks ${block} more ${element} damage`;
   return `Lasts ${(100 / (100 - wearOff)).toLocaleString("en-US", { maximumFractionDigits: 1 })} times as long`;
 };
@@ -98,7 +98,6 @@ export function runeOn(rune: RuneId, itemId: string): string {
     const xp = plain.kind === "watering-can" ? balance.skills.xpPerWatering : balance.skills.xpPerTry;
     return `${xp * tool.xpTimes} XP a ${plain.kind === "watering-can" ? "crop watered" : plain.kind === "armor" ? "hit taken" : "use"} instead of ${xp}`;
   }
-  if (kind === "fortune") return plain.kind === "fishing-pole" ? `Rare fish and better ${tool.rareTimes} times as likely` : `Up to ${tool.fortune}% fewer finds are ${plain.kind === "axe" ? "Oak Wood" : "Stone"}, and more are the rest`;
   if (tool.element) return plain.kind === "armor" ? `Blocks ${plain.armor + tool.elementBlock} ${tool.element} damage a hit instead of ${plain.armor}` : `Hits for ${1 + tool.damageBonus} to ${balance.combat.swordDie + tool.damageBonus} ${tool.element} damage instead of ${1 + plain.damageBonus} to ${balance.combat.swordDie + plain.damageBonus}`;
   return `${n(tool.durability)} uses when new instead of ${n(plain.durability)}`;
 }
@@ -116,8 +115,9 @@ const KEEPSAKES: Partial<Record<ItemId, string>> = {
 
 /** GATHER-10: the stage each of the mine's finds after Stone opens at, as "05". */
 const MINED: Partial<Record<string, string>> = Object.fromEntries(findsOf("mining").filter((d) => d.from > 1).map((d) => [d.itemId, stageName(d.from)]));
-/** The stage Honey opens at (GATHER-5). */
-export const HONEY_FROM = stageName(findsOf("foraging").find((d) => d.itemId === "honey")!.from);
+/** The same for the woods' after Oak Wood, and what a rune of each kind is made of (MAGIC-11). */
+const FORAGED: Partial<Record<string, string>> = Object.fromEntries(findsOf("foraging").filter((d) => d.from > 1).map((d) => [d.itemId, stageName(d.from)]));
+const RUNE_FOR: Partial<Record<string, string>> = { honey: "Efficiency", "four-leaf-clover": "Luck", walnut: "Unbreaking", "owl-feather": "Wisdom", "maple-wood": "tier 1", "willow-wood": "tier 2", "cherry-wood": "tier 3" };
 /** docs/design/smelters.md (SMELT-3): the ore an ingot comes from. */
 const smeltedFrom = (id: BagItemId) => (id === "coal" ? null : (SMELTS.find((s) => s.ingot === id)?.ore ?? null)); // Coal is mined too
 /** GATHER-11: the cut jewels, which players only have from before. */
@@ -139,7 +139,7 @@ export function categoryOf(id: BagItemId): Category | null {
   if (foodInfo(id) || dairyOf(id) || id === "honey") return "food";
   if (id === "stone" || id === "diamond" || smeltedFrom(id) || id in MINED || TUNNELS.some((t) => t.uncut === id || t.jewel === id)) return "stone";
   if (id in KEEPSAKES) return "keepsakes";
-  if (id === "oak-wood" || WOODLANDS.some((w) => w.discovery === id)) return "woods";
+  if (id === "oak-wood" || id === "wood-planks" || id in FORAGED || WOODLANDS.some((w) => w.discovery === id)) return "woods";
   if (CROPS.some((c) => c.seed === id)) return "seeds";
   return "crops";
 }
@@ -159,12 +159,14 @@ export function originOf(bagId: BagItemId): string {
   if (clothesOf(id)) return `${(STARTER_CLOTHES as readonly string[]).includes(id) ? "Every farmer starts with one, and Taylor Hemmings sells more" : clothesOf(id)!.set ? "Taylor Hemmings sells it" : "Can't be found for now"}. Put it on in Profile, under Wardrobe`;
   if (id === "milk") return "From your cows. Drink it, or use it in your creamery. Daisy Grazer buys it"; // docs/design/animals.md
   if (dairyOf(id)) return `Made in your creamery${foodInfo(id) ? "" : ". Can't be eaten on its own"}`; // CREAM-3
-  if (id === "honey") return `Found foraging, from stage ${HONEY_FROM}. Makes Yogurt in your creamery`; // GATHER-5
+  if (id === "wood-planks") return "Sawn from any wood at your workbench. Nearly everything is built from them"; // CRAFT-9
+  // GATHER-5
+  if (id in FORAGED) return `Found foraging, from stage ${FORAGED[id]}. ${id === "honey" ? "Makes Yogurt in your creamery, and" : isWood(id) ? "Saw it into planks, or make" : "Makes"} ${RUNE_FOR[id]} runes at your magic table`;
   if (id === "glass-bottle") return "Made from Glass at your workbench. Potions go in it"; // CRAFT-8
-  if (id === "paper") return "Made from Oak Wood at your workbench. Spell scrolls are written on it";
+  if (id === "paper") return "Made from Wood Planks at your workbench. Spell scrolls are written on it";
   if (potionOf(id)) return "Brewed on your alchemy stand"; // ALCH-3
   if (spellInfo(id)) return "Made at your magic table. Cast it in a battle, with the Item button"; // MAGIC-2, COMBAT-19
-  if (runeOf(id)) return "Goes on a tool at your magic table. Can't be found for now"; // MAGIC-6
+  if (runeOf(id)) return "Made at your magic table, and goes on a tool there"; // MAGIC-6
   if (foodInfo(id)) return `${isDrink(id) ? "Brewed" : "Cooked"} in your kitchen`; // COOK-2
   if (id === "diamond") return "Cut from an Uncut Diamond at your workbench. Makes Diamond tools and armor there"; // CRAFT-7
   if (id === "glass") return "Smelted from Sand. For an aquarium, an alchemy stand or a Glass Bottle"; // SMELT-3, AQUA-1
@@ -179,10 +181,10 @@ export function originOf(bagId: BagItemId): string {
   if (id === "egg") return "From your chickens. Daisy Grazer buys it"; // docs/design/animals.md
   if (id === "stone") return `Found in ${TUNNEL.name}`;
   const from = MINED[id];
-  if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Oak Wood" : id === "sand" ? ". Smelt it into Glass" : id === "uncut-diamond" ? ". Cut it at your workbench" : ". Smelt it into an ingot"}`;
+  if (from) return `Found in ${TUNNEL.name}, from stage ${from}${id === "coal" ? ", or smelted from Wood Planks" : id === "sand" ? ". Smelt it into Glass" : id === "uncut-diamond" ? ". Cut it at your workbench" : ". Smelt it into an ingot"}`;
   if (TUNNELS.some((t) => t.uncut === id)) return "Can't be found for now. Rocky Rhodes still buys them"; // GATHER-12
   if (isCut(id)) return "A cut jewel. The mine gives only uncut ones"; // GATHER-11
-  if (id === "oak-wood") return `Found in ${WOODLAND.name}`;
+  if (id === "oak-wood") return `Found in ${WOODLAND.name}. Saw it into planks at your workbench`;
   if (WOODLANDS.some((w) => w.discovery === id)) return "Can't be found for now. Walter Wall still buys them"; // GATHER-12
   const seed = CROPS.find((c) => c.seed === id);
   if (seed) return `Petunia sells these in ${months(seed)}`;

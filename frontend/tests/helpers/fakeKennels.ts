@@ -11,6 +11,6 @@ export function fakeKennels(dogs: (Dog | null)[]): DogsResponse {
       return { kennel: i + 1, dogs: inside, trough: inside.some((d) => d?.trough) ? 1 : 0 };
     }),
     beds: spots.map((dog, i) => ({ bed: i + 1, dog })),
-    nextCost: { "oak-wood": each, stone: each, gold: each },
+    nextCost: { "wood-planks": each, stone: each, gold: each },
   };
 }

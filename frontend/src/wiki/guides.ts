@@ -1,18 +1,18 @@
 import { COURSES } from "../golf/courses";
 import { balance } from "@shared/balance";
 import { ODDS, chanceOf, findsOf, harderBy } from "@shared/chance";
-import { ELEMENTS, RUNES, runeFits, runeKind, spellInfo } from "@shared/magic";
+import { ELEMENTS, RUNES, runeFits, runeOf, spellInfo } from "@shared/magic";
 import { hitChance, monsterStats } from "@shared/combat";
 import { CROPS, WINTURR_ABOUT, cropsFor } from "@shared/crops";
 import { DUNGEON, monsterHealth } from "@shared/delving";
-import { FISH, FISH_BY_RARITY, FISH_SET_IDS, RARITIES, fishBiting, rarityOdds } from "@shared/fish";
+import { FISH, FISH_BY_RARITY, FISH_SET_IDS, RARITIES, fishBiting } from "@shared/fish";
 import { type ItemId, itemName } from "@shared/items";
 import { jobPrice, peachies } from "@shared/money";
 import { MONTH_NAMES } from "@shared/months";
 import { NAME_MAX, NAME_MIN } from "@shared/names";
 import { POND } from "@shared/ponds";
 import { stageAt, stageName } from "@shared/stages";
-import { TOOL_KINDS, type ToolKind, runeNumbers, tierWord, toolInfo, toolsOf } from "@shared/tools";
+import { TOOL_KINDS, type ToolKind, tierWord, toolInfo, toolsOf } from "@shared/tools";
 import { TUNNEL } from "@shared/tunnels";
 import type { DiceSkill, Month } from "@shared/types";
 import { WOODLAND } from "@shared/woodlands";
@@ -21,7 +21,7 @@ import { heartsText } from "../components/Hearts";
 import { fieldIcon, gameIcon, itemIcon, menuIcon, personIcon, skillPicture } from "../icons";
 import { gainText, months, runeLine, runeName } from "../itemInfo";
 import { RARITY_NAME, oddsText, withA } from "../rarity";
-import { TOOL_SHOP, fishOf, oneFish, oneIn, shareOf } from "./items";
+import { TOOL_SHOP, fishOf, oneFish, goneAt, oneIn, shareOf } from "./items";
 import { BUILDINGS, RECIPES } from "./recipes";
 import { type Fact, type Part, type WikiPage, costText, num, upTo } from "./text";
 
@@ -50,20 +50,23 @@ const off = (stage: number) => harderBy(stageAt(stage));
 
 const MINED = findsOf("mining");
 const FORAGED = findsOf("foraging");
+/** GATHER-5: the stage the mine's Coal is gone from. */
+const COAL_GONE = stageName(goneAt("mining", "coal")!);
 
 /** GATHER-5: the finds of the mine or the woods. */
 const findsTable = (skill: DiceSkill): Part => ({
   title: "What a find brings",
   lines: [
-    `Every find is one thing, whatever your tool. A second ${D100} picks it from what's open at your stage, by these chances. New things start small and grow as you climb, and older ones fade: go back a few stages when you need more of one.`,
-    "Your tool and level don't change these chances: they only make finds more frequent. Only a [[how:magic|Fortune rune]] does, by moving points from the first one to the others.",
+    `Every find is one thing, whatever your tool. Which one is a draw of tickets, and every find gets its tickets by the same rule: one on the stage it opens, and one more a stage for ${B.gathering.climb} stages. Then it loses one a stage until it's gone. Its chance is its tickets out of everyone's.`,
+    "The last one never fades: past the end, it's all there is. When you need more of an older one, go back a few stages.",
+    "Your tool, level and runes don't change these chances: they only make finds more frequent.",
     "The list button beside the stage shows every stage you've reached and what's there.",
   ],
   table: {
-    head: ["Item", "Opens at", "With", "Most"],
+    head: ["Item", "Opens at", "With", "Most", "Gone from"],
     rows: findsOf(skill).map(({ itemId, from }) => {
       const { least, most, at } = shareOf(skill, itemId);
-      return [`[[item:${itemId}]]`, stageName(from), `${least}%`, `${most}%, stage ${stageName(at)}`];
+      return [`[[item:${itemId}]]`, stageName(from), `${least}%`, `${most}%, stage ${stageName(at)}`, goneAt(skill, itemId) ? stageName(goneAt(skill, itemId)!) : "Never"];
     }),
   },
 });
@@ -107,7 +110,6 @@ const TIERS = toolsOf("pickaxe");
 const xpTo = (level: number) => (B.skills.xpPerLevel * level * (level - 1)) / 2;
 const LEVELS_SHOWN = [2, 3, 5, 10, 20, 30, 50];
 const STAGES_SHOWN = [1, 3, 6, 11, 21, 31, 41, 51, 61, 71, 81];
-const FORTUNES = RUNES.filter((r) => runeKind(r) === "fortune");
 const BIG_STEPS = B.misc.lifeSteps.filter((x) => x > 0).join(" or ");
 const COMBAT_SHOWN = [1, 5, 10, 20];
 const DEPTHS_SHOWN = [1, 5, 10, 20, 30, 50, 75, 100];
@@ -482,13 +484,8 @@ export const GUIDES: readonly WikiPage[] = [
       { title: "For example", lines: [example(1, "fishing-pole", null, "Fishing"), example(12, "gold-fishing-pole", null, "Fishing")] },
       {
         title: "Second: which rarity?",
-        lines: ["These odds are the same for everyone, always, but for a [[how:magic|Fortune rune]] on your pole. No level, tier or blessing changes them, and bad luck doesn't build up to anything."],
+        lines: ["These odds are the same for everyone, always. No level, tier, rune or blessing changes them, and bad luck doesn't build up to anything."],
         table: { head: ["Rarity", "Of catches", "Sells for"], rows: RARITIES.map((r) => [RARITY_NAME[r], oddsText(r), peachies(B.shops.buys.gill[FISH_BY_RARITY[r][0]!])]) },
-      },
-      {
-        title: "With a Fortune rune",
-        lines: ["Rare fish and better are likelier, and Common ones make up the difference."],
-        table: { head: ["Rarity", ...FORTUNES.map(runeName)], rows: RARITIES.map((r) => [RARITY_NAME[r], ...FORTUNES.map((f) => `${upTo(rarityOdds(runeNumbers(f).rareTimes)[r], 2)}%`)]) },
       },
       { title: "Third: which fish?", lines: [`Every fish of that rarity in the pond is as likely as the others: the Core ones and this season's. [[how:fish-rarity]] lists them all.`, "A catch is always exactly 1 fish."] },
       {
@@ -733,14 +730,15 @@ export const GUIDES: readonly WikiPage[] = [
     {
       lines: [
         `[[person:walter]] builds you a [[place:workbench]] for ${costOf("workbench")}. You only need one, and it never wears out.`,
-        `Each craft takes its materials and ${B.crafting.energy} energy, always works, and is ready at once. It earns no XP.`,
+        `Each craft takes its materials and ${B.crafting.energy} energy (sawing planks takes none), always works, and is ready at once. It earns no XP.`,
         "A tool you make is just as good as one from a shop.",
       ],
     },
     {
       title: "The path up",
       lines: [
-        "Stone tools take [[item:oak-wood]] and [[item:stone]]. Above that, the same recipes take ingots, or Diamonds, in place of the stone.",
+        "Saw any wood into [[item:wood-planks]] here first: one plank a wood, for no energy, as many as you like at once.",
+        "Stone tools take [[item:wood-planks]] and [[item:stone]]. Above that, the same recipes take ingots, or Diamonds, in place of the stone.",
         "Ore becomes an ingot in a [[how:smelting|smelter]]. An [[item:uncut-diamond]] is cut into a [[item:diamond]] right here at the workbench.",
         "Armor takes only its own material.",
         "A [[item:glass-bottle]] and [[item:paper]] are made here too, for [[how:alchemy|alchemy]] and [[how:magic|magic]].",
@@ -750,10 +748,10 @@ export const GUIDES: readonly WikiPage[] = [
       title: "What each tool takes",
       lines: ["The material is Stone, an ingot or a Diamond, whichever the tier is made of."],
       table: {
-        head: ["Tool", "Oak Wood", "Material"],
+        head: ["Tool", "Wood Planks", "Material"],
         rows: TOOL_KINDS.map((kind) => {
           const needs = B.crafting.recipes[`stone-${kind}`] as Partial<Record<ItemId, number>>;
-          return [TOOL_NAMES[kind], needs["oak-wood"] ? num(needs["oak-wood"]) : "None", num(needs.stone!)];
+          return [TOOL_NAMES[kind], needs["wood-planks"] ? num(needs["wood-planks"]) : "None", num(needs.stone!)];
         }),
       },
     },
@@ -781,7 +779,7 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Coal",
       lines: [
-        `Nearly everything here needs [[item:coal]]. You can mine it from stage ${stageName(MINED.find((d) => d.itemId === "coal")!.from)}, or smelt it from ${B.smelting.recipes.coal["oak-wood"]} Oak Wood.`,
+        `Nearly everything here needs [[item:coal]]. You can mine it from stage ${stageName(MINED.find((d) => d.itemId === "coal")!.from)}, or smelt it from ${B.smelting.recipes.coal["wood-planks"]} [[item:wood-planks]]. From stage ${COAL_GONE} on the mine has none, so go back a few stages for it.`,
         "[[person:rocky]] buys ingots and Glass, for less than what goes in them. Ingots make [[how:crafting|tools and armor]], and Glass goes into an [[place:aquarium|aquarium]], an [[place:alchemy|alchemy stand]] or a [[item:glass-bottle]].",
       ],
     },
@@ -817,14 +815,22 @@ export const GUIDES: readonly WikiPage[] = [
     },
   ]),
   guide("magic", MAKING, "The magic table", "Spell scrolls, runes and enchanting", menuIcon("magic-table"), [
-    { lines: [`[[person:brewce]] sells the [[place:magic-table]] for ${costOf("magic-table")}. You only need one. Every scroll and enchantment takes ${B.magic.energy} energy and always works.`] },
-    { ...recipesAt("magic-table"), title: "Spell scrolls", lines: ["[[item:paper]] is made at your [[place:workbench]] from [[item:oak-wood]]."] },
+    { lines: [`[[person:brewce]] sells the [[place:magic-table]] for ${costOf("magic-table")}. You only need one. Every scroll, rune and enchantment takes ${B.magic.energy} energy and always works.`] },
+    { ...recipesAt("magic-table", (id) => !runeOf(id)), title: "Spell scrolls", lines: ["[[item:paper]] is made at your [[place:workbench]] from [[item:wood-planks]]."] },
     {
       title: "Casting Firebolt",
       lines: [
         `Use it in a battle with the Item button. It rolls to hit just as a [[item:sword|Trusty Sword]] does, with your Combat level, and does ${1 + FIREBOLT.damageBonus} to ${FIREBOLT.damageDie + FIREBOLT.damageBonus} damage. [[how:fighting]] has the sums.`,
         `It takes ${FIREBOLT.energy} energy and your turn, and earns ${B.skills.xpPerTry} Combat XP. The scroll is used up, hit or miss. It wears no Sword and works without one in your hand, though starting a fight still takes one.`,
         `Its damage is fire. A monster that's weak to fire takes ${B.combat.weakTimes} times as much. None are for now.`,
+      ],
+    },
+    {
+      ...recipesAt("magic-table", (id) => runeOf(id) !== null),
+      title: "Making runes",
+      lines: [
+        "The wood decides the tier: [[item:maple-wood]] for the first, [[item:willow-wood]] for the second and [[item:cherry-wood]] for the third. The other thing decides the kind.",
+        "Any Common fish work for a Water rune, and you can mix them.",
       ],
     },
     {
@@ -837,7 +843,6 @@ export const GUIDES: readonly WikiPage[] = [
         "An element on a Sword makes all its damage that element. On Armor it blocks more of that element, and nothing more of anything else. No monster attacks with one, or is weak to one, for now.",
         `Each element belongs to a season: ${ELEMENTS.map((e) => `${e[0]!.toUpperCase()}${e.slice(1)} to ${MONTH_NAMES[B.magic.elements[e]]}`).join(", ")}.`,
         "When the tool breaks, the rune is gone with it.",
-        "Runes can't be found for now.",
         "An enchanted tool can go in a [[how:guilds|guild's chest]] or to a guildmate as a gift, and keeps its enchantment.",
       ],
       table: { head: ["Rune", "What it does"], rows: RUNES.map((r) => [`[[item:${r}|${runeName(r)}]]`, runeLine(r)]) },
@@ -999,8 +1004,8 @@ export const GUIDES: readonly WikiPage[] = [
     {
       title: "Jobs",
       lines: [
-        `Each morning [[place:news|the News Board]] fills up to ${B.jobs.onBoard} jobs. Each is from one of ten townspeople, at random (everyone but [[person:brewce]] and [[person:taylor]]), asking for ${B.jobs.quantity} [[item:oak-wood]] or [[item:stone]].`,
-        `A job pays ${B.jobs.bonusPercent}% more than a shop does, to the nearest Peachy: ${B.jobs.quantity} × ${B.shops.buys.walter["oak-wood"]} + ${B.jobs.bonusPercent}% = ${peachies(jobPrice(B.shops.buys.walter["oak-wood"]))}.`,
+        `Each morning [[place:news|the News Board]] fills up to ${B.jobs.onBoard} jobs. Each is from one of ten townspeople, at random (everyone but [[person:brewce]] and [[person:taylor]]), asking for ${B.jobs.quantity} [[item:wood-planks]] or [[item:stone]].`,
+        `A job pays ${B.jobs.bonusPercent}% more than a shop does, to the nearest Peachy: ${B.jobs.quantity} × ${B.shops.buys.walter["wood-planks"]} + ${B.jobs.bonusPercent}% = ${peachies(jobPrice(B.shops.buys.walter["wood-planks"]))}.`,
         `Handing one over takes ${B.jobs.energy} energy. It stays up for ${B.jobs.lastsDays} days, counting the day it appears, and letting one go costs you nothing. A job you finish is replaced the next morning.`,
       ],
     },
@@ -1017,7 +1022,7 @@ export const GUIDES: readonly WikiPage[] = [
   guide("town-goal", TOWN, "Town goal and medals", "Giving together at All Together Now", menuIcon("community-center"), [
     {
       lines: [
-        "Each real week the whole town works toward one goal: [[item:oak-wood]] one week, [[item:stone]] the next. The two together are a round.",
+        "Each real week the whole town works toward one goal: [[item:wood-planks]] one week, [[item:stone]] the next. The two together are a round.",
         `Every round asks for ${B.community.loopGrowth} times as much as the last, rounded up. Miss a goal and it starts over from round 1.`,
         "A week starts at midnight UTC on Monday. Across the Americas that's Sunday afternoon or evening, so give before then.",
       ],

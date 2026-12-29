@@ -60,8 +60,8 @@ describe("GATHER-6: a forage takes its energy and adds the find together", () =>
     expect(await state(farmId)).toEqual({ energy: 940, "oak-wood": 1 });
   });
 
-  it("at 21 a second d100 of 66 finds Honey; a miss finds nothing but costs energy", async () => {
-    const app = rolling(91, 66, 40);
+  it("at 21 the 12th of 23 tickets is Honey; a miss finds nothing but costs energy", async () => {
+    const app = rolling(91, 12, 40);
     const { cookie, farmId } = await forager(app);
     await env.DB.prepare("insert into stages (farm_id, skill, season, catches) values (?, 'foraging', 0, 200)").bind(farmId).run();
     expect(((await (await call(app, "POST", FORAGES, cookie, BLOSSOM)).json()) as { finds: unknown }).finds).toEqual([{ itemId: "honey", quantity: 1 }]);

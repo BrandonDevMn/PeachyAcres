@@ -10,16 +10,6 @@ import type { Month } from "./types";
 export const RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "mythic"] as const;
 export type Rarity = (typeof RARITIES)[number];
 
-/** FISH-4: the rarities a Fortune rune makes likelier. */
-const FORTUNATE: readonly Rarity[] = ["rare", "epic", "legendary", "mythic"];
-/** FISH-3, FISH-4: out of 100 catches, how many are of each: with Fortune the rare ones `rareTimes` as many, and Common the rest. Three decimals at most. */
-export function rarityOdds(rareTimes = 1): Record<Rarity, number> {
-  const odds: Record<Rarity, number> = { ...balance.fishing.rarityOdds };
-  for (const r of FORTUNATE) odds[r] = Math.round(odds[r] * rareTimes * 1000) / 1000;
-  odds.common = Math.round((100 - RARITIES.reduce((sum, r) => sum + (r === "common" ? 0 : odds[r]), 0)) * 1000) / 1000;
-  return odds;
-}
-
 /** FISH-6: the sets, Core first, then each season's by the season's id. The names are Claude's, at the user's request. */
 export const FISH_SETS = {
   core: {

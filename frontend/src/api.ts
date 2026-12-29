@@ -467,7 +467,7 @@ export async function getWorkbench(): Promise<WorkbenchResponse> {
   return (await res.json()) as WorkbenchResponse;
 }
 export const buildWorkbench = () => livestock<WorkbenchBuildResponse>("/me/workbench", {}, "Building a workbench");
-export const craftItem = (itemId: CraftRequest["itemId"]) => livestock<CraftResponse>("/me/workbench/crafts", { itemId } satisfies CraftRequest, "Crafting");
+export const craftItem = (itemId: CraftRequest["itemId"], pick?: CraftRequest["with"], quantity?: number) => livestock<CraftResponse>("/me/workbench/crafts", { itemId, with: pick, quantity } satisfies CraftRequest, "Crafting");
 
 /** docs/design/kitchen.md: the same calls for the kitchen, and eating from the Bag. */
 export async function getKitchen(): Promise<WorkbenchResponse> {
@@ -517,7 +517,7 @@ export async function getMagicTable(): Promise<WorkbenchResponse> {
   return (await res.json()) as WorkbenchResponse;
 }
 export const buyMagicTable = () => livestock<WorkbenchBuildResponse>("/me/magic-table", {}, "Buying a magic table");
-export const makeScroll = (itemId: CraftRequest["itemId"]) => livestock<CraftResponse>("/me/magic-table/crafts", { itemId } satisfies CraftRequest, "Making a scroll");
+export const makeMagic = (itemId: CraftRequest["itemId"], pick?: CraftRequest["with"]) => livestock<CraftResponse>("/me/magic-table/crafts", { itemId, with: pick } satisfies CraftRequest, "Making magic");
 export const enchantTool = (request: EnchantRequest) => livestock<EnchantResponse>("/me/magic-table/enchantments", request, "Enchanting");
 
 /** docs/design/aquarium.md. */

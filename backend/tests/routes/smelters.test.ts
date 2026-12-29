@@ -81,15 +81,25 @@ describe("SMELT-3, SMELT-4: an ore and a Coal become an ingot the next day", () 
   });
 });
 
-describe("SMELT-3: Oak Wood becomes Coal", () => {
-  it("2 Oak Wood, no Coal needed, ready the next day; one is too few", async () => {
-    const { cookie, farmId } = await farmer({ "oak-wood": 5 });
+describe("SMELT-3: Wood Planks becomes Coal", () => {
+  it("2 Wood Planks, no Coal needed, ready the next day; one is too few", async () => {
+    const { cookie, farmId } = await farmer({ "wood-planks": 5 });
     await own(farmId, 3);
-    expect(await json(await load(cookie, { ore: "oak-wood", all: true }))).toMatchObject({ count: 2, items: [{ itemId: "oak-wood", quantity: 1 }] });
-    expect((await json(await load(cookie, { ore: "oak-wood", smelter: 3 }))).error).toEqual({ code: "not_enough", message: "You need 1 more Oak Wood." });
+    expect(await json(await load(cookie, { ore: "wood-planks", all: true }))).toMatchObject({ count: 2, items: [{ itemId: "wood-planks", quantity: 1 }] });
+    expect((await json(await load(cookie, { ore: "wood-planks", smelter: 3 }))).error).toEqual({ code: "not_enough", message: "You need 1 more Wood Planks." });
     await call(app, "POST", "/api/v1/me/sleep", cookie);
     expect(await json(await take(cookie, { all: true }))).toMatchObject({ count: 2, got: [{ itemId: "coal", quantity: 2 }] });
-    expect(await bag(farmId)).toEqual({ "oak-wood": 1, coal: 2 });
+    expect(await bag(farmId)).toEqual({ "wood-planks": 1, coal: 2 });
+  });
+
+  it("a load of Oak Wood from before planks still comes out as Coal, and an older page that asks for one spends planks", async () => {
+    const { cookie, farmId } = await farmer({ "wood-planks": 2, "oak-wood": 9 });
+    await own(farmId, 2);
+    await env.DB.prepare("update smelters set ore = 'oak-wood', loaded_day = 0 where farm_id = ? and number = 1").bind(farmId).run();
+    expect((await json(await load(cookie, { ore: "oak-wood", smelter: 2 }))).smelters.map((s: { ore: string }) => s.ore)).toEqual(["wood-planks", "wood-planks"]);
+    await call(app, "POST", "/api/v1/me/sleep", cookie);
+    expect(await json(await take(cookie, { all: true }))).toMatchObject({ count: 2, got: [{ itemId: "coal", quantity: 2 }] });
+    expect(await bag(farmId)).toEqual({ "oak-wood": 9, coal: 2 });
   });
 });
 

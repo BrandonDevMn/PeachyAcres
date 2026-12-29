@@ -20,7 +20,7 @@ afterEach(() => vi.unstubAllGlobals());
 const STATS = { energy: { current: 500, max: 1000 }, health: { current: 10, max: 10 } };
 const cow = (id: string, name: string, more: Partial<Cow> = {}): Cow => ({ id, name, fed: false, milkedToday: false, ...more });
 const barn = (n: number, stalls: (Cow | null)[], trough = 0): BarnView => ({ barn: n, stalls: [...stalls, null, null, null, null].slice(0, 4), trough });
-const COST = { "oak-wood": 200, stone: 200, gold: 200 };
+const COST = { "wood-planks": 200, stone: 200, gold: 200 };
 
 type Fake = {
   barns?: BarnView[];

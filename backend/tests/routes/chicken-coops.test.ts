@@ -35,18 +35,18 @@ async function hen(farmId: string, coop: number, nest: number, name = "Nugget", 
 describe("ANIMAL-1, ANIMAL-3: coops", () => {
   it("start at none; the shape is pinned; Coop 1 costs 100 each even with barns (their own count)", async () => {
     const app = appWith();
-    const { cookie, farmId } = await farmer({ coops: 0, barns: 3, items: { "oak-wood": 100, stone: 100, gold: 100 } });
-    expect(await json(await call(app, "GET", "/api/v1/me/coops", cookie))).toEqual({ coops: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } });
+    const { cookie, farmId } = await farmer({ coops: 0, barns: 3, items: { "wood-planks": 100, stone: 100, gold: 100 } });
+    expect(await json(await call(app, "GET", "/api/v1/me/coops", cookie))).toEqual({ coops: [], nextCost: { "wood-planks": 100, stone: 100, gold: 100 } });
     const res = await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 1 });
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({
       coops: [{ coop: 1, nests: [null, null, null, null], trough: 0 }],
-      nextCost: { "oak-wood": 200, stone: 200, gold: 200 },
+      nextCost: { "wood-planks": 200, stone: 200, gold: 200 },
       items: [],
     });
     expect((await env.DB.prepare("select barns, coops from characters where farm_id = ?").bind(farmId).first())).toEqual({ barns: 3, coops: 1 });
     expect((await json(await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 1 }))).error).toEqual({ code: "already_have", message: "You already have Coop 1." });
-    expect((await json(await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 2 }))).error.message).toBe("You need 200 more Oak Wood, 200 more Stone, 200 more Peachies.");
+    expect((await json(await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 2 }))).error.message).toBe("You need 200 more Wood Planks, 200 more Stone, 200 more Peachies.");
     expect((await call(app, "POST", "/api/v1/me/coops", cookie, { coop: 3 })).status).toBe(400);
     expect((await call(app, "POST", "/api/v1/me/coops", cookie, { barn: 2 })).status).toBe(400);
   });

@@ -162,15 +162,15 @@ describe("INV-11, INV-15: categories", () => {
       "iron-pickaxe": ["Tools", "From Rocky Rhodes, or made at your workbench"],
       ...made("pickaxe"),
       stone: ["Stone and jewels", "Found in Pebblepick Tunnel"],
-      coal: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 05, or smelted from Oak Wood"],
+      coal: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 05, or smelted from Wood Planks"],
       ...Object.fromEntries([["copper", 11], ["iron", 21], ["gold", 31], ["darksteel", 51], ["mythreal", 61], ["adamantine", 71], ["necronium", 81]].map(([m, from]) => [`${m}-ore`, ["Stone and jewels", `Found in Pebblepick Tunnel, from stage ${from}. Smelt it into an ingot`]])),
       sand: ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 15. Smelt it into Glass"],
       glass: ["Stone and jewels", "Smelted from Sand. For an aquarium, an alchemy stand or a Glass Bottle"], // SMELT-3
       "glass-bottle": ["Magic", "Made from Glass at your workbench. Potions go in it"], // CRAFT-8
-      paper: ["Magic", "Made from Oak Wood at your workbench. Spell scrolls are written on it"],
+      paper: ["Magic", "Made from Wood Planks at your workbench. Spell scrolls are written on it"],
       "health-potion": ["Magic", "Brewed on your alchemy stand"], // ALCH-3
       "firebolt-scroll": ["Magic", "Made at your magic table. Cast it in a battle, with the Item button"], // MAGIC-2
-      ...Object.fromEntries(RUNES.map((r) => [r, ["Magic", "Goes on a tool at your magic table. Can't be found for now"]])), // MAGIC-6
+      ...Object.fromEntries(RUNES.map((r) => [r, ["Magic", "Made at your magic table, and goes on a tool there"]])), // MAGIC-6
       "uncut-diamond": ["Stone and jewels", "Found in Pebblepick Tunnel, from stage 41. Cut it at your workbench"],
       diamond: ["Stone and jewels", "Cut from an Uncut Diamond at your workbench. Makes Diamond tools and armor there"], // CRAFT-7
       "uncut-bloomstone": ["Stone and jewels", "Can't be found for now. Rocky Rhodes still buys them"],
@@ -188,7 +188,14 @@ describe("INV-11, INV-15: categories", () => {
       sword: ["Tools", "From Marnie Trinkett, free"], // docs/design/town.md
       "iron-sword": ["Tools", "From Marnie Trinkett, or made at your workbench"],
       ...made("sword"),
-      "oak-wood": ["Wood and finds", "Found in Acornwhistle Woods"],
+      "oak-wood": ["Wood and finds", "Found in Acornwhistle Woods. Saw it into planks at your workbench"],
+      "wood-planks": ["Wood and finds", "Sawn from any wood at your workbench. Nearly everything is built from them"], // CRAFT-9
+      "maple-wood": ["Wood and finds", "Found foraging, from stage 21. Saw it into planks, or make tier 1 runes at your magic table"],
+      "willow-wood": ["Wood and finds", "Found foraging, from stage 41. Saw it into planks, or make tier 2 runes at your magic table"],
+      "cherry-wood": ["Wood and finds", "Found foraging, from stage 71. Saw it into planks, or make tier 3 runes at your magic table"],
+      "four-leaf-clover": ["Wood and finds", "Found foraging, from stage 31. Makes Luck runes at your magic table"],
+      "walnut": ["Wood and finds", "Found foraging, from stage 51. Makes Unbreaking runes at your magic table"],
+      "owl-feather": ["Wood and finds", "Found foraging, from stage 61. Makes Wisdom runes at your magic table"],
       "fairy-truffle": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
       "golden-honeycomb": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
       "royal-acorn": ["Wood and finds", "Can't be found for now. Walter Wall still buys them"],
@@ -214,7 +221,7 @@ describe("INV-11, INV-15: categories", () => {
       "scrambled-eggs": ["Food", "Cooked in your kitchen"], // docs/design/kitchen.md
       "cooked-fish": ["Food", "Cooked in your kitchen"],
       coffee: ["Food", "Brewed in your kitchen"],
-      honey: ["Food", "Found foraging, from stage 11. Makes Yogurt in your creamery"], // GATHER-5
+      honey: ["Food", "Found foraging, from stage 11. Makes Yogurt in your creamery, and Efficiency runes at your magic table"], // GATHER-5
       mayonnaise: ["Food", "Made in your creamery. Can't be eaten on its own"],
       cheese: ["Food", "Made in your creamery"],
       yogurt: ["Food", "Made in your creamery"],

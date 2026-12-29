@@ -10,11 +10,11 @@ describe("NEWS-2: a job", () => {
   it("wood, then stone, in turn, from anyone in town, repeats allowed", () => {
     expect(TOWNSPEOPLE).toHaveLength(10);
     expect(newJobs(0, 0, picks(0, 9, 0))).toEqual([
-      { number: 0, person: "gill", itemId: "oak-wood", quantity: 10, pay: 22 },
+      { number: 0, person: "gill", itemId: "wood-planks", quantity: 10, pay: 22 },
       { number: 1, person: "paige", itemId: "stone", quantity: 10, pay: 22 },
-      { number: 2, person: "gill", itemId: "oak-wood", quantity: 10, pay: 22 },
+      { number: 2, person: "gill", itemId: "wood-planks", quantity: 10, pay: 22 },
     ]);
-    expect(newJobs(4, 1, () => 3).map((j) => [j.number, j.itemId])).toEqual([[4, "oak-wood"], [5, "stone"]]);
+    expect(newJobs(4, 1, () => 3).map((j) => [j.number, j.itemId])).toEqual([[4, "wood-planks"], [5, "stone"]]);
   });
 });
 

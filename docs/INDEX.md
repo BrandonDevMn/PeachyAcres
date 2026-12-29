@@ -11,7 +11,7 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/player.md](design/player.md) | PLAYER | Character and farm setup, names, editing the farm, energy and health, character level |
 | [design/time.md](design/time.md) | TIME | The calendar and seasons, sleep, monthly blessings and the News Board |
 | [design/skills.md](design/skills.md) | SKILL | Six skills, XP per try, levels, success chances, where skills show |
-| [design/gathering.md](design/gathering.md) | GATHER | Fishing, mining, foraging: the seasonal places, a go's checks, rolls and finds |
+| [design/gathering.md](design/gathering.md) | GATHER | Fishing, mining, foraging: the places, a go's checks and rolls, the tickets every find gets |
 | [design/fishing.md](design/fishing.md) | FISH | The pond: six rarities and their odds, the fish, one a catch, no stages |
 | [design/stages.md](design/stages.md) | STAGE | Stages for mining and foraging: catches, worlds, no going back |
 | [design/mine-bosses.md](design/mine-bosses.md) | BOSS | The mine's eight bosses: their stages, items, strength, and how they block the way |
@@ -19,12 +19,12 @@ otherwise). The reference docs describe the game as it is now; numbers live in
 | [design/town.md](design/town.md) | TOWN | Peachyville's order, the shops (who buys and gives what), selling, buying, their words |
 | [design/animals.md](design/animals.md) | ANIMAL | Barns and coops, buying cows and chickens, troughs, milking and eggs |
 | [design/dogs.md](design/dogs.md) | DOG | Kennels, Cavaliers, daily adventures |
-| [design/crafting.md](design/crafting.md) | CRAFT | The workbench Walter builds, the recipes, what a craft takes |
+| [design/crafting.md](design/crafting.md) | CRAFT | The workbench Walter builds, the recipes, sawing planks, what a craft takes |
 | [design/kitchen.md](design/kitchen.md) | COOK | The kitchen Walter builds, its recipes, eating and what food gives |
-| [design/smelters.md](design/smelters.md) | SMELT | Smelters: their cost, the recipes (ingots, Glass from Sand, and Coal from wood), ready the next day |
+| [design/smelters.md](design/smelters.md) | SMELT | Smelters: their cost, the recipes (ingots, Glass from Sand, and Coal from planks), ready the next day |
 | [design/creameries.md](design/creameries.md) | CREAM | Creameries: their cost, the recipes (Mayonnaise, Cheese, Yogurt), ready the next day |
 | [design/alchemy.md](design/alchemy.md) | ALCH | Alchemy stands: their cost, the Health Potion, ready the next day |
-| [design/magic.md](design/magic.md) | MAGIC | The magic table: spell scrolls, runes and enchanting a tool |
+| [design/magic.md](design/magic.md) | MAGIC | The magic table: spell scrolls, making runes and enchanting a tool |
 | [design/aquarium.md](design/aquarium.md) | AQUA | The aquarium Walter builds: its cost, what goes in it, adding and taking out |
 | [design/bonfire.md](design/bonfire.md) | FIRE | The bonfire Walter builds, only to look at: its cost |
 | [design/mini-games.md](design/mini-games.md) | MINI | The casino's free games for one: a round, its score, the three games |

@@ -7,6 +7,7 @@ import { eventText } from "../src/components/BattleScreen";
 import { glowOf } from "../src/enchanted";
 import { runeOn } from "../src/itemInfo";
 import type { StandView } from "@shared/types";
+import { swapOf } from "@shared/swaps";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -46,7 +47,7 @@ const listOf = (bag: Bag) => Object.entries(bag).map(([itemId, quantity]) => ({ 
 const STATS = { energy: { current: 400, max: 1000 }, health: { current: 10, max: 10 } };
 const A = balance.alchemy;
 const M = balance.magic;
-const SCROLLS = Object.entries(M.recipes).map(([itemId, needs]) => ({ itemId, needs, energy: M.energy }));
+const SCROLLS = Object.entries(M.recipes).map(([itemId, needs]) => ({ itemId, needs, energy: M.energy, ...(swapOf(itemId) && { swap: swapOf(itemId) }) }));
 
 /** A server of paths to answers; every POST is kept. */
 function server(answers: Record<string, unknown>) {
@@ -74,7 +75,7 @@ describe("TOWN-1, TOWN-6: Brewitched", () => {
     render(<BrewceScreen {...spies} random={() => 0} />);
     return { posts, ...spies };
   };
-  const RICH = { glass: 5, stone: 25, "oak-wood": 25, paper: 5, gold: 750 };
+  const RICH = { glass: 5, stone: 25, "wood-planks": 25, paper: 5, gold: 750 };
 
   it("his page: a greeting, what he sells with its cost, Talk, and a Sell button (TOWNUI-3)", async () => {
     expect(PAGES.brewce).toMatchObject({ name: "Brewitched", tagline: "Wizard's Workshop" });
@@ -82,7 +83,7 @@ describe("TOWN-1, TOWN-6: Brewitched", () => {
     const { onSell } = shop({ ...RICH, glass: 2 });
     expect(await screen.findByTestId("brewce-says")).toHaveTextContent("Well, hex-cuse me! Lovely to see you, sprout!");
     expect(within(screen.getByRole("list", { name: "Alchemy Stand cost" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["25 StoneYou have 25", "5 GlassYou need 3 more", "250 PeachiesYou have 750"]);
-    expect(within(screen.getByRole("list", { name: "Magic Table cost" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["25 Oak WoodYou have 25", "5 PaperYou have 5", "500 PeachiesYou have 750"]);
+    expect(within(screen.getByRole("list", { name: "Magic Table cost" })).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["25 Wood PlanksYou have 25", "5 PaperYou have 5", "500 PeachiesYou have 750"]);
     expect(screen.getByRole("button", { name: "Buy Alchemy Stand 1" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Sell to Brewce" }));
     expect(onSell).toHaveBeenCalled();
@@ -255,6 +256,38 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     expect(posts).toEqual([["/magic-table/crafts", { itemId: "firebolt-scroll" }]]);
   });
 
+  it("MAGICUI-6, MAGIC-11: runes are made under the enchanting, a tier at a time", async () => {
+    const { posts } = page({ "willow-wood": 10, honey: 10 });
+    const first = await screen.findByRole("list", { name: "Tier 1 runes" });
+    expect(within(first).getAllByRole("button")).toHaveLength(8);
+    expect(within(screen.getByRole("list", { name: "Spell scrolls" })).getAllByRole("button")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Spell scrolls", "Enchanting", "Runes"]);
+    await userEvent.click(screen.getByRole("radio", { name: "Tier 2" }));
+    const second = within(screen.getByRole("list", { name: "Tier 2 runes" }));
+    expect(second.getByRole("button", { name: /Efficiency 2 Rune/ })).toHaveTextContent("Ready to make");
+    expect(second.getByRole("button", { name: /Water 2 Rune/ })).toHaveTextContent("Needs 10 more Common fish");
+    await userEvent.click(second.getByRole("button", { name: /Efficiency 2 Rune/ }));
+    const ask = within(screen.getByRole("dialog", { name: "Make an Efficiency 2 Rune?" }));
+    expect(ask.getByText("35% less energy a use")).toBeInTheDocument();
+    const make = ask.getByRole("button", { name: "Make · 100 energy" });
+    await waitFor(() => expect(make).toBeEnabled());
+    await userEvent.click(make);
+    await waitFor(() => expect(posts).toEqual([["/magic-table/crafts", { itemId: "efficiency-2" }]]));
+  });
+
+  it("MAGICUI-6: a Water rune mixes the Common fish there are, most first, and says which", async () => {
+    const { posts } = page({ "maple-wood": 10, trout: 3, "puddle-perch": 6, "acorn-chub": 4, "thunder-pike": 50 });
+    await userEvent.click(within(await screen.findByRole("list", { name: "Tier 1 runes" })).getByRole("button", { name: /Water 1 Rune/ }));
+    const ask = within(screen.getByRole("dialog", { name: "Make a Water 1 Rune?" }));
+    expect(ask.getByRole("img", { name: "10 Maple Wood + 10 Common fish + 100 energy = Water 1 Rune" })).toBeInTheDocument();
+    expect(ask.getByText("Uses 6 Puddle Perch and 4 Acorn Chub")).toBeInTheDocument();
+    expect(ask.queryByRole("radiogroup")).toBeNull();
+    const make = ask.getByRole("button", { name: "Make · 100 energy" });
+    await waitFor(() => expect(make).toBeEnabled());
+    await userEvent.click(make);
+    await waitFor(() => expect(posts).toEqual([["/magic-table/crafts", { itemId: "water-1", with: { "puddle-perch": 6, "acorn-chub": 4 } }]]));
+  });
+
   it("MAGICUI-2: with no rune, says so and leads to the library's list; nothing to press yet", async () => {
     const openLibrary = vi.fn();
     page({ "iron-axe": 1 }, { tools: [axe()], openLibrary });
@@ -264,8 +297,8 @@ describe("MAGICUI-1, MAGICUI-2, MAGICUI-3: the Magic Table page", () => {
     expect(screen.getByTestId("result")).toHaveTextContent("?");
     await userEvent.click(rune);
     const pick = within(screen.getByRole("dialog", { name: "Which rune?" }));
-    expect(pick.getByText("You have no runes. They can't be found for now.")).toBeInTheDocument();
-    await userEvent.click(pick.getByRole("button", { name: "See all 27 in the library" }));
+    expect(pick.getByText("You have no runes. You can make them at the bottom of this page.")).toBeInTheDocument();
+    await userEvent.click(pick.getByRole("button", { name: "See all 24 in the library" }));
     expect(openLibrary).toHaveBeenCalledWith("how:magic");
   });
 
@@ -390,14 +423,14 @@ describe("MAGICUI-5: an enchanted tool glows, and has its own name and numbers",
   it("says what each new kind does on that very tool, with a glow of its own", () => {
     expect([
       runeOn("wisdom-2", "iron-axe"), runeOn("wisdom-3", "iron-watering-can"), runeOn("wisdom-1", "iron-armor"),
-      runeOn("fortune-2", "iron-pickaxe"), runeOn("fortune-2", "iron-fishing-pole"), runeOn("fire-1", "iron-sword"), runeOn("water-3", "iron-armor"),
+      runeOn("fire-1", "iron-sword"), runeOn("water-3", "iron-armor"),
     ]).toEqual([
       "30 XP a use instead of 10", "4 XP a crop watered instead of 1", "20 XP a hit taken instead of 10",
-      "Up to 10% fewer finds are Stone, and more are the rest", "Rare fish and better 1.5 times as likely", "Hits for 5 to 10 fire damage instead of 4 to 9", "Blocks 10 water damage a hit instead of 4",
+      "Hits for 5 to 10 fire damage instead of 4 to 9", "Blocks 10 water damage a hit instead of 4",
     ]);
     const css = readFileSync(path.resolve(import.meta.dirname, "../src/index.css"), "utf8");
     const kinds = [...new Set(RUNES.map((r) => glowOf(r)))];
-    expect(kinds).toHaveLength(9);
+    expect(kinds).toHaveLength(8);
     for (const glow of kinds) expect(css).toContain(`.${glow.split(" ")[1]} { --rune:`);
   });
 

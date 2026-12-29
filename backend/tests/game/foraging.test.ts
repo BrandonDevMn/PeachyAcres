@@ -34,8 +34,15 @@ describe("GATHER-1, GATHER-7: one woodland, all year", () => {
 
   it("the wood and the discoveries come after the ten Axes", () => {
     const from = ITEMS.findIndex((i) => i.id === "axe") + 10;
-    expect(ITEMS.slice(from, from + 5).map((i) => [i.id, i.name])).toEqual([
+    expect(ITEMS.slice(from, from + 12).map((i) => [i.id, i.name])).toEqual([
       ["oak-wood", "Oak Wood"],
+      ["maple-wood", "Maple Wood"],
+      ["willow-wood", "Willow Wood"],
+      ["cherry-wood", "Cherry Wood"],
+      ["wood-planks", "Wood Planks"],
+      ["four-leaf-clover", "Four-Leaf Clover"],
+      ["walnut", "Walnut"],
+      ["owl-feather", "Owl Feather"],
       ["fairy-truffle", "Fairy Truffle"],
       ["golden-honeycomb", "Golden Honeycomb"],
       ["royal-acorn", "Royal Acorn"],

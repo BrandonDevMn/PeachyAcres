@@ -29,18 +29,19 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
   free from its shop (TOWN-4): Fishing pole from Gill, Pickaxe from Rocky, Axe from Walter.
 - **GATHER-4** A d100 at or above the skill's success roll (SKILL-4, with this month's
   blessing, less STAGE-6) finds something. Below it nothing is found, and nothing else happens.
-- **GATHER-5** In the mine and the woods a hit brings one find, picked by a second d100 from the stage's pool, whose shares always come to 100.
-  A find opens at its own stage at 10%, grows, then fades as newer ones come. The main one (Stone, Oak Wood) only ever shrinks. Coal holds, since every ingot takes one (SMELT-3).
-  `balance.gathering.pools` says the pool at some stages; between two it goes evenly from one to the other, in whole percents, and past the last it
-  stays (`findsAt` in `shared/chance.ts`). Neither the tool nor the level changes it, only a Fortune rune (MAGIC-4).
+- **GATHER-5** In the mine and the woods a hit brings one find, by drawing one ticket from all the finds' at that stage (`ticketsAt` and `findsAt` in
+  `shared/chance.ts`). A find has 1 ticket on the stage it opens and gains 1 a stage for `balance.gathering.climb` stages. Then, or once the next find has opened if
+  that's later, it loses 1 a stage until it has none and is gone. Its chance is its tickets ÷ everyone's. The last find has no next one, so it never
+  fades: both activities start with only their first find and end with only their last. Nothing else changes the pool, neither tool, level nor rune.
 
   | Activity | Finds, in the order they open |
   | -------- | ----------------------------------------- |
   | Mining | Stone, Coal, Copper Ore, Sand, Iron Ore, Gold Ore, Uncut Diamond, Darksteel Ore, Mythreal Ore, Adamantine Ore, Necronium Ore |
-  | Foraging | Oak Wood, Honey |
+  | Foraging | Oak Wood, Honey, Maple Wood, Four-Leaf Clover, Willow Wood, Walnut, Owl Feather, Cherry Wood |
 
-  *Why older ores fade:* going back a few stages for Copper or Iron is worth it (the user's choice, 2026-12-28).
-  *Why these shares:* the climb from one ore to the next brings about 18 of it and 20 Coal, and a metal's tools and armor take 20.
+  *Why one rule for all:* no find is special, Coal too (the user's, 2026-12-28): the rule sees only how long a find has been open, never which it is. Who needs an
+  older one goes back to its stages. A new find needs only the stage it opens at in `balance.gathering.opens`; the one before it then starts to fade by itself.
+  *What players see:* percents, each to the nearest one, so a stage's may come to 99 or 101.
 - **GATHER-6** The energy, the find and the XP are saved together in one write, or not at all; two
   goes at once never take energy below 0. The answer carries the d100, the find (`finds`, a list of one, or none on a miss), the new
   stats and the skill's progress. Gathering never moves the calendar. A go answers 200 (an
@@ -54,8 +55,8 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
 
 ## What opens when
 
-- **GATHER-10** In the mine and the woods, each find opens at its own stage and stays open at every later one. The pool is that of the stage being
-  played, not the furthest reached: going back to 01 finds only the main item.
+- **GATHER-10** In the mine and the woods, each find opens at its own stage (`balance.gathering.opens`), never a boss's. The pool is that of the stage being
+  played, not the furthest reached: going back to 01 finds only the first item.
   *Why:* otherwise the easy 01 would be the best place for rare finds (the user's choice, 2026-12-22).
 - **GATHER-11** The mine gives raw things only: ores, Sand, and Diamonds uncut. Bloomstone, Sunburst Ruby,
   Amberleaf and Frost Sapphire are the cut jewels: players keep the ones they have, and nothing gives more.
@@ -72,4 +73,5 @@ and the mine has bosses ([mine-bosses.md](mine-bosses.md)). What a cast brings i
 ## Ideas / not now
 
 - Cutting other jewels.
-- More to find in the woods.
+- Shares of whole percents that each find had by hand, with Coal holding at 22 and a new one opening at 10: before GATHER-5's tickets.
+- A use for the woods' four seasonal finds (GATHER-12).

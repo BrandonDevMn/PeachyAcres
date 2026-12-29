@@ -38,23 +38,23 @@ function server(answers: Answers) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("DOG-1: Walter builds kennels", () => {
-  it("a Kennel card with his words, 50 Oak Wood, 50 Stone and 50 Peachies, a confirm, then his built line", async () => {
+  it("a Kennel card with his words, 50 Wood Planks, 50 Stone and 50 Peachies, a confirm, then his built line", async () => {
     let built = false;
     server({
-      "GET /api/v1/me/barns": () => Response.json({ barns: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } }),
-      "GET /api/v1/me/coops": () => Response.json({ coops: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } }),
+      "GET /api/v1/me/barns": () => Response.json({ barns: [], nextCost: { "wood-planks": 100, stone: 100, gold: 100 } }),
+      "GET /api/v1/me/coops": () => Response.json({ coops: [], nextCost: { "wood-planks": 100, stone: 100, gold: 100 } }),
       "GET /api/v1/me/walter": () => Response.json({ prices: [], stock: [] }),
       "GET /api/v1/me/workbench": () => Response.json({ built: true, cost: { "oak-wood": 25, stone: 25, gold: 25 }, recipes: [] }),
-      "GET /api/v1/me/kitchen": () => Response.json({ built: true, cost: { "oak-wood": 50, stone: 50, gold: 50 }, recipes: [] }),
-      "GET /api/v1/me/aquarium": () => Response.json({ built: false, cost: { "oak-wood": 5, glass: 5, gold: 500 }, capacity: 10, fish: [] }),
-      "GET /api/v1/me/bonfire": () => Response.json({ built: false, cost: { "oak-wood": 25, gold: 25 } }),
+      "GET /api/v1/me/kitchen": () => Response.json({ built: true, cost: { "wood-planks": 50, stone: 50, gold: 50 }, recipes: [] }),
+      "GET /api/v1/me/aquarium": () => Response.json({ built: false, cost: { "wood-planks": 5, glass: 5, gold: 500 }, capacity: 10, fish: [] }),
+      "GET /api/v1/me/bonfire": () => Response.json({ built: false, cost: { "wood-planks": 25, gold: 25 } }),
       "GET /api/v1/me/smelters": () => Response.json({ smelters: [], nextCost: { stone: 50, gold: 50 } }),
-      "GET /api/v1/me/creameries": () => Response.json({ creameries: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } }),
+      "GET /api/v1/me/creameries": () => Response.json({ creameries: [], nextCost: { "wood-planks": 50, stone: 50, gold: 50 } }),
       "GET /api/v1/me/dogs": () => Response.json(built ? kennel([null]) : kennel([])),
-      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "oak-wood", quantity: 60 }, { itemId: "stone", quantity: 50 }, { itemId: "gold", quantity: 70 }] }),
+      "GET /api/v1/me/inventory": () => Response.json({ items: [{ itemId: "wood-planks", quantity: 60 }, { itemId: "stone", quantity: 50 }, { itemId: "gold", quantity: 70 }] }),
       "POST /api/v1/me/dogs/kennels": () => {
         built = true;
-        return Response.json({ ...kennel([null]), items: [{ itemId: "oak-wood", quantity: 10 }, { itemId: "gold", quantity: 20 }] }, { status: 201 });
+        return Response.json({ ...kennel([null]), items: [{ itemId: "wood-planks", quantity: 10 }, { itemId: "gold", quantity: 20 }] }, { status: 201 });
       },
     });
     const toast = vi.fn();
@@ -62,9 +62,9 @@ describe("DOG-1: Walter builds kennels", () => {
     const card = (await screen.findByRole("heading", { name: "Build Kennel 1" })).closest("section")!;
     expect(card).toHaveTextContent(DOGS_SAY.walterShop);
     expect(card).toHaveTextContent("4 dogs and a feeding trough");
-    expect(within(card).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["50 Oak WoodYou have 60", "50 StoneYou have 50", "50 PeachiesYou have 70"]);
+    expect(within(card).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["50 Wood PlanksYou have 60", "50 StoneYou have 50", "50 PeachiesYou have 70"]);
     await userEvent.click(within(card).getByRole("button", { name: "Build Kennel 1" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Build Kennel 1 for 50 Oak Wood, 50 Stone and 50 Peachies?");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Build Kennel 1 for 50 Wood Planks, 50 Stone and 50 Peachies?");
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Build" }));
     await waitFor(() => expect(screen.getByTestId("merchant-says")).toHaveTextContent(DOGS_SAY.walterBuilt));
     expect(toast).toHaveBeenCalledWith({ icon: "/icons/menu-kennels.png", text: "Kennel 1 built" });

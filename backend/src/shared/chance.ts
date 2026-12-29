@@ -25,45 +25,36 @@ export interface Find {
   itemId: ItemId;
   /** The number of the stage it opens at. */
   from: number;
-  /** GATHER-10: whether it's in the pool at the stage being played. */
+  /** GATHER-5: how many of the stage's tickets are its; 0 before it opens and once it's gone. */
+  tickets: number;
+  /** Whether it has any. */
   open: boolean;
-  /** Its share of the pool there, out of 100; 0 when it isn't open. */
+  /** Its share of the tickets, to the nearest percent. */
   percent: number;
 }
 
-/** Whole numbers near these that add up to `total`. With `firstDown` the first is rounded down before the others, so it never grows from one stage to the next. */
-function whole(exact: readonly number[], total: number, firstDown = false): number[] {
-  const out = exact.map((x) => Math.floor(x + 1e-9));
-  const left = total - out.reduce((a, b) => a + b, 0);
-  const order = exact.map((x, i) => ({ i, rest: x - out[i]! })).sort((a, b) => (firstDown ? Number(a.i === 0) - Number(b.i === 0) : 0) || b.rest - a.rest || a.i - b.i);
-  for (const { i } of order.slice(0, left)) out[i]!++;
-  return out;
-}
-
-type Pool = readonly { stage: number; shares: Partial<Record<ItemId, number>> }[];
-
-/** GATHER-5: an activity's finds and the stage each opens at, in the order they open, the main one first. */
-const OPENS: Record<DiceSkill, { itemId: ItemId; from: number }[]> = { mining: [], foraging: [] };
-for (const gather of ["mining", "foraging"] as const)
-  for (const { stage, shares } of balance.gathering.pools[gather] as Pool)
-    for (const itemId of Object.keys(shares) as ItemId[]) if (!OPENS[gather].some((f) => f.itemId === itemId)) OPENS[gather].push({ itemId, from: stage });
+const listOf = (opens: Partial<Record<ItemId, number>>) => (Object.entries(opens) as [ItemId, number][]).map(([itemId, from]) => ({ itemId, from }));
+/** GATHER-10: an activity's finds and the stage each opens at, in the order they open. */
+const OPENS: Record<DiceSkill, readonly { itemId: ItemId; from: number }[]> = { mining: listOf(balance.gathering.opens.mining), foraging: listOf(balance.gathering.opens.foraging) };
 export const findsOf = (gather: DiceSkill): readonly { itemId: ItemId; from: number }[] => OPENS[gather];
 
 /**
- * GATHER-5, GATHER-10: an activity's finds in order, the main one first, with their shares of the pool at a stage. MAGIC-4: Fortune moves up to
- * that many points from the main find to the others open, by their size.
+ * GATHER-5: a find's tickets at a stage: 1 as it opens and 1 more a stage for `climb` stages; from then, or from when the next find opens if that's
+ * later, 1 fewer a stage, until it's gone. Only stages go in, never which find it is, so none is special. The last find has no next one, so it stays.
  */
-export function findsAt(gather: DiceSkill, at: StageAt, fortune = 0): Find[] {
-  const n = stageNumber(at);
-  const pool = balance.gathering.pools[gather] as Pool;
-  const before = pool.filter((p) => p.stage <= n).at(-1)!;
-  const after = pool.find((p) => p.stage >= n) ?? before;
-  const way = after.stage === before.stage ? 0 : (n - before.stage) / (after.stage - before.stage);
-  let shares = whole(findsOf(gather).map(({ itemId }) => (before.shares[itemId] ?? 0) * (1 - way) + (after.shares[itemId] ?? 0) * way), 100, true);
-  const others = 100 - shares[0]!;
-  const moved = others ? Math.min(fortune, shares[0]!) : 0;
-  if (moved) shares = [shares[0]! - moved, ...whole(shares.slice(1).map((s) => (s * (others + moved)) / others), others + moved)];
-  return findsOf(gather).map((find, i) => ({ ...find, open: n >= find.from, percent: shares[i]! }));
+export function ticketsAt(stage: number, from: number, next: number = Infinity): number {
+  const { climb } = balance.gathering;
+  if (stage < from) return 0;
+  const fades = Math.max(from + climb, next);
+  return stage <= fades ? Math.min(climb, stage - from) + 1 : Math.max(0, climb + 1 - (stage - fades));
+}
+
+/** GATHER-5, GATHER-10: an activity's finds in order, with their tickets and shares at a stage. */
+export function findsAt(gather: DiceSkill, at: StageAt): Find[] {
+  const finds = findsOf(gather);
+  const tickets = finds.map(({ from }, i) => ticketsAt(stageNumber(at), from, finds[i + 1]?.from));
+  const all = tickets.reduce((a, b) => a + b, 0);
+  return finds.map((find, i) => ({ ...find, tickets: tickets[i]!, open: tickets[i]! > 0, percent: Math.round((100 * tickets[i]!) / all) }));
 }
 
 /** ACT-17: how good a chance is, in words, and the color of its circle. */

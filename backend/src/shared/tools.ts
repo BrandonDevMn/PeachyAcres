@@ -37,9 +37,6 @@ export interface Tool {
   armor: number;
   /** MAGIC-4: times the XP of a use, more than 1 with Wisdom. */
   xpTimes: number;
-  /** MAGIC-4, with Fortune: points on each find's own chance, and how many times as likely the rare fish are. */
-  fortune: number;
-  rareTimes: number;
   /** MAGIC-10: its element, if any: what a Sword's damage is, or what armor blocks `elementBlock` more of. */
   element: Element | null;
   elementBlock: number;
@@ -64,8 +61,6 @@ const toolOf = (kind: ToolKind, tier: ToolTier): Tool => ({
   damageBonus: kind === "sword" ? balance.combat.damageBonus[tier] : 0,
   armor: kind === "armor" && tier !== "wooden" ? balance.combat.armor[tier] : 0,
   xpTimes: 1,
-  fortune: 0,
-  rareTimes: 1,
   element: null,
   elementBlock: 0,
 });
@@ -100,14 +95,12 @@ export interface RuneNumbers {
   luck: number;
   wearOff: number;
   xpTimes: number;
-  fortune: number;
-  rareTimes: number;
   element: Element | null;
   damage: number;
   block: number;
 }
 export const runeNumbers = (rune: RuneId): RuneNumbers => ({
-  energyOff: 0, luck: 0, wearOff: 0, xpTimes: 1, fortune: 0, rareTimes: 1, element: null, damage: 0, block: 0,
+  energyOff: 0, luck: 0, wearOff: 0, xpTimes: 1, element: null, damage: 0, block: 0,
   ...(balance.magic.runes[rune] as Partial<RuneNumbers>),
 });
 

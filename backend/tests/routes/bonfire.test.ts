@@ -8,7 +8,7 @@ import { NOW, call, signedInFarm } from "../helpers/session";
 
 const app = createApp(() => NOW, () => 0);
 const BONFIRE = "/api/v1/me/bonfire";
-const COST = { "oak-wood": 25, gold: 25 };
+const COST = { "wood-planks": 25, gold: 25 };
 let players = 0;
 
 async function farmer(items: Record<string, number>) {
@@ -26,21 +26,21 @@ async function bag(farmId: string) {
 }
 
 describe("FIRE-1: Walter builds one bonfire", () => {
-  it("for Oak Wood and Peachies, once, whatever the taps, with no energy at all (FIRE-2)", async () => {
-    const { cookie, farmId } = await farmer({ "oak-wood": 60, gold: 70 });
+  it("for Wood Planks and Peachies, once, whatever the taps, with no energy at all (FIRE-2)", async () => {
+    const { cookie, farmId } = await farmer({ "wood-planks": 60, gold: 70 });
     expect(await (await call(app, "GET", BONFIRE, cookie)).json()).toEqual({ built: false, cost: COST });
     const answers = await Promise.all([0, 1].map(() => call(app, "POST", BONFIRE, cookie)));
     expect(answers.map((r) => r.status).sort()).toEqual([201, 409]);
     expect(await answers.find((r) => r.status === 409)!.json()).toEqual({ error: { code: "already_have", message: "You already have a bonfire." } });
-    expect(await answers.find((r) => r.status === 201)!.json()).toMatchObject({ built: true, items: expect.arrayContaining([{ itemId: "oak-wood", quantity: 35 }]) });
-    expect(await bag(farmId)).toEqual({ "oak-wood": 35, gold: 45 });
+    expect(await answers.find((r) => r.status === 201)!.json()).toMatchObject({ built: true, items: expect.arrayContaining([{ itemId: "wood-planks", quantity: 35 }]) });
+    expect(await bag(farmId)).toEqual({ "wood-planks": 35, gold: 45 });
     expect(await (await call(app, "GET", BONFIRE, cookie)).json()).toEqual({ built: true, cost: COST });
   });
 
   it("refusals change nothing: short of either, and no character", async () => {
-    const { cookie, farmId } = await farmer({ "oak-wood": 24, gold: 25 });
-    expect(await (await call(app, "POST", BONFIRE, cookie)).json()).toEqual({ error: { code: "not_enough", message: "You need 1 more Oak Wood." } });
-    expect(await bag(farmId)).toEqual({ "oak-wood": 24, gold: 25 });
+    const { cookie, farmId } = await farmer({ "wood-planks": 24, gold: 25 });
+    expect(await (await call(app, "POST", BONFIRE, cookie)).json()).toEqual({ error: { code: "not_enough", message: "You need 1 more Wood Planks." } });
+    expect(await bag(farmId)).toEqual({ "wood-planks": 24, gold: 25 });
     expect(await (await call(app, "GET", BONFIRE, cookie)).json()).toMatchObject({ built: false });
     expect((await call(app, "POST", BONFIRE, await signedInFarm())).status).toBe(404);
   });

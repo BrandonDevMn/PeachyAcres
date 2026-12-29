@@ -42,28 +42,28 @@ const names = (k: { dogs: ({ name: string } | null)[] }) => k.dogs.map((d) => d?
 describe("DOG-1: Walter builds kennels", () => {
   const build = (cookie: string, kennel: unknown) => call(createApp(() => NOW, picks(0)), "POST", "/api/v1/me/dogs/kennels", cookie, { kennel });
 
-  it("50 Oak Wood, Stone and Peachies, then double; in order; short says what's missing", async () => {
-    const { cookie, farmId } = await owner({ items: { "oak-wood": 150, stone: 90, gold: 120 } });
+  it("50 Wood Planks, Stone and Peachies, then double; in order; short says what's missing", async () => {
+    const { cookie, farmId } = await owner({ items: { "wood-planks": 150, stone: 90, gold: 120 } });
     const app = createApp(() => NOW, picks(0));
-    expect(await json(await call(app, "GET", "/api/v1/me/dogs", cookie))).toEqual({ kennels: [], beds: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } });
+    expect(await json(await call(app, "GET", "/api/v1/me/dogs", cookie))).toEqual({ kennels: [], beds: [], nextCost: { "wood-planks": 50, stone: 50, gold: 50 } });
     expect((await build(cookie, 2)).status).toBe(400);
     const res = await build(cookie, 1);
     expect(res.status).toBe(201);
     const built = await json(res);
     expect(built.kennels).toEqual([{ kennel: 1, dogs: [null, null, null, null], trough: 0 }]);
     expect(built.beds).toEqual([1, 2, 3, 4].map((bed) => ({ bed, dog: null }))); // BE-7: for pages loaded before kennels
-    expect(built.nextCost).toEqual({ "oak-wood": 100, stone: 100, gold: 100 });
-    expect([await qty(farmId, "oak-wood"), await qty(farmId, "stone"), await qty(farmId, "gold")]).toEqual([100, 40, 70]);
+    expect(built.nextCost).toEqual({ "wood-planks": 100, stone: 100, gold: 100 });
+    expect([await qty(farmId, "wood-planks"), await qty(farmId, "stone"), await qty(farmId, "gold")]).toEqual([100, 40, 70]);
     expect(await json(await build(cookie, 1))).toEqual({ error: { code: "already_have", message: "You already have Kennel 1." } });
     expect(await json(await build(cookie, 2))).toEqual({ error: { code: "not_enough", message: "You need 60 more Stone, 30 more Peachies." } });
     for (const bad of [undefined, 0, "1"]) expect((await build(cookie, bad)).status).toBe(400);
   });
 
   it("two builds at once build one", async () => {
-    const { cookie, farmId } = await owner({ items: { "oak-wood": 500, stone: 500, gold: 500 } });
+    const { cookie, farmId } = await owner({ items: { "wood-planks": 500, stone: 500, gold: 500 } });
     const results = await Promise.all([1, 2].map(() => build(cookie, 1)));
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
-    expect([await qty(farmId, "oak-wood"), await qty(farmId, "stone"), await qty(farmId, "gold")]).toEqual([450, 450, 450]);
+    expect([await qty(farmId, "wood-planks"), await qty(farmId, "stone"), await qty(farmId, "gold")]).toEqual([450, 450, 450]);
   });
 
   it("every bed built before is a whole kennel, and its dogs live together", async () => {
@@ -77,7 +77,7 @@ describe("DOG-1: Walter builds kennels", () => {
 
   it("BE-7: a page from before kennels still builds the next one, once", async () => {
     const app = createApp(() => NOW, picks(0));
-    const { cookie, farmId } = await owner({ kennels: 2, items: { "oak-wood": 900, stone: 900, gold: 900 } });
+    const { cookie, farmId } = await owner({ kennels: 2, items: { "wood-planks": 900, stone: 900, gold: 900 } });
     const old = (bed: unknown) => call(app, "POST", "/api/v1/me/dogs/beds", cookie, { bed });
     expect((await old(3)).status).toBe(201); // it last saw 2 beds
     expect((await old(3)).status).toBe(409);

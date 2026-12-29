@@ -95,6 +95,13 @@ describe("ITEM-1: items", () => {
       { id: "adamantine-axe", name: "Adamantine Axe" },
       { id: "necronium-axe", name: "Necronium Axe" },
       { id: "oak-wood", name: "Oak Wood" },
+      { id: "maple-wood", name: "Maple Wood" },
+      { id: "willow-wood", name: "Willow Wood" },
+      { id: "cherry-wood", name: "Cherry Wood" },
+      { id: "wood-planks", name: "Wood Planks" },
+      { id: "four-leaf-clover", name: "Four-Leaf Clover" },
+      { id: "walnut", name: "Walnut" },
+      { id: "owl-feather", name: "Owl Feather" },
       { id: "fairy-truffle", name: "Fairy Truffle" },
       { id: "golden-honeycomb", name: "Golden Honeycomb" },
       { id: "royal-acorn", name: "Royal Acorn" },
@@ -167,7 +174,7 @@ describe("ITEM-1: items", () => {
       { id: "unbreaking-1", name: "Unbreaking 1 Rune" },
       { id: "unbreaking-2", name: "Unbreaking 2 Rune" },
       { id: "unbreaking-3", name: "Unbreaking 3 Rune" },
-      ...["Wisdom", "Fortune", "Earth", "Fire", "Wind", "Water"].flatMap((kind) => [1, 2, 3].map((t) => ({ id: `${kind.toLowerCase()}-${t}`, name: `${kind} ${t} Rune` }))),
+      ...["Wisdom", "Earth", "Fire", "Wind", "Water"].flatMap((kind) => [1, 2, 3].map((t) => ({ id: `${kind.toLowerCase()}-${t}`, name: `${kind} ${t} Rune` }))),
       ...CLOTHES.map(({ id, name }) => ({ id, name })), // docs/ux/avatar.md
     ]);
   });

@@ -24,14 +24,14 @@ export interface Go {
 }
 
 /**
- * The d100, and what it finds: nothing on a miss; on a hit 1 of one thing (GATHER-9), picked from the stage's pool by a second d100. With only one thing
- * in the pool it isn't rolled. MAGIC-4: Fortune on the tool changes the pool.
+ * The d100, and what it finds: nothing on a miss; on a hit 1 of one thing (GATHER-9), by drawing one of the stage's tickets (GATHER-5). With only one
+ * thing to find nothing is drawn.
  */
 export function rollGo(randomInt: RandomInt, { gather, at, harder, month, level, tool }: Go): { d100: number; finds: InventoryItem[] } {
   const d100 = rollD100(randomInt);
   if (d100 < findFrom(gather, month, level, tool.bonus - harder)) return { d100, finds: [] };
-  const pool = findsAt(gather, at, tool.fortune).filter((f) => f.percent > 0);
-  let left = pool.length > 1 ? rollD100(randomInt) : 1;
-  const found = pool.find((f) => (left -= f.percent) <= 0)!;
+  const pool = findsAt(gather, at).filter((f) => f.open);
+  let left = pool.length > 1 ? randomInt(pool.reduce((all, f) => all + f.tickets, 0)) + 1 : 1;
+  const found = pool.find((f) => (left -= f.tickets) <= 0)!;
   return { d100, finds: [{ itemId: found.itemId, quantity: 1 }] };
 }

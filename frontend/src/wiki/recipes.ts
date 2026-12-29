@@ -1,6 +1,6 @@
 import { balance } from "@shared/balance";
-import { RARITIES, rarityOf } from "@shared/fish";
 import type { ItemId } from "@shared/items";
+import { isWood, swapOf } from "@shared/swaps";
 
 // Everything the game can make, in one list, docs/design/library.md (LIB-7). The numbers are balance.ts's.
 
@@ -21,9 +21,13 @@ export const RECIPES: readonly Recipe[] = [
   ...from("magic-table", balance.magic.recipes),
 ];
 
-/** COOK-2, ALCH-3: any Common fish stands in for the Trout. */
-export const takesAnyFish = (r: Recipe): boolean => r.needs.trout !== undefined;
-const standsIn = (id: ItemId, r: Recipe) => takesAnyFish(r) && rarityOf(id) === RARITIES[0];
+/** COOK-2, ALCH-3, CRAFT-9, MAGIC-11: what can stand in for something in it, in a sentence, or null. */
+export const swapLine = (r: Recipe): string | null => {
+  const swap = swapOf(r.makes);
+  if (!swap) return null;
+  return isWood(swap.item) ? "Any wood works, and each makes one." : swap.mix ? "Any Common fish work in place of the Trout, and you can mix them." : "Any Common fish works in place of the Trout.";
+};
+const standsIn = (id: ItemId, r: Recipe) => swapOf(r.makes)?.for.includes(id) ?? false;
 
 export const recipeFor = (id: ItemId): Recipe | null => RECIPES.find((r) => r.makes === id) ?? null;
 export const usedIn = (id: ItemId): Recipe[] => RECIPES.filter((r) => r.needs[id] || standsIn(id, r));
@@ -36,7 +40,7 @@ export interface Building {
   cost: Partial<Record<ItemId, number>>;
   doubles: boolean;
 }
-const each = (n: number): Partial<Record<ItemId, number>> => ({ "oak-wood": n, stone: n, gold: n });
+const each = (n: number): Partial<Record<ItemId, number>> => ({ "wood-planks": n, stone: n, gold: n });
 export const BUILDINGS: readonly Building[] = [
   { id: "barns", cost: each(balance.animals.firstBarnCost), doubles: true },
   { id: "coops", cost: each(balance.animals.firstCoopCost), doubles: true },

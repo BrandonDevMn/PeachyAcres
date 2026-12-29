@@ -336,7 +336,6 @@ export default function ActivityScreen({
           furthest={stageNumber(furthest)}
           playing={stageNumber(stage)}
           chance={skill ? { level: skill.level, points } : null}
-          fortune={used ? tool.fortune : 0}
           onPick={goTo}
           onClosed={() => setListing(false)}
         />

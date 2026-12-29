@@ -127,9 +127,9 @@ export function dogRoutes(now: () => number, randomInt: RandomInt) {
     const built = "exists (select 1 from characters where farm_id = ?1 and dog_beds_mark = ?2)";
     const [added] = await c.env.DB.batch([
       c.env.DB.prepare(
-        `update characters set dog_beds = ?3, dog_beds_mark = ?2 where farm_id = ?1 and dog_beds = ?3 - 1 and ${has("oak-wood")} and ${has("stone")} and ${has("gold")}`,
+        `update characters set dog_beds = ?3, dog_beds_mark = ?2 where farm_id = ?1 and dog_beds = ?3 - 1 and ${has("wood-planks")} and ${has("stone")} and ${has("gold")}`,
       ).bind(farmId, mark, n, each),
-      ...(["oak-wood", "stone", "gold"] as const).flatMap((item) => take(c, farmId, mark, item, each, built)),
+      ...(["wood-planks", "stone", "gold"] as const).flatMap((item) => take(c, farmId, mark, item, each, built)),
     ]);
     if (!added!.meta.changes) {
       const again = (await farmOf(c, farmId))!;

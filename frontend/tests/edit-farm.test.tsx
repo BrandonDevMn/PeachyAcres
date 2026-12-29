@@ -24,7 +24,7 @@ function server(patch: () => Response | Promise<Response> = () => Response.json(
     if (url === "/api/v1/health") return Response.json({ ok: true, db: true });
     if (url === "/api/v1/me/inventory") return Response.json({ items: [] });
     if (url === "/api/v1/me/plots") return Response.json(plotsOf([]));
-    if (url === "/api/v1/me/barns") return Response.json({ barns: [], nextCost: { "oak-wood": 100, stone: 100, gold: 100 } });
+    if (url === "/api/v1/me/barns") return Response.json({ barns: [], nextCost: { "wood-planks": 100, stone: 100, gold: 100 } });
     if (url === "/api/v1/me/mail") return Response.json({ letters: [] });
     if (url === "/api/v1/me/battle") return Response.json({ battle: null });
     throw new Error(`unexpected ${url}`);

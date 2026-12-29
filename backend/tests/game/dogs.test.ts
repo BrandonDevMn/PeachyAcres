@@ -9,8 +9,8 @@ const dice = (...values: number[]) => {
 };
 
 describe("DOG-1: kennels", () => {
-  it("50 Oak Wood, 50 Stone and 50 Peachies, doubling", () => {
-    expect([1, 2, 3].map(kennelCost)).toEqual([50, 100, 200].map((n) => ({ "oak-wood": n, stone: n, gold: n })));
+  it("50 Wood Planks, 50 Stone and 50 Peachies, doubling", () => {
+    expect([1, 2, 3].map(kennelCost)).toEqual([50, 100, 200].map((n) => ({ "wood-planks": n, stone: n, gold: n })));
     expect(kennelCost(0)).toEqual(kennelCost(1));
   });
 

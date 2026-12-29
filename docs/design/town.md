@@ -36,7 +36,7 @@ your first tools. Prices live only on the server.
   | Gill Netter | Buys anything with fins | `gill`: fish; Fishing poles, Cooked Fish | Trusty Fishing pole (free); an Iron one |
   | Rocky Rhodes | Buys stone and jewels | `rocky`: stone, coal, Sand, ores, jewels cut and uncut, Diamonds; Pickaxes, ingots, Glass | Trusty Pickaxe (free); an Iron one |
   | Petunia Potts | Sells seeds, buys crops | `petunia`: crops, seeds; Watering cans, Coffee | Trusty Watering can (free); an Iron one; the seeds that can be planted this season at `seedPrice` (none in Winter) |
-  | Walter Wall | Builds barns, buys wood | `walter`: wood, discoveries, Honey; Axes | Trusty Axe (free); an Iron one; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL), kennels (DOG), the aquarium (AQUA) and the bonfire (FIRE) |
+  | Walter Wall | Builds barns, buys wood | `walter`: every wood, planks and everything else from the woods; Axes | Trusty Axe (free); an Iron one; builds the workbench (CRAFT), the kitchen (COOK), smelters (SMELT), creameries (CREAM), barns, coops (ANIMAL), kennels (DOG), the aquarium (AQUA) and the bonfire (FIRE) |
   | Marnie Trinkett | Buys battle keepsakes | `marnie`: monsters' and bosses' drops; Swords, armor | Trusty Sword (free); an Iron one; Iron Armor |
   | Daisy Grazer | Animals (ANIMAL) | `daisy`: milk, eggs, Mayonnaise, Cheese, Yogurt, Scrambled Eggs; Milk pails | Trusty Milk pail (free); an Iron one; feed at `feedPrice`; cows and chickens (ANIMAL) |
   | Brewce Charmwell | Sells alchemy stands and magic tables | `brewce`: Health Potions, spell scrolls, runes, Glass Bottles, Paper | alchemy stands (ALCH) and the magic table (MAGIC) |
@@ -55,8 +55,9 @@ your first tools. Prices live only on the server.
   few, 409 `not_enough`. Selling costs no energy and doesn't move time.
 
 - **TOWN-10** What's made sells for half of what its materials sell for, right down to what's found, grown or caught; what can't be made, for half its shop price
-  (clothes, seeds; a cut jewel for half an uncut one). Rounded down, at least 1. Mayonnaise and Cheese pay more, and Coal and what's found have prices of their own. A test works
+  (clothes, seeds; a cut jewel for half an uncut one). Rounded down, at least 1. Mayonnaise and Cheese pay more, Wood Planks pay what Oak Wood does, and Coal and what's found have prices of their own. A test works
   each one out.
+  *Why planks pay in full:* sawing is free and one for one, and half would halve what a job pays (NEWS-5; Claude's pick, 2026-12-28).
   *Why the materials and not the shop's price:* an Iron Pickaxe is 1,000 in the shop but about 49 in materials, so half of 1,000 would be endless Peachies
   (the user's choice, 2026-12-28: a way to clear out the Bag, not to earn).
 - **TOWN-11** A tool or armor is sold one at a time, by its own id (`toolId`, null for a new one). A worn one pays its price × uses left ÷ a new one's, rounded down and at

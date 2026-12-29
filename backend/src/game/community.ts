@@ -8,7 +8,7 @@ export const DAY_MS = 86_400_000;
 export const WEEK_MS = 7 * DAY_MS;
 
 /** The loop's goals, one per week, in order. */
-export const GOAL_ITEMS = ["oak-wood", "stone"] as const;
+export const GOAL_ITEMS = ["wood-planks", "stone"] as const;
 export type GoalItem = (typeof GOAL_ITEMS)[number];
 /** Loop 1 asks for 20 of each. */
 export const FIRST_GOAL = balance.community.firstGoal;
@@ -28,7 +28,7 @@ export function goalAmount(loop: number): number {
   return amount;
 }
 
-/** Where a week sits: its loop (the medal tier) and step (0 wood, 1 stone; 2 was Trout, in weeks from before COMM-1 dropped it). */
+/** Where a week sits: its loop (the medal tier) and step (0 planks, 1 stone; 2 was Trout, in weeks from before COMM-1 dropped it). */
 export interface Plan {
   loop: number;
   step: number;

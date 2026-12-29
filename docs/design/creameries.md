@@ -7,7 +7,7 @@ Rule prefix: `CREAM` · Numbers: `balance.creamery`, `balance.food`, `balance.sh
 Walter builds creameries at the farm. Milk and one other thing go in, and the next day Mayonnaise, Cheese or
 Yogurt comes out. They work just as [smelters](smelters.md) do.
 
-- **CREAM-1** The first creamery costs `balance.creamery.firstCost` Oak Wood, Stone and Peachies, each; each one
+- **CREAM-1** The first creamery costs `balance.creamery.firstCost` Wood Planks, Stone and Peachies, each; each one
   after doubles all three. A confirm sheet first, as for a barn (ANIMAL-1). There's no most.
 - **CREAM-2** They are built in order, each named by its number, in one write with its cost: two taps at once
   build one and charge once (409 `already_have`).

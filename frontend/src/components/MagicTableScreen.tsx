@@ -18,7 +18,7 @@ import type { Toast } from "./Toasts";
 import ToolRows from "./ToolRows";
 import { type AtTable, ScrollsScreen } from "./WorkbenchScreen";
 
-// The Magic Table page, docs/ux/magic.md (MAGICUI): spell scrolls, made as at the workbench, and enchanting under them. The server
+// The Magic Table page, docs/ux/magic.md (MAGICUI): spell scrolls, made as at the workbench, enchanting under them, and runes to make last. The server
 // decides what goes on what (docs/design/magic.md).
 
 const ENERGY = balance.magic.energy;
@@ -147,7 +147,7 @@ function Enchanting({ at: { items, energy, fresh }, onStats, onItems, onOffline,
                   words={(i) => ({ line: runeLine(i.itemId as RuneId) })}
                 />
               ) : (
-                <p>{runes.length > 0 ? `None of your runes go on your ${itemName(tool!.itemId)}.` : "You have no runes. They can't be found for now."}</p>
+                <p>{runes.length > 0 ? `None of your runes go on your ${itemName(tool!.itemId)}.` : "You have no runes. You can make them at the bottom of this page."}</p>
               )}
               <button type="button" onClick={() => openLibrary("how:magic")} className={`${secondary} shrink-0`}>
                 See all {RUNES.length} in the library

@@ -35,16 +35,16 @@ const sleep = (cookie: string) => call(app, "POST", "/api/v1/me/sleep", cookie);
 const own = (farmId: string, n: number) => env.DB.batch(Array.from({ length: n }, (_, i) => env.DB.prepare("insert into creameries (farm_id, number) values (?, ?)").bind(farmId, i + 1)));
 
 describe("CREAM-1, CREAM-2: Walter builds creameries", () => {
-  it("for Oak Wood, Stone and Peachies, doubling, once per tap", async () => {
+  it("for Wood Planks, Stone and Peachies, doubling, once per tap", async () => {
     expect(C.firstCost).toBe(50);
-    const { cookie, farmId } = await farmer({ "oak-wood": 200, stone: 200, gold: 200 });
-    expect(await json(await call(app, "GET", CREAMERIES, cookie))).toEqual({ creameries: [], nextCost: { "oak-wood": 50, stone: 50, gold: 50 } });
+    const { cookie, farmId } = await farmer({ "wood-planks": 200, stone: 200, gold: 200 });
+    expect(await json(await call(app, "GET", CREAMERIES, cookie))).toEqual({ creameries: [], nextCost: { "wood-planks": 50, stone: 50, gold: 50 } });
     const answers = await Promise.all([0, 1].map(() => call(app, "POST", CREAMERIES, cookie, { creamery: 1 })));
     expect(answers.map((r) => r.status).sort()).toEqual([201, 409]);
-    expect(await bag(farmId)).toEqual({ "oak-wood": 150, stone: 150, gold: 150 });
+    expect(await bag(farmId)).toEqual({ "wood-planks": 150, stone: 150, gold: 150 });
     const second = await json(await call(app, "POST", CREAMERIES, cookie, { creamery: 2 }));
-    expect(second).toMatchObject({ creameries: [{ creamery: 1, making: null, ready: false }, { creamery: 2 }], nextCost: { "oak-wood": 200, stone: 200, gold: 200 } });
-    expect(await bag(farmId)).toEqual({ "oak-wood": 50, stone: 50, gold: 50 });
+    expect(second).toMatchObject({ creameries: [{ creamery: 1, making: null, ready: false }, { creamery: 2 }], nextCost: { "wood-planks": 200, stone: 200, gold: 200 } });
+    expect(await bag(farmId)).toEqual({ "wood-planks": 50, stone: 50, gold: 50 });
     expect((await json(await call(app, "POST", CREAMERIES, cookie, { creamery: 2 }))).error).toEqual({ code: "already_have", message: "You already have Creamery 2." });
     expect((await json(await call(app, "POST", CREAMERIES, cookie, { creamery: 3 }))).error.code).toBe("not_enough");
   });

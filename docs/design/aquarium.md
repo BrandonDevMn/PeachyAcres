@@ -6,7 +6,7 @@ a fish) · Page: [ux/aquarium.md](../ux/aquarium.md)
 Walter builds an aquarium at the farm. Players put fish from their Bag in it and watch them swim. It takes Glass,
 smelted from Sand and Coal (SMELT-3). It's only to look at: no pay and no bonus (the user's choice, 2026-12-23). Guildmates can look too (GUILD-8).
 
-- **AQUA-1** Walter builds one aquarium per farm, for `balance.aquarium.cost` Oak Wood, Glass and Peachies, just as he
+- **AQUA-1** Walter builds one aquarium per farm, for `balance.aquarium.cost` Wood Planks, Glass and Peachies, just as he
   does a workbench (CRAFT-1, CRAFT-2). A second is 409 `already_have`; two taps at once build one and charge once.
 - **AQUA-2** It holds `balance.aquarium.capacity` fish, any mix, several of one kind too.
   *Why the tables carry a tank number that's always 1:* the user will probably add more tanks later.

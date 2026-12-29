@@ -273,7 +273,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       // docs/design/farming.md.
       "watering-can", "stone-watering-can", "copper-watering-can", "iron-watering-can", "gold-watering-can", "diamond-watering-can", "darksteel-watering-can", "mythreal-watering-can", "adamantine-watering-can", "necronium-watering-can", "strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds", "thistle-seeds", "strawberry", "peach", "pumpkin", "coffee-beans", "thistle",
       // docs/design/gathering.md.
-      "axe", "stone-axe", "copper-axe", "iron-axe", "gold-axe", "diamond-axe", "darksteel-axe", "mythreal-axe", "adamantine-axe", "necronium-axe", "oak-wood", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
+      "axe", "stone-axe", "copper-axe", "iron-axe", "gold-axe", "diamond-axe", "darksteel-axe", "mythreal-axe", "adamantine-axe", "necronium-axe", "oak-wood", "maple-wood", "willow-wood", "cherry-wood", "wood-planks", "four-leaf-clover", "walnut", "owl-feather", "fairy-truffle", "golden-honeycomb", "royal-acorn", "frostcap-mushroom",
       // docs/design/town.md.
       "sword", "stone-sword", "copper-sword", "iron-sword", "gold-sword", "diamond-sword", "darksteel-sword", "mythreal-sword", "adamantine-sword", "necronium-sword",
       "stone-armor", "copper-armor", "iron-armor", "gold-armor", "diamond-armor", "darksteel-armor", "mythreal-armor", "adamantine-armor", "necronium-armor", // docs/design/combat.md
@@ -287,7 +287,7 @@ describe("ITEM-1: the trout in the inventory", () => {
       "scrambled-eggs", "cooked-fish", "coffee",
       "honey", "mayonnaise", "cheese", "yogurt", // docs/design/creameries.md
       "health-potion", "firebolt-scroll", "efficiency-1", "efficiency-2", "efficiency-3", "luck-1", "luck-2", "luck-3", "unbreaking-1", "unbreaking-2", "unbreaking-3",
-      ...["wisdom", "fortune", "earth", "fire", "wind", "water"].flatMap((kind) => [1, 2, 3].map((t) => `${kind}-${t}`)), // docs/design/alchemy.md and magic.md
+      ...["wisdom", "earth", "fire", "wind", "water"].flatMap((kind) => [1, 2, 3].map((t) => `${kind}-${t}`)), // docs/design/alchemy.md and magic.md
       ...CLOTHES.map(({ id }) => id), // docs/ux/avatar.md
     ]);
   });

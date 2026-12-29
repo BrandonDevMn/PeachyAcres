@@ -70,8 +70,8 @@ describe("TOWN-2: Taylor and Brewce buy too", () => {
   it("Brewce: potions, scrolls and runes", async () => {
     const s = await seller({ "health-potion": 3, "luck-2": 1 });
     expect((await s.sell("brewce", "health-potion", { quantity: 2 })).body.goldEarned).toBe(22);
-    expect((await s.sell("brewce", "luck-2")).body.goldEarned).toBe(100);
-    expect(await s.bag()).toEqual({ gold: 122, "health-potion": 1 });
+    expect((await s.sell("brewce", "luck-2")).body.goldEarned).toBe(250);
+    expect(await s.bag()).toEqual({ gold: 272, "health-potion": 1 });
   });
 
   it("AVATAR-28: Taylor buys clothes, but not the last one of something worn", async () => {

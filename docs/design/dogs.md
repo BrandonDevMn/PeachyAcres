@@ -10,7 +10,7 @@ once a day each dog can go on an adventure and, if it was fed, may bring somethi
 ## Rules
 
 - **DOG-1** Walter builds kennels, `perBuilding` Cavaliers in each. Kennel 1 costs
-  `balance.animals.firstKennelCost` Oak Wood, Stone and Peachies; each next one doubles all three; no
+  `balance.animals.firstKennelCost` Wood Planks, Stone and Peachies; each next one doubles all three; no
   limit. A confirm first; one write, a repeated tap builds one (like ANIMAL-2). The Kennels tile is
   always there.
 - **DOG-2** Daisy sells a Cavalier for `cavalierPrice` Peachies into the first open spot (the

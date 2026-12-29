@@ -5,16 +5,17 @@ Rule prefix: `SMELT` · Numbers: `balance.smelting` · Code: `backend/src/game/s
 [ux/smelters.md](../ux/smelters.md)
 
 Walter builds smelters at the farm. An ore and a Coal go in, and the next day an ingot comes out, for
-tools at the workbench (CRAFT-3). Oak Wood makes Coal the same way.
+tools at the workbench (CRAFT-3). Wood Planks make Coal the same way.
 
 - **SMELT-1** The first smelter costs `balance.smelting.firstCost` Stone and as many Peachies; each one after
   doubles both. A confirm sheet first, as for a barn (ANIMAL-1). There's no most.
 - **SMELT-2** They are built in order, each named by its number, in one write with its cost: two taps at once
   build one and charge once (409 `already_have`).
 - **SMELT-3** The recipes are `balance.smelting.recipes`: Copper, Iron, Gold, Darksteel, Mythreal,
-  Adamantine or Necronium Ore and Coal make an ingot of it, Sand and Coal make Glass (AQUA-1, ALCH-1, CRAFT-8), and Oak Wood alone makes a Coal. Loading an empty smelter takes one recipe's things and
+  Adamantine or Necronium Ore and Coal make an ingot of it, Sand and Coal make Glass (AQUA-1, ALCH-1, CRAFT-8), and Wood Planks alone make a Coal. Loading an empty smelter takes one recipe's things and
   `loadEnergy` energy. They can't be taken back out.
-  *Why the API says "ore":* a load is named by its ore, `sand` or `oak-wood`, in the field older pages know (BE-7).
+  *Why the API says "ore":* a load is named by its ore, `sand` or `wood-planks`, in the field older pages know (BE-7). `oak-wood`, from
+  before planks, means planks (`oreOf`).
 - **SMELT-4** What it makes is ready once the calendar has moved on by a day (TIME-5), and waits until it's
   taken, which costs `takeEnergy` energy and empties the smelter. It always works, in every season, and
   earns no XP. The day it was loaded is stored; nothing ticks.

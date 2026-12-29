@@ -1,7 +1,7 @@
 import { balance } from "@shared/balance";
 import { chanceOf, findBonus, findsAt, harderBy, ranchingBonus } from "@shared/chance";
 import { MONSTER_MOVES, hitChance, monsterStats } from "@shared/combat";
-import { RARITIES, rarityOdds } from "@shared/fish";
+import { RARITIES } from "@shared/fish";
 import type { OwnedTool } from "@shared/tools";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -35,23 +35,20 @@ describe("MATH-3, MATH-4: gathering", () => {
     expect(lineOf(each!, /^Energy a swing/)).toBe(String(ownInfo(pickaxe).energyPerGo));
   });
 
-  it("Efficiency, Unbreaking, Wisdom and Fortune each show what they change", () => {
+  it("Efficiency, Unbreaking and Wisdom each show what they change", () => {
     const at = { world: 2, stage: 1 };
     const mine = (rune: string) => gatherMath({ skill: "mining", level: 1, at, tools: [tool("iron-pickaxe", rune)] });
     expect(lineOf(mine("efficiency-1")[2]!, /^Efficiency 1/)).toMatch(/^−\d+$/);
     expect(lineOf(mine("unbreaking-1")[2]!, /^Unbreaking 1/)).toMatch(/uses$/);
     expect(mine("wisdom-1")[2]!.total![0]).toBe("XP a swing, with Wisdom 1");
-    expect(mine("fortune-1")[1]!.note).toContain("Fortune 1 moves points from Stone to the others");
-    expect(lineOf(mine("fortune-1")[1]!, /^Stone/)).toBe("68% → 63%"); // MATH-4
-    expect(lineOf(mine("wisdom-1")[1]!, /^Stone/)).toBe("68%");
+    for (const rune of ["efficiency-1", "luck-3", "wisdom-1"]) expect(mine(rune)[1]!.lines).toEqual(gatherMath({ skill: "mining", level: 1, at, tools: null })[1]!.lines); // GATHER-5
   });
 
-  it("fishing has the rarities, before and after Fortune", () => {
-    const pole = tool("iron-fishing-pole", "fortune-1");
-    const now = rarityOdds(ownInfo(pole).rareTimes);
-    const [, odds] = gatherMath({ skill: "fishing", level: 1, tools: [pole] });
-    expect(odds!.lines.map(([, much]) => much)).toEqual(RARITIES.map((r) => (now[r] === rarityOdds()[r] ? `${now[r]}%` : `${rarityOdds()[r]}% → ${now[r]}%`)));
-    expect(gatherMath({ skill: "fishing", level: 1, tools: [tool("iron-fishing-pole")] })[1]!.note).toContain("The same for everyone");
+  it("fishing has the rarities, the same with any rune", () => {
+    const odds = (rune?: string) => gatherMath({ skill: "fishing", level: 1, tools: [tool("iron-fishing-pole", rune)] })[1]!;
+    expect(odds("luck-3").lines.map(([, much]) => much)).toEqual(RARITIES.map((r) => `${balance.fishing.rarityOdds[r]}%`));
+    expect(odds()).toEqual(odds("wisdom-3"));
+    expect(odds().note).toBe("The same for everyone, always.");
   });
 
   it("the most and the least are said, and so is having no tool", () => {

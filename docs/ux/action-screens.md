@@ -29,7 +29,7 @@ One screen for every gathering place: its banner, the stage and skill bars, the 
   game is closed. Clearing the furthest stage moves on to the next.
 - **ACT-18** Before the forward button is a list button. It opens "Stages" (`StageList.tsx`), a pop-up that scrolls through every stage reached, the
   furthest first, opened at the one being played, which says "You're here". A row has the stage, the word for the player's chance there now (ACT-17), and every find in its pool
-  with its picture and share, the biggest first, Fortune counted. A boss's stage shows the boss, and "Beaten" or "Blocks the way". A tap goes to that stage and closes it.
+  with its picture and share, the biggest first. A boss's stage shows the boss, and "Beaten" or "Blocks the way". A tap goes to that stage and closes it.
   Off during a go or Auto, as the arrows are.
 - **ACT-4** Under the button, a box of one height, so nothing moves, with one message for the whole go,
   and no toast. A find is in green: a cheer, then what it was ("Clink! You found Stone!"), with

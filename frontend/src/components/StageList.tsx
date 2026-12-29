@@ -14,7 +14,6 @@ export default function StageList({
   furthest,
   playing,
   chance,
-  fortune,
   onPick,
   onClosed,
 }: {
@@ -24,8 +23,6 @@ export default function StageList({
   playing: number;
   /** The level and the points on it before a stage takes any off; null until they're known. */
   chance: { level: number; points: number } | null;
-  /** MAGIC-4: the tool's. */
-  fortune: number;
   onPick: (stage: number) => void;
   onClosed: () => void;
 }) {
@@ -46,8 +43,8 @@ export default function StageList({
               const at = stageAt(n);
               const boss = skill === "mining" ? bossAt(n) : null;
               const now = n === playing;
-              const finds = findsAt(skill, at, fortune)
-                .filter((f) => f.percent > 0)
+              const finds = findsAt(skill, at)
+                .filter((f) => f.open)
                 .sort((a, b) => b.percent - a.percent);
               return (
                 <li key={n}>

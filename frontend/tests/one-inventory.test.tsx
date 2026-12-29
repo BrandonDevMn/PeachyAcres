@@ -152,12 +152,13 @@ describe("INV-6, INV-7, INV-14: the card", () => {
 
   it("what an item is used in, from every kind of recipe, and nothing for one that isn't", () => {
     expect(recipes("milk")).toEqual(["mayonnaise", "cheese", "yogurt"]);
-    expect(recipes("puddle-perch")).toEqual(["cooked-fish", "health-potion"]); // COOK-2, ALCH-3
+    expect(recipes("puddle-perch")).toEqual(["cooked-fish", "water-1", "water-2", "water-3", "health-potion"]); // COOK-2, ALCH-3, MAGIC-11
+    for (const wood of ["oak-wood", "cherry-wood"] as const) expect(recipes(wood)).toContain("wood-planks"); // CRAFT-9
     expect(recipes("paper")).toEqual(["firebolt-scroll"]);
     expect(recipes("glass")).toEqual(["glass-bottle"]);
     expect(recipes("sand")).toEqual(["glass"]);
     expect(recipes("uncut-diamond")).toEqual(["diamond"]);
-    expect(recipes("oak-wood")).toEqual(expect.arrayContaining(["stone-axe", "coal"]));
+    expect(recipes("wood-planks")).toEqual(expect.arrayContaining(["stone-axe", "coal"]));
     expect(recipes("gold-medal-1")).toEqual([]);
     expect([priceOf("aurora-ray"), priceOf("sand"), priceOf("gold"), kindName("gold"), gradeOf("stone"), gradeOf("iron-axe")!.text]).toEqual([5000, 2, null, "Money", null, "Iron"]);
   });

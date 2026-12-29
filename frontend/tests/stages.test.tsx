@@ -191,8 +191,8 @@ describe("ACT-18: every stage reached, in a list", () => {
     const list = await open();
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(21);
-    expect(rows[0]).toHaveTextContent("Stage 21 · You're hereNeutral65%35%"); // 39 + 5 + 25 − 13 = 56
-    expect(within(rows[0]!).getAllByRole("img").map((i) => i.getAttribute("alt"))).toEqual(["Oak Wood", "Honey"]);
+    expect(rows[0]).toHaveTextContent("Stage 21 · You're hereNeutral48%48%4%"); // 39 + 5 + 25 − 13 = 56
+    expect(within(rows[0]!).getAllByRole("img").map((i) => i.getAttribute("alt"))).toEqual(["Oak Wood", "Honey", "Maple Wood"]);
     expect(rows[20]).toHaveTextContent("Stage 01Favorable100%");
     await userEvent.click(within(rows[18]!).getByRole("button"));
     expect(onPick).toHaveBeenCalledWith(3);

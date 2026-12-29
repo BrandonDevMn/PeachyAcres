@@ -7,5 +7,5 @@ import type { CraftCost } from "../shared/types";
 /** CREAM-1: creamery N's cost: the first's, doubled for each one before it. */
 export function creameryCost(n: number): CraftCost {
   const each = balance.creamery.firstCost * 2 ** (Math.max(1, n) - 1);
-  return { "oak-wood": each, stone: each, gold: each };
+  return { "wood-planks": each, stone: each, gold: each };
 }

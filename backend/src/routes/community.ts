@@ -17,8 +17,8 @@ interface WeekRow {
   week_start: number;
   loop: number;
   step: number;
-  /** Trout only in weeks from before COMM-1 dropped it. */
-  item_id: "oak-wood" | "stone" | "trout";
+  /** Oak Wood and Trout only in weeks from before COMM-1 dropped them. */
+  item_id: "wood-planks" | "stone" | "oak-wood" | "trout";
   goal: number;
   after_miss: number;
   settled: number;

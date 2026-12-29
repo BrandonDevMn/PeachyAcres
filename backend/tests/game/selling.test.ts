@@ -12,8 +12,8 @@ import { toolInfo } from "../../src/shared/tools";
 
 const B = balance;
 const RECIPES: Record<string, Partial<Record<string, number>>> = { ...B.crafting.recipes, ...B.kitchen.recipes, ...B.smelting.recipes, ...B.creamery.recipes, ...B.alchemy.recipes, ...B.magic.recipes };
-/** Mayonnaise and Cheese pay more than what goes in, and Coal is mined too: they have prices of their own. */
-const OWN_PRICE = ["mayonnaise", "cheese", "coal"];
+/** Mayonnaise and Cheese pay more than what goes in, Coal is mined too, and sawing takes nothing away: they have prices of their own. */
+const OWN_PRICE = ["mayonnaise", "cheese", "coal", "wood-planks"];
 /** What the materials of a thing sell for, right down to what's found, grown or caught. */
 const worth = (id: string): number => (RECIPES[id] && !OWN_PRICE.includes(id) ? Object.entries(RECIPES[id]).reduce((sum, [need, n]) => sum + n! * worth(need), 0) : priceOf(id as ItemId)!);
 
@@ -33,8 +33,10 @@ describe("TOWN-10: what a made or bought thing sells for", () => {
     for (const seed of ["strawberry-seeds", "peach-seeds", "pumpkin-seeds", "coffee-seeds", "thistle-seeds"] as const) expect(priceOf(seed)).toBe(B.shops.seedPrice / 2);
   });
 
-  it("runes by tier, a cut jewel half of an uncut one", () => {
-    for (const r of RUNES) expect(priceOf(r)).toBe({ 1: 50, 2: 100, 3: 200 }[Number(r.at(-1))]);
+  it("a plank pays what Oak Wood does, runes half of what goes in, a cut jewel half of an uncut one", () => {
+    expect(priceOf("wood-planks")).toBe(priceOf("oak-wood"));
+    expect((["efficiency-1", "luck-2", "wisdom-3", "earth-1"] as const).map(priceOf)).toEqual([100, 250, 625, 70]);
+    expect(RUNES.every((r) => buyerOf(r) === "brewce")).toBe(true);
     for (const jewel of ["bloomstone", "sunburst-ruby", "amberleaf", "frost-sapphire"] as const) expect(priceOf(jewel)! * 2).toBe(priceOf(`uncut-${jewel}`));
   });
 
